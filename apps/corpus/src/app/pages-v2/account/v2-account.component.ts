@@ -83,7 +83,38 @@ export class V2AccountComponent implements OnInit {
   passwordSuccess: string | null = null;
   busy = false;
   profileSaving = false;
+  passwordVisible = false;
   showAuthForm = false;
+  loginText(source: string): string {
+    const copy: Record<string, string[]> = {
+      'Sign in to your':['Connectez-vous à votre','Kevreit ouzh ho','Mewngofnodwch i’ch'],
+      'KeltiaWave account':['compte KeltiaWave','kont KeltiaWave','cyfrif KeltiaWave'],
+      'Access your personal space, your data and your contributions.':['Accédez à votre espace personnel, vos données et vos contributions.','Kavit ho lec’h personel, ho roadennoù hag ho tegasadennoù.','Cyrchwch eich gofod personol, eich data a’ch cyfraniadau.'],
+      'Save your work':['Conservez votre travail','Mirout ho labour','Cadwch eich gwaith'],
+      'Keep your recordings and contributions.':['Retrouvez vos enregistrements et contributions.','Kavit ho enrolladennoù hag ho tegasadennoù.','Cadwch eich recordiadau a’ch cyfraniadau.'],
+      'Contribute':['Contribuez','Kemerit perzh','Cyfrannwch'],
+      'Share voices to improve the tools.':['Partagez des voix pour améliorer les outils.','Rannit mouezhioù evit gwellaat an ostilhoù.','Rhannwch leisiau i wella’r offer.'],
+      'Track your progress':['Suivez vos progrès','Heuilhit hoc’h araokadennoù','Dilynwch eich cynnydd'],
+      'Practise and build your skills.':['Pratiquez et développez vos compétences.','Pleustrit ha diorroit ho parregezhioù.','Ymarferwch a datblygwch eich sgiliau.'],
+      'Welcome back':['Bienvenue','Degemer mat en-dro','Croeso yn ôl'],
+      'Continue to KeltiaWave Login.':['Connectez-vous à KeltiaWave Login.','Kevreit ouzh KeltiaWave Login.','Mewngofnodwch i KeltiaWave Login.'],
+      'Sign in':['Se connecter','Kevreañ','Mewngofnodi'],
+      'Create account':['Créer un compte','Krouiñ ur gont','Creu cyfrif'],
+      'Forgot your password?':['Mot de passe oublié ?','Ankouaet ho ker-tremen?','Wedi anghofio eich cyfrinair?'],
+      'Show password':['Afficher le mot de passe','Diskouez ar ger-tremen','Dangos cyfrinair'],
+      'Hide password':['Masquer le mot de passe','Kuzhat ar ger-tremen','Cuddio cyfrinair'],
+      'Try KeltiaWave':['Essayez KeltiaWave','Klaskit KeltiaWave','Rhowch gynnig ar KeltiaWave'],
+      'Explore with a demo account. No registration required.':['Découvrez les outils avec un compte de démonstration, sans inscription.','Dizoloit an ostilhoù gant ur gont demo, hep enskrivañ.','Archwiliwch gyda chyfrif demo. Dim angen cofrestru.'],
+      'Student (demo)':['Élève (démo)','Skoliad (demo)','Dysgwr (demo)'],
+      'Teacher (demo)':['Professeur (démo)','Kelenner (demo)','Athro (demo)'],
+      'Practise and track your progress.':['Pratiquez et suivez vos progrès.','Pleustrit ha heuilhit hoc’h araokadennoù.','Ymarferwch a dilynwch eich cynnydd.'],
+      'Explore learning and teaching tools.':['Explorez les outils pédagogiques.','Dizoloit an ostilhoù kelenn.','Archwiliwch offer dysgu ac addysgu.'],
+      'Demo accounts use sample data. Changes may be reset.':['Les comptes démo utilisent des données d’exemple. Les modifications peuvent être réinitialisées.','Roadennoù skouer a implij ar c’hontoù demo. Gallout a reer adderaouekaat ar c’hemmoù.','Mae cyfrifon demo yn defnyddio data enghreifftiol. Gellir ailosod newidiadau.'],
+      'or':['ou','pe','neu']
+    };
+    const index = {fr:0,br:1,cy:2,en:-1}[this.i18n.language()];
+    return index < 0 ? source : copy[source]?.[index] ?? source;
+  }
   error: string | null = null;
   success: string | null = null;
   profileDraft: Partial<SessionProfile> = {};
@@ -147,9 +178,6 @@ export class V2AccountComponent implements OnInit {
       }
     });
     if (this.route.snapshot.queryParamMap.get('auth') === 'login' && !this.auth.user()) {
-      if (this.route.snapshot.queryParamMap.get('account') === 'admin') {
-        this.email = 'contact@keltiawave.com';
-      }
       this.showLogin();
     }
   }
@@ -159,7 +187,7 @@ export class V2AccountComponent implements OnInit {
   }
 
   get displayEmail(): string {
-    return this.email || this.profile.email;
+    return this.auth.user()?.email || this.email;
   }
 
   get draftAvatar(): string {
@@ -531,6 +559,12 @@ export class V2AccountComponent implements OnInit {
       this.profileService.update({ email });
     }
     if (password) this.password = password;
+  }
+
+  loginDemo(role: 'student' | 'teacher'): void {
+    if (this.busy) return;
+    this.mode = 'login';
+    this.loginWithCredentials(role === 'teacher' ? 'prof.tiar1@keltia.test' : 'tiar1@keltia.test', 'classe123');
   }
 
   private loginWithCredentials(email: string, password: string, returnHome = true): void {

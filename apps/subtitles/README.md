@@ -54,3 +54,11 @@ garantit pas un calcul plus rapide que Whisper.
 
 Les appels passent par `/api` sur l’origine du front : Nginx en Docker ou le
 proxy Angular en développement. L’API accepte `engine=wav2vec2` pour `language=cy`.
+
+## Interface web — 7 novembre 2026
+
+Les drapeaux et un conseil sont regroupés dans un bandeau au-dessus de l’atelier.
+Le cornique est grisé et désactivé. L’aide du modèle est affichée en gris discret
+et suit la sélection Vosk/Whisper/W2V, sur ordinateur et mobile. W2V conserve un
+calage approximatif à ajuster. L’aperçu fictif sur deux lignes a été retiré ; les
+sous-titres restent prévisualisés sur la vidéo.

@@ -673,3 +673,114 @@ footer a {
   .exports button { min-height:44px; border-radius:12px; }
   @media(max-width:1000px) { .workspace { gap:20px; padding:24px; } .live-quick-settings { grid-template-columns:1fr 1fr; } .live-quick-item:last-child { grid-column:1/-1; border-top:1px solid #e2e8f0; } }
 }
+
+/* Explain the tool once, under its identity. */
+.brand small,.kw-mobile-subtitle { color:#64748b; font-weight:400; line-height:1.4; }
+
+/* Desktop audio-language choice: explicit flags and names. */
+.audio-language-picker { display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:5px; min-width:0; }
+.audio-language-picker>small { color:#64748b; font-size:10px; }
+.audio-language-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.audio-language-options button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:50px; padding:6px 8px; border:1px solid #dce4ec; border-radius:9px; background:#fff; color:#334155; font:inherit; font-size:11px; cursor:pointer; }
+.audio-language-options button.selected { border-color:#2563eb; background:#eef5ff; color:#164ca2; box-shadow:inset 0 0 0 1px #2563eb; }
+.audio-language-options button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.audio-language-options button:disabled { cursor:default; opacity:.5; }
+.audio-language-options img { width:56px; height:38px; object-fit:contain; flex-shrink:0; border-radius:3px; box-shadow:0 0 0 1px #16324f18; }
+.audio-language-options button>span { padding:0; border:0; border-radius:0; background:transparent; color:inherit; font-size:inherit; }
+
+/* Match Record's horizontal language picker without the redundant mode tile. */
+.audio-language-options button { font-weight:650; border-radius:10px; background:#f8fafc; }
+.audio-language-options button:hover:not(:disabled) { background:#eef5ff; border-color:#94b9ed; }
+@media(min-width:701px) {
+  .live-quick-settings { width:100%; grid-template-columns:minmax(300px,1fr) minmax(0,1fr); }
+  .live-quick-item:last-child { grid-column:auto; border-top:0; }
+  .audio-language-picker { padding-block:9px; }
+}
+@media(max-width:700px) {
+  .kw-mobile-audio img { width:36px; height:25px; object-fit:contain; }
+}
+
+.live-record-actions { display:none; }
+@media(min-width:701px) {
+  .live-record-actions { display:grid; grid-template-columns:1.1fr 1fr 1fr; gap:10px; margin-top:18px; padding:8px; border:1px solid #dbe6f5; border-radius:18px; background:#ffffffd9; }
+  .live-record-actions button { display:flex; align-items:center; justify-content:center; gap:16px; min-height:66px; padding:12px 16px; border:1px solid #e5edfb; border-radius:13px; background:linear-gradient(160deg,#f8faff,#edf3ff); color:#10234c; font:inherit; cursor:pointer; }
+  .live-record-actions button:hover:not(:disabled) { border-color:#8bb4f6; background:#e9f1ff; }
+  .live-record-actions button:focus-visible { outline:3px solid #2563eb; outline-offset:2px; }
+  .live-record-actions button:disabled { opacity:.5; cursor:default; }
+  .live-record-actions svg { width:30px; height:30px; flex-shrink:0; fill:none; stroke:#6390ed; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .live-record-actions strong { display:block; font-size:14px; }
+  .live-record-actions small { display:block; margin-top:4px; font-size:11px; color:#637596; }
+}
+
+.interface-language { min-height:38px; padding:0 12px; border:1px solid #dce4ec; border-radius:10px; background:#fff; color:#1e293b; font:inherit; font-size:12px; font-weight:750; }
+@media(min-width:701px) {
+  .site-header { min-height:64px; padding-block:8px; }
+  main { padding-top:14px; padding-bottom:16px; }
+  .live-quick-settings { margin-bottom:8px; }
+  .live-quick-item { min-height:62px; }
+  .welsh-note { margin:6px 0 10px; font-size:12px; color:#5f718c; }
+  .workspace { height:clamp(300px,48dvh,520px); min-height:0; gap:20px; padding:20px 24px; }
+  .capture-panel,.transcript-panel { min-height:0; }
+  .transcript { min-height:0; }
+  .live-record-actions { margin-top:12px; }
+  .live-record-actions button { min-height:60px; padding:10px 14px; }
+  .how-to { margin-top:16px; padding:14px 18px; }
+  .how-to>h2 { font-size:16px; margin:0 0 10px; }
+}
+@media(min-width:701px) {
+  .listening-panel { min-height:0; padding:4px; }
+  .live-record-state { margin-bottom:24px; }
+  .live-record-button { width:86px; height:86px; box-shadow:0 0 0 13px #fff4e6,0 0 0 26px #fffbf5; }
+  .live-record-button svg { width:40px; height:40px; }
+  .live-record-time { margin-top:27px; font-size:26px; }
+  .listening-panel .waveform { height:24px; margin:8px 0; }
+  .source-note { margin-top:5px; padding-top:6px; }
+  .privacy { margin-block:5px; font-size:10px; line-height:1.4; }
+}
+
+/* Same signature and contact footer as Record. */
+.keltia-footer { width:100%; max-width:none; min-height:32px; margin:0; padding:0; display:flex; align-items:center; justify-content:center; gap:30px; border-top:1px solid #e5eaf1; color:#536987; background:#fff; font-size:10px; font-weight:750; }
+.keltia-footer i { font-style:normal; }
+.keltia-footer strong { font-size:13px; white-space:nowrap; }
+.keltia-footer b { color:#1264e8; }
+.keltia-footer em { color:#e8b516; font-style:normal; }
+.keltia-footer mark { padding:0; color:#f26a24; background:transparent; }
+.keltia-footer a { color:#536987; text-decoration:none; }
+@media(max-width:920px) { .keltia-footer { min-height:54px; flex-wrap:wrap; gap:5px 14px; padding:10px 16px; text-align:center; box-sizing:border-box; } }
+@media(max-width:700px) { .keltia-footer { display:none; } }
+
+.header-actions { display:flex; align-items:center; gap:10px; }
+.tools-link { min-height:38px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 14px; border:1px solid #dce4ec; border-radius:10px; color:#1956ad; background:#fff; font-size:11px; font-weight:800; text-decoration:none; }
+.tools-link span { font-size:17px; }
+@media(min-width:901px) and (min-height:650px) {
+  :host { height:100dvh; min-height:0; display:flex; flex-direction:column; }
+  .site-header { height:64px; min-height:64px; flex-shrink:0; box-sizing:border-box; }
+  main { flex:1; min-height:0; display:flex; flex-direction:column; width:min(100% - 48px,1250px); padding:10px 0; box-sizing:border-box; }
+  .live-quick-settings { flex-shrink:0; margin-bottom:10px; }
+  .workspace { flex:1; min-height:270px; height:auto; padding:12px 20px; }
+  .live-record-state { margin-bottom:20px; }
+  .live-record-button { width:76px; height:76px; }
+  .live-record-time { margin-top:25px; font-size:24px; }
+  .listening-panel .waveform { height:20px; margin:6px 0; }
+  .live-record-actions { flex-shrink:0; margin-top:10px; padding:6px; }
+  .live-record-actions button { min-height:54px; padding:8px 12px; }
+  .how-to { flex-shrink:0; margin-top:10px; padding:10px 16px; }
+  .how-to>h2 { margin-bottom:6px; font-size:14px; }
+  .how-to ol { margin:0; }
+  .how-to li p { margin:3px 0 0; font-size:11px; line-height:1.35; }
+  .how-to strong { font-size:12px; }
+  .keltia-footer { flex-shrink:0; min-height:32px; }
+}
+
+/* Three compact language choices; flag dimensions remain unchanged. */
+.audio-language-options { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.audio-language-options button { gap:5px; padding:5px 6px; font-size:10px; }
+.audio-language-options .coming-soon { opacity:.55; background:#f1f3f6; color:#64748b; }
+.audio-language-options .coming-soon img { filter:grayscale(1); }
+.audio-language-options .coming-soon small { display:block; margin:2px 0 0; color:inherit; font-size:9px; font-weight:400; }
+@media(min-width:701px) {
+  .audio-language-picker { padding-inline:10px; }
+  .audio-language-options button { flex-direction:column; gap:3px; }
+  .audio-language-options .coming-soon>span { position:relative; }
+  .audio-language-options .coming-soon small { display:inline; margin-left:4px; }
+}

@@ -11,11 +11,16 @@ const LABELS: Record<string, Record<UiLanguage,string>> = {
   title:{fr:'Atelier de sous-titrage',en:'Subtitle workspace',br:'Atalier istitlañ',cy:'Gweithfan isdeitlau'},
   media:{fr:'Fichier média',en:'Media file',br:'Restr media',cy:'Ffeil cyfryngau'},
   choose:{fr:'Choisir un audio ou une vidéo',en:'Choose audio or video',br:'Dibab un audio pe ur video',cy:'Dewis sain neu fideo'},
+  tip:{fr:'Conseil',en:'Tip',br:'Alioù',cy:'Awgrym'},
+  tipText:{fr:'Choisissez la langue, importez votre média, puis ajustez les sous-titres.',en:'Choose the language, import your media, then adjust the subtitles.',br:'Dibabit ar yezh, enporzhiit ho media, hag reizhit an istitloù.',cy:'Dewiswch yr iaith, mewnforiwch eich cyfryngau, yna addaswch yr isdeitlau.'},
+  soon:{fr:'Bientôt',en:'Coming soon',br:'A-benn nebeut',cy:'Yn dod yn fuan'},
   language:{fr:'Langue',en:'Language',br:'Yezh',cy:'Iaith'},
   breton:{fr:'Breton',en:'Breton',br:'Brezhoneg',cy:'Llydaweg'},
   welsh:{fr:'Gallois',en:'Welsh',br:'Kembraeg',cy:'Cymraeg'},
   engine:{fr:'Moteur',en:'Engine',br:'Keflusker',cy:'Peiriant'},
-  w2vHelp:{fr:'W2V · Rapide — calage approximatif à ajuster. Whisper · Qualité fournit des segments horodatés.',en:'W2V · Fast — approximate timing to adjust. Whisper · Quality provides timestamped segments.',br:'W2V · Buan — amzerioù bras da reizhañ. Whisper · Kalite a ro segmantoù gant amzerioù.',cy:'W2V · Cyflym — amseru bras i’w addasu. Mae Whisper · Ansawdd yn darparu segmentau ag amsernodau.'},
+  voskHelp:{fr:'Vosk · Rapide — transcription rapide avec une précision de base.',en:'Vosk · Fast — quick transcription with basic accuracy.',br:'Vosk · Buan — treuzskrivañ buan gant ur resisted diazez.',cy:'Vosk · Cyflym — trawsgrifiad cyflym gyda chywirdeb sylfaenol.'},
+  whisperHelp:{fr:'Whisper · Qualité — transcription plus précise avec horodatages.',en:'Whisper · Quality — more accurate transcription with timestamps.',br:'Whisper · Kalite — treuzskrivadur resisoc’h gant amzerioù.',cy:'Whisper · Ansawdd — trawsgrifiad mwy cywir gydag amsernodau.'},
+  w2vHelp:{fr:'W2V · Rapide — transcription avec calage approximatif à ajuster.',en:'W2V · Fast — transcription with approximate timestamps to adjust.',br:'W2V · Buan — treuzskrivañ gant amzerioù bras da reizhañ.',cy:'W2V · Cyflym — trawsgrifiad gydag amseru bras i’w addasu.'},
   generate:{fr:'Générer les sous-titres',en:'Generate subtitles',br:'Krouiñ an istitloù',cy:'Creu isdeitlau'},
   import:{fr:'Importer SRT',en:'Import SRT',br:'Enporzhiañ SRT',cy:'Mewnforio SRT'},
   export:{fr:'Exporter SRT',en:'Export SRT',br:'Ezporzhiañ SRT',cy:'Allforio SRT'},
@@ -55,6 +60,7 @@ export class SubtitlesAppComponent implements AfterViewInit,OnDestroy {
   constructor(private readonly api:SubtitlesApiService){}
   ngAfterViewInit(){const video=this.player?.nativeElement;if(!video)return;this.nativeTrack=video.addTextTrack('subtitles','KeltiaWave',this.language);this.nativeTrack.mode='hidden';document.addEventListener('fullscreenchange',this.syncFullscreenTrack);video.addEventListener('webkitbeginfullscreen',this.showFullscreenTrack);video.addEventListener('webkitendfullscreen',this.hideFullscreenTrack);}
   ngOnDestroy(){const video=this.player?.nativeElement;document.removeEventListener('fullscreenchange',this.syncFullscreenTrack);video?.removeEventListener('webkitbeginfullscreen',this.showFullscreenTrack);video?.removeEventListener('webkitendfullscreen',this.hideFullscreenTrack);}
+  get modelHelp():string { return this.t(this.engine === 'whisper' ? 'whisperHelp' : this.engine === 'wav2vec2' ? 'w2vHelp' : 'voskHelp'); }
   t(key:string){return LABELS[key]?.[this.ui]||key;}
   changeUi(value:string){this.ui=value as UiLanguage;localStorage.setItem('keltiawave-public-language',value);document.documentElement.lang=value;}
   choose(input:HTMLInputElement){const file=input.files?.[0];if(file)this.setMedia(file);input.value='';}

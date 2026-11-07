@@ -1,3 +1,4 @@
+import { LIVE_COPY } from './live-copy';
 import { mobileToolLinks, mobileLabel, mobileLiveText } from '../../shared/mobile-tools';
 import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,12 +13,13 @@ type State = 'idle' | 'starting' | 'listening' | 'paused' | 'stopping';
 export class LiveAppComponent implements OnInit, OnDestroy {
   get mobileLinks() { return mobileToolLinks(); }
   mobileLabel(key: string): string { return mobileLabel(key, this.mobileInterfaceLanguage); }
-  mobileText(source: string): string { return window.matchMedia('(max-width:700px)').matches ? mobileLiveText(source, this.mobileInterfaceLanguage) : source; }
+  mobileText(source: string): string { return LIVE_COPY[source]?.[this.mobileInterfaceLanguage] ?? mobileLiveText(source, this.mobileInterfaceLanguage); }
   mobileInterfaceLanguage = typeof localStorage === 'undefined' ? 'fr' : localStorage.getItem('keltiawave-public-language') || 'fr';
   changeMobileInterfaceLanguage(value: string): void {
     if (!['fr','en','br','cy'].includes(value)) return;
     this.mobileInterfaceLanguage = value;
     localStorage.setItem('keltiawave-public-language', value);
+    document.documentElement.lang = value;
   }
 
   @ViewChild('transcript') transcript?: ElementRef<HTMLDivElement>;
@@ -193,6 +195,10 @@ export class LiveAppComponent implements OnInit, OnDestroy {
     const url = URL.createObjectURL(new Blob([this.text + '\n'], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = 'keltiawave-live.txt'; link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  shareEmail(): void {
+    if (!this.text.trim()) return;
+    window.location.href = `mailto:?subject=${encodeURIComponent('Transcription KeltiaWave Live')}&body=${encodeURIComponent(this.text.trim())}`;
   }
   async share(): Promise<void> {
     if (!navigator.share) { await this.copy(); return; }

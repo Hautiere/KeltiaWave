@@ -6,7 +6,7 @@ service `portal`.
 
 Deux pages d'accueil peuvent être testées sans remplacer l'historique :
 
-- `index.html` : portail initial, avec toutes les applications et les sélecteurs
+- `index.html` : page d’accueil avec bannière marine, cartes compactes des sept applications et sélecteurs
   de langue ;
 - `portal-simple.html` : proposition simplifiée avec cinq actions principales.
   Le lien « Explorer tous les outils » ramène au portail initial.
@@ -41,3 +41,22 @@ Le drapeau gallois affiche Transcribe, Record, Subtitles et Live.
 Live transcrit l’audio d’un onglet partagé en breton via Vosk ou en gallois via
 W2V sur le backend.
 Voir `../live/README.md` pour les limites de capture et la configuration.
+
+## Page d’accueil : présentation du 7 novembre 2026
+
+La page principale présente une bannière marine, sa légende « Beg ar Dorchenn ·
+Penn ar Bed » et un badge « We are in beta ». Le titre « What would you like to
+do? » et le bouton « Get started » introduisent les cartes transparentes des
+applications : Record, Transcribe, Speak, Listen, Subtitles, Play et Live.
+La grille utilise trois colonnes sur ordinateur et deux sur petit écran.
+Les cartes sont plus compactes sur mobile. Une seule image de vague est utilisée.
+
+Le portail s’ouvre en anglais, sauf langue explicite dans `?lang=br` ou `?lang=cy`.
+Les boutons d’interface en haut à droite sont ordonnés BR, CY, KW (indisponible),
+puis EN. Ils adaptent aussi les applications proposées : sept outils en breton,
+quatre en gallois. Le second sélecteur de drapeaux au milieu a été supprimé.
+Les domaines et routes Komz restent utilisés pour Speak et le compte.
+
+Les builds valident les sources ; ils n’actualisent pas à eux seuls les conteneurs
+Docker déjà lancés. Une actualisation locale de leur contenu ne constitue pas
+un déploiement staging ou production.

@@ -67,6 +67,8 @@ export class RecordAppComponent implements OnInit, OnDestroy {
 
   t(source: string): string {
     const special: Record<string, Record<InterfaceLanguage, string>> = {
+      'Improve your text': { en:'Improve your text', fr:'Améliorer votre texte', br:'Gwellaat ho testenn', cy:'Gwella eich testun' },
+      'Coming soon': { en:'Coming soon', fr:'Bientôt', br:'A-benn nebeut', cy:'Yn dod yn fuan' },
       'Fast': { en:'Fast', fr:'Rapide', br:'Buan', cy:'Cyflym' },
       'Both direct and Whisper versions are kept': { en:'Both direct and Whisper versions are kept', fr:'Les versions directe et Whisper sont conservées', br:'Miret eo ar stummoù war-eeun ha Whisper', cy:'Cedwir y fersiynau uniongyrchol a Whisper' },
       'Send by email': { en:'Send by email', fr:'Envoyer par email', br:'Kas dre bostel', cy:'Anfon drwy e-bost' },
@@ -91,7 +93,7 @@ export class RecordAppComponent implements OnInit, OnDestroy {
   get characterCount(): number { return this.transcript.length; }
   countWords(value: string): number { return value.trim() ? value.trim().split(/\s+/).length : 0; }
   get canUseWhisper(): boolean { return !!this.audioFile && !this.captureBusy; }
-  get whisperLabel(): string { return this.t(!this.draft.trim() ? 'Generate text with Whisper' : 'Improve with Whisper'); }
+  get whisperLabel(): string { return this.t('Improve your text'); }
 
   async toggleRecording(): Promise<void> { await (this.recording ? this.stopRecording() : this.startRecording()); }
 

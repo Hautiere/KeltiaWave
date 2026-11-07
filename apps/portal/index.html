@@ -6,1315 +6,697 @@
   <title>KeltiaWave - Tools for Brittonic languages</title>
   <meta name="description" content="Free and open source tools to transcribe, learn and share Brittonic languages.">
   <style>
-    :root {
-      --ink: #071943;
-      --text: #20345f;
-      --muted: #617294;
-      --line: #dbe8fa;
-      --blue: #145df4;
-      --green: #109852;
-      --orange: #ff6b19;
-      --purple: #7c3aed;
-      --panel: rgba(255, 255, 255, .86);
-      --shadow: 0 18px 46px rgba(12, 34, 76, .10);
-    }
-
-    * { box-sizing: border-box; }
-
-    html,
-    body {
-      min-height: 100%;
-      margin: 0;
-    }
-
-    body {
-      color: var(--ink);
-      background: #f7fbff;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    img { display: block; max-width: 100%; }
-
-    .page {
-      min-height: 100dvh;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,.90), rgba(255,255,255,.96) 58%, #fff 100%),
-        #f7fbff;
-    }
-
-    .hero-stage {
-      min-height: 470px;
-      background:
-        linear-gradient(90deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.90) 24%, rgba(255,255,255,.48) 44%, rgba(255,255,255,.12) 72%),
-        linear-gradient(180deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.20) 34%, rgba(255,255,255,.68) 100%),
-        url("assets/la torche bro kerne.png");
-      background-position: center -70px;
-      background-size: cover;
-    }
-
-    .topbar {
-      min-height: 76px;
-      display: grid;
-      grid-template-columns: minmax(260px, 1fr) auto minmax(250px, 1fr);
-      align-items: center;
-      gap: 28px;
-      width: min(100% - 72px, 1720px);
-      margin: 0 auto;
-      padding: 12px 0 8px;
-    }
-
-    .brand {
-      display: grid;
-      grid-template-columns: minmax(180px, 250px);
-      align-items: center;
-      gap: 12px;
-      justify-self: start;
-    }
-
-    .brand-avatar {
-      width: min(250px, 100%);
-      height: 52px;
-      object-fit: contain;
-      object-position: center bottom;
-      filter: drop-shadow(0 12px 18px rgba(9, 25, 67, .14));
-    }
-
-    .brand-name, .brand-subtitle { display: none; }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(20px, 2.6vw, 46px);
-      font-size: 15px;
-      font-weight: 850;
-      white-space: nowrap;
-    }
-
-    .nav a {
-      position: relative;
-      padding: 11px 0 13px;
-      font-size: inherit;
-    }
-
-    .nav a.active,
-    .nav a:hover {
-      color: var(--blue);
-    }
-
-    .nav a.active::after {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      height: 3px;
-      border-radius: 999px;
-      background: var(--blue);
-      content: "";
-    }
-
-    .language-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 18px;
-    }
-
-    .lang-button {
-      min-width: 76px;
-      min-height: 36px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 0;
-      border-radius: 8px;
-      color: var(--ink);
-      background: rgba(255,255,255,.88);
-      box-shadow: 0 12px 24px rgba(12, 34, 76, .08);
-      font-size: 14px;
-      font-weight: 900;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .lang-button.active {
-      color: #fff;
-      background: var(--blue);
-    }
-
-    .lang-button img {
-      width: 22px;
-      height: 14px;
-      object-fit: cover;
-      border-radius: 2px;
-      box-shadow: 0 0 0 1px rgba(7, 25, 67, .10);
-    }
-
-    .hero {
-      width: min(100% - 72px, 1720px);
-      margin: 0 auto;
-      padding: 20px 0 6px;
-    }
-
-    .hero-copy {
-      width: min(920px, 100%);
-      display: grid;
-      gap: 13px;
-    }
-
-    .pill {
-      width: max-content;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      min-height: 31px;
-      border-radius: 999px;
-      padding: 0 16px;
-      color: var(--blue);
-      background: #e8f1ff;
-      font-size: 13px;
-      font-weight: 950;
-      text-transform: uppercase;
-    }
-
-    .hero h1 {
-      margin: 0;
-      color: var(--ink);
-      font-size: clamp(38px, 3.1vw, 48px);
-      line-height: .98;
-      font-weight: 950;
-      letter-spacing: 0;
-    }
-
-    .script {
-      display: inline-block;
-      margin: 0 0 0 12px;
-      color: var(--blue);
-      font-family: "Comic Sans MS", "Segoe Print", cursive;
-      font-size: clamp(28px, 2.4vw, 34px);
-      line-height: 1;
-      font-weight: 750;
-      white-space: nowrap;
-    }
-
-    .script::after {
-      display: block;
-      width: 96px;
-      margin: 3px auto 0;
-      color: var(--blue);
-      font-family: inherit;
-      font-size: 22px;
-      line-height: 1;
-      content: "~~";
-    }
-
-    .hero p {
-      max-width: 820px;
-      margin: 0;
-      color: var(--ink);
-      font-size: 15px;
-      line-height: 1.4;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .button-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 22px;
-      margin-top: 0;
-    }
-
-    .button {
-      min-width: 190px;
-      min-height: 46px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      border: 1px solid #a9c6ff;
-      border-radius: 7px;
-      padding: 0 24px;
-      color: var(--blue);
-      background: rgba(255,255,255,.92);
-      box-shadow: 0 12px 26px rgba(12, 34, 76, .06);
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .button.primary {
-      color: #fff;
-      border-color: var(--blue);
-      background: linear-gradient(180deg, #1d6aff 0%, #1155df 100%);
-      box-shadow: 0 18px 34px rgba(20, 93, 244, .24);
-    }
-
-    .location-card {
-      width: max-content;
-      display: grid;
-      grid-template-columns: 22px 1fr;
-      gap: 10px;
-      position: relative;
-      z-index: 2;
-      margin: 12px 0 0 auto;
-      padding: 12px 18px;
-      border-radius: 12px;
-      color: var(--ink);
-      background: rgba(255,255,255,.28);
-      backdrop-filter: blur(8px);
-      font-size: 14px;
-      line-height: 1.25;
-      font-weight: 750;
-    }
-
-    .location-card small {
-      display: block;
-      margin-top: 4px;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 650;
-    }
-
-    .hero-surfer { display: none; }
-
-    .content {
-      width: min(100% - 72px, 1720px);
-      display: grid;
-      gap: 10px;
-      margin: -18px auto 0;
-      padding-bottom: 8px;
-    }
-
-    .tool-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .tool-card {
-      min-height: 264px;
-      display: grid;
-      grid-template-rows: 152px 1fr;
-      align-items: stretch;
-      gap: 0;
-      overflow: hidden;
-      border: 1px solid rgba(218, 231, 250, .95);
-      border-radius: 16px;
-      padding: 0;
-      background: rgba(255,255,255,.94);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
-      transition: transform .18s ease, box-shadow .18s ease;
-    }
-
-    .tool-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 24px 55px rgba(12, 34, 76, .14);
-    }
-
-    .tool-copy {
-      display: grid;
-      grid-template-columns: 50px minmax(0, 1fr);
-      gap: 12px;
-      align-items: start;
-      grid-row: 2;
-      min-width: 0;
-      padding: 18px 18px 16px;
-    }
-
-    .tool-icon {
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      border-radius: 16px;
-      font-size: 24px;
-      font-weight: 950;
-    }
-
-    .tool-icon.purple { color: var(--purple); background: #efe5ff; }
-    .tool-icon.green { color: var(--green); background: #e0f7e9; }
-    .tool-icon.orange { color: var(--orange); background: #ffe9d8; }
-    .tool-icon.blue { color: var(--blue); background: #e8f1ff; }
-
-    .tool-card h2 {
-      margin: 1px 0 7px;
-      font-size: clamp(20px, 1.45vw, 23px);
-      line-height: 1.05;
-      font-weight: 950;
-    }
-
-    .tool-card p {
-      margin: 0 0 10px;
-      color: var(--text);
-      font-size: 13px;
-      line-height: 1.32;
-      font-weight: 550;
-    }
-
-    .tool-card a {
-      font-size: 15px;
-      font-weight: 900;
-    }
-
-    .purple-link { color: var(--purple); }
-    .green-link { color: var(--green); }
-    .orange-link { color: var(--orange); }
-    .blue-link { color: var(--blue); }
-
-    .game-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 10px; }
-    .game-pills span { border-radius: 999px; padding: 4px 8px; color: #174ac6; background: #eaf2ff; font-size: 10px; font-weight: 850; }
-
-    .tool-photo {
-      width: 100%;
-      height: 152px;
-      grid-row: 1;
-      border-radius: 16px 16px 0 0;
-      object-fit: contain;
-      object-position: center;
-      background: linear-gradient(180deg, #f6fbff, #ffffff);
-      box-shadow: inset 0 -1px 0 rgba(218, 231, 250, .95);
-      transition: transform .18s ease, filter .18s ease;
-    }
-
-    .tool-card:hover .tool-photo {
-      transform: scale(1.035);
-      filter: saturate(1.04);
-    }
-
-    [data-tool][hidden] { display: none !important; }
-    .apps-empty[hidden] { display: none !important; }
-    .apps-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-weight: 700; }
-
-    .tool-photo.transcribe,
-    .tool-photo.studio,
-    .tool-photo.record,
-    .tool-photo.corpus { object-position: center; }
-
-    .language-panel {
-      border: 1px solid rgba(218, 231, 250, .95);
-      border-radius: 14px;
-      background: rgba(247, 251, 255, .90);
-      box-shadow: 0 14px 32px rgba(12, 34, 76, .06);
-      backdrop-filter: blur(12px);
-    }
-
-    .language-panel {
-      min-height: 82px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      align-items: center;
-      padding: 6px 16px;
-    }
-
-    .language-card {
-      display: grid;
-      grid-template-columns: 64px 70px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 18px;
-      min-height: 70px;
-      padding: 0 24px;
-      border-right: 1px solid #cfdff5;
-    }
-
-    .language-card:last-child { border-right: 0; }
-
-    .language-avatar {
-      width: 64px;
-      height: 76px;
-      object-fit: contain;
-      object-position: center bottom;
-    }
-
-    .flag-box {
-      width: 64px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-    }
-
-    .flag-box img {
-      max-width: 64px;
-      max-height: 40px;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 12px rgba(12, 34, 76, .10));
-    }
-
-    .language-card h2 {
-      margin: 0 0 4px;
-      color: var(--ink);
-      font-size: 22px;
-      line-height: 1;
-      font-weight: 950;
-    }
-
-    .language-card p {
-      margin: 0;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 72px;
-      min-height: 30px;
-      border-radius: 999px;
-      padding: 0 18px;
-      color: var(--green);
-      background: #dcf6e6;
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    .badge.soon {
-      color: var(--orange);
-      background: #fff0db;
-    }
-
-    .footer {
-      width: min(100% - 72px, 1220px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 30px;
-      margin: 0 auto;
-      padding: 10px 0 14px;
-      color: #52658a;
-      font-size: 13px;
-      font-weight: 550;
-      text-align: center;
-    }
-
-    .footer strong {
-      color: var(--blue);
-      font-size: 16px;
-      font-weight: 950;
-    }
-
-    .footer strong .yellow { color: #f2c230; }
-    .footer strong .orange { color: var(--orange); }
-
-    @media (max-width: 1220px) {
-      .topbar {
-        grid-template-columns: 1fr;
-        justify-items: center;
-        gap: 8px;
-      }
-
-      .brand,
-      .language-actions {
-        justify-self: center;
-      }
-
-      .hero-stage { min-height: auto; }
-      .location-card { margin-top: 80px; }
-      .content { margin-top: -54px; }
-      .tool-grid { grid-template-columns: repeat(2, 1fr); }
-      .language-panel { grid-template-columns: 1fr; }
-      .language-card { border-right: 0; border-bottom: 1px solid #cfdff5; }
-      .language-card:last-child { border-bottom: 0; }
-    }
-
-    @media (max-width: 760px) {
-      .topbar,
-      .hero,
-      .content,
-      .footer {
-        width: min(100% - 24px, 1720px);
-      }
-
-      .hero-stage {
-        background:
-          linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.72) 42%, rgba(255,255,255,.88) 100%),
-          url("assets/la torche bro kerne.png");
-        background-position: center top;
-        background-size: auto 520px;
-      }
-
-      .topbar {
-        grid-template-columns: 1fr;
-        justify-items: stretch;
-        gap: 10px;
-        padding: 10px 0 8px;
-      }
-
-      .brand {
-        grid-template-columns: minmax(170px, 210px);
-        justify-self: start;
-      }
-
-      .brand-avatar {
-        width: min(210px, 100%);
-        height: 42px;
-      }
-
-      .brand-name {
-        font-size: 29px;
-      }
-
-      .brand-subtitle {
-        white-space: normal;
-        font-size: 13px;
-      }
-
-      .language-actions {
-        justify-content: flex-start;
-        order: 2;
-      }
-
-      .nav {
-        order: 3;
-        width: 100%;
-        justify-content: flex-start;
-        overflow-x: auto;
-        gap: 18px;
-        padding: 2px 0 8px;
-        font-size: 14px;
-        scrollbar-width: none;
-      }
-
-      .nav::-webkit-scrollbar { display: none; }
-
-      .nav a { padding: 8px 0 10px; }
-
-      .language-actions { gap: 8px; }
-      .lang-button {
-        min-width: 62px;
-        min-height: 34px;
-        border-radius: 9px;
-      }
-
-      .hero {
-        padding: 24px 0 0;
-      }
-
-      .hero-copy {
-        width: 100%;
-        gap: 12px;
-      }
-
-      .pill {
-        min-height: 28px;
-        padding: 0 12px;
-        font-size: 12px;
-      }
-
-      .hero h1 {
-        max-width: 360px;
-        font-size: 40px;
-        line-height: 1;
-      }
-
-      .hero p {
-        max-width: 340px;
-        font-size: 15px;
-        line-height: 1.38;
-        white-space: normal;
-      }
-
-      .script {
-        white-space: normal;
-        font-size: 28px;
-        display: block;
-        margin: 8px 0 0;
-      }
-
-      .script::after {
-        width: 64px;
-        margin-left: 70px;
-        font-size: 18px;
-      }
-
-      .button-row {
-        gap: 12px;
-        max-width: 340px;
-      }
-
-      .button {
-        width: 100%;
-        min-height: 44px;
-      }
-
-      .location-card {
-        margin: 34px 0 0;
-        padding: 10px 14px;
-        background: rgba(255,255,255,.58);
-      }
-
-      .tool-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      .tool-card {
-        grid-template-columns: 1fr;
-        grid-template-rows: 180px 1fr;
-        min-height: auto;
-      }
-
-      .tool-photo {
-        width: 100%;
-        height: 180px;
-      }
-
-      .language-card {
-        grid-template-columns: 58px 56px minmax(0, 1fr) auto;
-        gap: 12px;
-        min-height: 72px;
-        padding: 10px 0;
-      }
-
-      .language-avatar {
-        width: 58px;
-        height: 66px;
-      }
-
-      .flag-box {
-        width: 56px;
-        height: 38px;
-      }
-
-      .flag-box img {
-        max-width: 56px;
-        max-height: 36px;
-      }
-
-      .language-card h2 {
-        font-size: 20px;
-      }
-
-      .language-card p {
-        font-size: 14px;
-      }
-
-      .badge {
-        grid-column: auto;
-        justify-self: end;
-        min-width: 64px;
-        min-height: 28px;
-        padding: 0 12px;
-        font-size: 12px;
-      }
-
-      .footer {
-        flex-direction: column;
-        display: flex;
-        gap: 8px;
-        padding: 12px 0 16px;
-        font-size: 12px;
-      }
-
-      .footer > span:nth-of-type(2),
-      .footer > span:nth-of-type(3) {
-        display: none;
-      }
-
-      .footer strong { font-size: 15px; }
-    }
-    /* Compact responsive portal, aligned with the KeltiaWave applications. */
-    @media (min-width: 1221px) {
-      .hero-stage { min-height: 342px; background-position: center -155px; }
-      .topbar, .hero, .content, .footer { width: min(calc(100% - 48px), 1440px); }
-      .topbar { min-height: 64px; gap: 22px; padding: 6px 0; }
-      .brand { grid-template-columns: minmax(180px, 220px); }
-      .brand-avatar { width: 220px; height: 44px; }
-      .nav { gap: clamp(18px, 2vw, 32px); font-size: 13px; }
-      .nav a { padding: 9px 0 11px; }
-      .language-actions { gap: 7px; }
-      .lang-button { min-width: 58px; min-height: 34px; font-size: 12px; }
-      .hero { padding: 10px 0 6px; }
-      .hero-copy { width: min(720px, 100%); gap: 8px; }
-      .hero h1 { font-size: clamp(40px, 4vw, 54px); line-height: .96; }
-      .script { font-size: .72em; }
-      .hero p { margin: 3px 0; font-size: 14px; }
-      .pill { min-height: 26px; font-size: 11px; }
-      .button-row { gap: 9px; }
-      .button { min-height: 38px; padding: 0 17px; font-size: 13px; }
-      .location-card { margin-top: 14px; padding: 8px 12px; }
-      .location-card small { font-size: 11px; }
-      .content { gap: 9px; margin-top: -10px; }
-      .tool-grid { gap: 12px; }
-      .tool-card { min-height: 205px; grid-template-rows: 105px 1fr; border-radius: 13px; }
-      .tool-photo { height: 105px; border-radius: 13px 13px 0 0; }
-      .tool-copy { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 12px 14px; }
-      .tool-icon { width: 40px; height: 40px; border-radius: 12px; font-size: 19px; }
-      .tool-card h2 { margin-bottom: 4px; font-size: 17px; }
-      .tool-card p { margin-bottom: 6px; font-size: 11px; }
-      .tool-card a { font-size: 12px; }
-      .game-pills { margin-bottom: 6px; }
-      .game-pills span { padding: 3px 7px; font-size: 9px; }
-      .language-panel { min-height: 68px; padding: 3px 12px; }
-      .language-card { min-height: 58px; }
-      .language-avatar { height: 58px; }
-      .footer { padding: 9px 0 12px; font-size: 11px; }
-    }
-
-    @media (min-width: 761px) and (max-width: 1220px) {
-      .topbar, .hero, .content, .footer { width: min(calc(100% - 36px), 1100px); }
-      .topbar { grid-template-columns: 1fr auto; justify-items: stretch; gap: 5px 14px; min-height: 0; padding: 7px 0 0; }
-      .brand { grid-template-columns: 205px; justify-self: start; }
-      .brand-avatar { width: 205px; height: 42px; }
-      .language-actions { justify-self: end; gap: 6px; }
-      .nav { grid-column: 1 / -1; order: 3; justify-content: center; gap: 28px; font-size: 12px; }
-      .nav a { padding: 7px 0 9px; }
-      .hero-stage { min-height: 380px; background-position: center -70px; }
-      .hero { padding-top: 12px; }
-      .hero h1 { font-size: 46px; }
-      .hero p { font-size: 14px; }
-      .location-card { margin-top: 28px; }
-      .content { margin-top: -26px; }
-      .tool-card { min-height: 220px; grid-template-rows: 112px 1fr; }
-      .tool-photo { height: 112px; }
-      .tool-copy { padding: 13px 15px; }
-    }
-
-    @media (max-width: 760px) {
-      .page { overflow-x: hidden; }
-      .topbar, .hero, .content, .footer { width: calc(100% - 20px); }
-      .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; padding: 6px 0 0; }
-      .brand { grid-template-columns: minmax(145px, 180px); }
-      .brand-avatar { width: min(180px, 100%); height: 36px; }
-      .language-actions { justify-self: end; gap: 4px; }
-      .lang-button { min-width: 38px; min-height: 30px; gap: 3px; padding: 0 5px; font-size: 9px; }
-      .lang-button img { width: 17px; height: 11px; }
-      .nav { grid-column: 1 / -1; gap: 18px; padding: 0; font-size: 11px; }
-      .nav a { padding: 7px 0 9px; }
-      .hero-stage { min-height: 285px; background-position: center top; background-size: auto 330px; }
-      .hero { padding: 12px 0 4px; }
-      .hero-copy { gap: 7px; }
-      .pill { min-height: 23px; padding: 0 9px; font-size: 9px; }
-      .hero h1 { max-width: 310px; font-size: 31px; }
-      .script { margin-top: 4px; font-size: 21px; }
-      .script::after { display: none; }
-      .hero p { max-width: 310px; margin: 2px 0; font-size: 12px; }
-      .button-row { max-width: none; flex-direction: row; gap: 7px; }
-      .button { width: auto; min-height: 36px; flex: 1; padding: 0 9px; font-size: 11px; }
-      .location-card { display: none; }
-      .content { gap: 8px; margin-top: 8px; }
-      .tool-grid { gap: 8px; }
-      .tool-card { grid-template-columns: 105px minmax(0, 1fr); grid-template-rows: 1fr; min-height: 105px; border-radius: 11px; }
-      .tool-photo { width: 105px; height: 100%; min-height: 105px; grid-row: 1; border-radius: 11px 0 0 11px; object-fit: cover; }
-      .tool-copy { grid-row: 1; grid-column: 2; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: center; padding: 9px 10px; }
-      .tool-icon { width: 32px; height: 32px; border-radius: 10px; font-size: 16px; }
-      .tool-card h2 { margin: 0 0 3px; font-size: 15px; }
-      .tool-card p { margin: 0 0 5px; font-size: 10px; line-height: 1.2; }
-      .tool-card a { font-size: 11px; }
-      .game-pills { gap: 3px; margin-bottom: 4px; }
-      .game-pills span { padding: 2px 6px; font-size: 8px; }
-      .language-panel { display: flex; overflow-x: auto; min-height: 62px; padding: 3px 8px; scrollbar-width: none; }
-      .language-panel::-webkit-scrollbar { display: none; }
-      .language-card { min-width: 245px; grid-template-columns: 38px 42px minmax(0, 1fr) auto; gap: 7px; min-height: 54px; border-right: 1px solid #cfdff5; border-bottom: 0; padding: 5px 8px; }
-      .language-avatar { width: 38px; height: 46px; }
-      .flag-box { width: 42px; height: 28px; }
-      .language-card h2 { font-size: 15px; }
-      .language-card p { font-size: 10px; }
-      .badge { min-width: 48px; min-height: 23px; padding: 0 7px; font-size: 9px; }
-      .footer { padding: 9px 0 12px; font-size: 10px; }
-    }
-
-    /* Tool launcher: icons replace decorative screenshots. */
-    .tool-photo { display: none; }
-    .tool-card {
-      min-height: 148px;
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr;
-      background:
-        radial-gradient(circle at 100% 0, rgba(37,99,235,.08), transparent 42%),
-        rgba(255,255,255,.96);
-    }
-    .tool-copy {
-      grid-column: 1;
-      grid-row: 1;
-      grid-template-columns: 48px minmax(0, 1fr);
-      align-items: center;
-      padding: 17px 18px;
-    }
-    .tool-icon { box-shadow: inset 0 0 0 1px rgba(255,255,255,.75); }
-    .tool-card[data-tool="play"] { border-top: 3px solid #2563eb; }
-    .tool-card[data-tool="komz"] { border-top: 3px solid #10a66a; }
-    .tool-card[data-tool="library"] { border-top: 3px solid #f59e0b; }
-    .tool-card[data-tool="transcribe"] { border-top: 3px solid #7c3aed; }
-    .tool-card[data-tool="record"] { border-top: 3px solid #0ea5a8; }
-    .tool-card[data-tool="subtitles"] { border-top: 3px solid #f97316; }
-
-    .language-avatar { display: none; }
-    .language-card { grid-template-columns: 52px minmax(0,1fr) auto; gap: 10px; cursor: pointer; }
-    .language-card .flag-box img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
-    .language-card > span:nth-of-type(2) { min-width: 0; }
-    .language-card h2, .language-card p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .language-card.is-selected { background: transparent; box-shadow: none; }
-    .language-card:hover { background: #edf5ff; }
-    .language-card:focus-visible { outline: 3px solid rgba(37,99,235,.25); outline-offset: -3px; }
-
-    .mobile-app-shortcuts { display: none; }
-
-    @media (min-width: 1221px) {
-      .hero-stage { min-height: 270px; }
-      .content { margin-top: 8px; }
-      .tool-card { min-height: 142px; }
-      .tool-copy { grid-template-columns: 44px minmax(0, 1fr); padding: 15px 17px; }
-      .tool-icon { width: 44px; height: 44px; }
-      .tool-card h2 { font-size: 18px; }
-      .tool-card p { max-width: 320px; font-size: 11px; }
-    }
-
-    @media (min-width: 761px) and (max-width: 1220px) {
-      .hero-stage { min-height: 335px; }
-      .content { margin-top: 6px; }
-      .tool-card { min-height: 138px; }
-    }
-
-    @media (max-width: 760px) {
-      .hero-stage { min-height: 248px; background-size: auto 285px; }
-      .content { margin-top: 7px; }
-      .tool-card { min-height: 88px; grid-template-columns: 1fr; border-top-width: 2px; }
-      .tool-copy { grid-column: 1; grid-template-columns: 36px minmax(0, 1fr); gap: 9px; padding: 9px 11px; }
-      .tool-icon { width: 36px; height: 36px; }
-      .tool-card h2 { font-size: 14px; }
-      .tool-card p { white-space: normal; }
-    }
-
-    /* Portal dashboard layout based on the validated mock-up. */
-    @media (min-width: 1001px) {
-      .page {
-        display: grid;
-        grid-template-columns: minmax(360px, .78fr) minmax(650px, 1.42fr);
-        grid-template-rows: auto auto auto auto auto;
-        column-gap: 28px;
-        padding: 0 max(28px, calc((100vw - 1500px) / 2));
-        background: linear-gradient(180deg, #ffffff 0, #f7fbff 520px);
-      }
-      .hero-stage, .content { display: contents; }
-      .topbar { grid-column: 1 / -1; grid-row: 1; width: 100%; }
-      .hero { position: relative; grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; min-height: 226px; margin-top: 6px; border-radius: 17px; padding: 18px 28px 13px; overflow: hidden; background: linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.88) 34%,rgba(255,255,255,.34) 66%,rgba(255,255,255,.2) 100%),url("assets/la torche bro kerne.png") center 43% / cover no-repeat; box-shadow: 0 14px 34px rgba(12,34,76,.07); }
-      .hero-copy { width: min(610px, 58%); gap: 8px; }
-      .hero h1 { max-width: 610px; font-size: clamp(38px, 3.5vw, 54px); line-height: .93; }
-      .hero .script { color: var(--blue); }
-      .hero p { max-width: 560px; font-size: 12px; line-height: 1.42; white-space: normal; }
-      .pill { min-height: 24px; padding: 0 11px; font-size: 10px; }
-      .button-row { max-width: 330px; gap: 8px; }
-      .button { min-width: 0; min-height: 30px; padding: 0 11px; border-radius: 6px; font-size: 9px; box-shadow: none; }
-      .location-card { position: absolute; right: 18px; bottom: 16px; display: grid; margin: 0; padding: 8px 12px; font-size: 11px; background: rgba(255,255,255,.78); }
-      .location-card small { margin-top: 2px; font-size: 10px; }
-      .hero-surfer { position: absolute; right: 205px; bottom: -5px; z-index: 1; display: block; width: 122px; max-height: 198px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 14px rgba(7,25,67,.18)); pointer-events: none; }
-      .feedback-note { max-width: 430px; display: flex; align-items: center; gap: 9px; margin-top: 8px; border: 1px solid rgba(215,224,237,.92); border-radius: 10px; padding: 7px 10px; background: rgba(255,255,255,.82); box-shadow: 0 10px 25px rgba(11,21,51,.06); }
-      .feedback-note > span { width: 32px; height: 32px; display: grid; flex: 0 0 32px; place-items: center; border-radius: 9px; color: #f04463; background: #fff0f3; }
-      .feedback-note p { margin: 0; color: #20345f; font-size: 11px; line-height: 1.35; }
-      .feedback-note strong { display: block; color: #071943; }
-      .tool-grid { position: relative; grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); align-self: center; gap: 9px; padding: 34px 0 10px; }
-      .tool-grid::before { position: absolute; top: 10px; left: 0; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; color: #071943; content: "〰  Try our apps"; font-size: 14px; font-weight: 900; }
-      .tool-grid::after { display: none; }
-      .tool-card { min-height: 132px; border: 1px solid rgba(215,224,237,.96) !important; box-shadow: 0 8px 20px rgba(12,34,76,.045); }
-      .tool-copy { grid-template-columns: 40px minmax(0, 1fr); align-content: start; align-items: start; gap: 10px; padding: 13px 14px; }
-      .tool-icon { width: 40px; height: 40px; }
-      .tool-card h2 { margin-top: 3px; font-size: 16px; }
-      .tool-card p { min-height: 30px; margin-top: 7px; font-size: 10px; line-height: 1.35; }
-      .tool-card a { display: inline-block; margin-top: 7px; font-size: 11px; }
-      .game-pills { margin-top: 10px; }
-      .language-panel { grid-column: 1 / -1; grid-row: 4; width: 100%; margin-top: 5px; }
-      .language-card { grid-template-columns: 42px minmax(110px,1fr) max-content; min-height: 62px; padding: 7px 14px; }
-      .language-card { gap: 10px; cursor: pointer; }
-      .language-avatar { display: none; }
-      .flag-box { width: 42px; height: 28px; }
-      .language-card .flag-box img { width: 42px; height: 28px; max-width: 42px; max-height: 28px; }
-      .language-card > span:nth-of-type(2) { min-width: 0; padding-left: 2px; }
-      .language-card h2 { font-size: 16px; }
-      .language-card h2, .language-card p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .language-card p { font-size: 10px; }
-      .language-card.is-selected { background: transparent; box-shadow: none; }
-      .language-card:hover { background: #edf5ff; }
-      .language-card:focus-visible { outline: 3px solid rgba(37,99,235,.25); outline-offset: -3px; }
-      .community-grid { grid-column: 1 / -1; grid-row: 5; width: 100%; display: grid; grid-template-columns: 1.45fr .85fr; gap: 10px; margin-top: 10px; }
-      .community-card { min-height: 86px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 13px; border: 1px solid #dbe8fa; border-radius: 13px; padding: 14px 18px; background: rgba(255,255,255,.91); box-shadow: 0 10px 26px rgba(12,34,76,.055); }
-      .community-card > span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: #2563eb; background: #eaf2ff; font-size: 22px; }
-      .community-card h2 { margin: 0 0 4px; font-size: 16px; }
-      .community-card p { margin: 0; color: #617294; font-size: 11px; }
-      .audience-pills { grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-      .audience-pills span { border: 1px solid #dbe8fa; border-radius: 7px; padding: 5px 9px; color: #20345f; background: white; font-size: 10px; font-weight: 800; }
-      .community-card.action { grid-template-columns: auto 1fr auto; }
-      .community-card.action a { border: 1px solid #cfc4fa; border-radius: 8px; padding: 8px 11px; color: #6d28d9; background: white; font-size: 11px; font-weight: 850; }
-      .footer { grid-column: 1 / -1; grid-row: 5; width: 100%; }
-    }
-
-    @media (min-width: 1221px) {
-      .tool-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
-    }
-
-    @media (max-width: 1000px) {
-      .feedback-note { display: none; }
-      .community-grid { display: grid; gap: 8px; margin-top: 8px; }
-      .community-card { display: grid; grid-template-columns: 36px 1fr; gap: 9px; align-items: center; border: 1px solid #dbe8fa; border-radius: 11px; padding: 11px; background: white; }
-      .community-card > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: #2563eb; background: #eaf2ff; }
-      .community-card h2 { margin: 0 0 3px; font-size: 14px; }
-      .community-card p { margin: 0; color: #617294; font-size: 10px; }
-      .audience-pills { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-      .audience-pills span { border-radius: 6px; padding: 4px 7px; color: #20345f; background: #f1f5fb; font-size: 9px; font-weight: 800; }
-      .community-card.action a { grid-column: 2; width: max-content; margin-top: 6px; color: #6d28d9; font-size: 10px; font-weight: 850; }
-    }
-
-    @media (max-width: 760px) {
-      .hero-stage { min-height: 230px; }
-      .nav { display: none; }
-      .topbar { padding-bottom: 7px; }
-      .mobile-app-shortcuts {
-        width: calc(100% - 20px);
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        margin: 8px auto 2px;
-      }
-      .mobile-app-shortcuts a {
-        min-width: 0;
-        min-height: 54px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        border: 1px solid #dbe8fa;
-        border-radius: 11px;
-        padding: 7px 4px;
-        color: #163263;
-        background: rgba(255,255,255,.96);
-        box-shadow: 0 6px 16px rgba(12,34,76,.055);
-        font-size: 10px;
-        font-weight: 850;
-        text-align: center;
-      }
-      .mobile-app-shortcuts a span {
-        width: 24px;
-        height: 24px;
-        display: grid;
-        place-items: center;
-        border-radius: 8px;
-        color: #174ac6;
-        background: #eaf2ff;
-        font-size: 13px;
-      }
-      .mobile-app-shortcuts a:active { transform: translateY(1px); }
-      .language-card {
-        min-width: 238px;
-        grid-template-columns: 42px minmax(76px, 1fr) max-content;
-        align-items: center;
-        gap: 8px;
-      }
-      .language-card > span:nth-of-type(2) { padding-left: 0; }
-      .language-card h2, .language-card p { text-align: left; }
-      .badge { justify-self: end; }
-    }
-
-    /* Mobile experience: immersive hero and app-like launcher. */
-    @media (max-width: 760px) {
-      body { padding-bottom: 82px; background: linear-gradient(180deg, #fff 0, #f1f7ff 42%, #f8fbff 100%); }
-      .page { overflow: clip; }
-      .hero-stage { min-height: auto; background: none; }
-      .topbar {
-        width: calc(100% - 24px);
-        min-height: 66px;
-        padding: 8px 0;
-      }
-      .brand img { width: min(178px, 45vw); }
-      .language-actions { gap: 5px; }
-      .lang-button {
-        min-width: 38px;
-        min-height: 38px;
-        border-radius: 12px;
-        padding: 5px;
-        box-shadow: 0 5px 14px rgba(12,34,76,.08);
-      }
-      .lang-button span { display: none; }
-      .lang-button img { width: 25px; height: 17px; }
-
-      .hero {
-        position: relative;
-        width: calc(100% - 20px);
-        min-height: 365px;
-        margin: 4px auto 0;
-        border: 1px solid rgba(255,255,255,.72);
-        border-radius: 24px;
-        padding: 22px 20px 18px;
-        overflow: hidden;
-        background:
-          linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.86) 42%, rgba(7,25,67,.08) 100%),
-          url("assets/la torche bro kerne.png") 58% center / cover no-repeat;
-        box-shadow: 0 18px 44px rgba(12,34,76,.15);
-      }
-      .hero::after {
-        position: absolute;
-        right: -45px;
-        bottom: -70px;
-        width: 210px;
-        height: 210px;
-        border-radius: 50%;
-        background: rgba(34,197,245,.17);
-        filter: blur(2px);
-        content: "";
-      }
-      .hero-copy { position: relative; z-index: 2; width: 100%; }
-      .pill { min-height: 27px; border: 1px solid #cfe1ff; background: rgba(239,246,255,.92); }
-      .hero h1 {
-        max-width: 330px;
-        margin-top: 7px;
-        font-size: clamp(34px, 10.5vw, 46px);
-        line-height: .94;
-        letter-spacing: -.045em;
-      }
-      .hero .script { display: inline-block; max-width: 250px; margin-top: 8px; font-size: .72em; line-height: 1.02; }
-      .hero p { max-width: 295px; margin-top: 10px; font-size: 12px; line-height: 1.5; }
-      .hero-surfer {
-        position: absolute;
-        right: 8px;
-        bottom: 3px;
-        z-index: 1;
-        display: block;
-        width: 104px;
-        max-height: 155px;
-        object-fit: contain;
-        object-position: bottom;
-        filter: drop-shadow(0 13px 14px rgba(7,25,67,.25));
-        pointer-events: none;
-      }
-      .location-card {
-        right: auto;
-        bottom: 11px;
-        left: 12px;
-        z-index: 3;
-        display: flex;
-        width: max-content;
-        max-width: 150px;
-        border: 1px solid rgba(255,255,255,.8);
-        gap: 5px;
-        border-radius: 8px;
-        padding: 4px 6px;
-        background: rgba(255,255,255,.82);
-        box-shadow: 0 7px 20px rgba(12,34,76,.1);
-        backdrop-filter: blur(10px);
-      }
-      .location-card > span:first-child { font-size: 9px; }
-      .location-card strong { font-size: 8px; line-height: 1.1; }
-      .location-card small { margin-top: 1px; font-size: 7px; line-height: 1.1; }
-
-      .mobile-app-shortcuts {
-        position: fixed;
-        right: 10px;
-        bottom: 10px;
-        left: 10px;
-        z-index: 20;
-        width: auto;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 3px;
-        margin: 0;
-        border: 1px solid rgba(207,223,245,.9);
-        border-radius: 19px;
-        padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
-        background: rgba(255,255,255,.9);
-        box-shadow: 0 16px 40px rgba(12,34,76,.2);
-        backdrop-filter: blur(18px);
-      }
-      .mobile-app-shortcuts a {
-        min-height: 49px;
-        gap: 3px;
-        border: 0;
-        border-radius: 12px;
-        padding: 4px 1px;
-        background: transparent;
-        box-shadow: none;
-        font-size: 8px;
-      }
-      .mobile-app-shortcuts a span { width: 28px; height: 28px; border-radius: 9px; font-size: 14px; }
-      .mobile-app-shortcuts a small { max-width: 100%; overflow-wrap: anywhere; font-size: 8px; font-weight: inherit; line-height: 1.05; }
-      .mobile-app-shortcuts a[data-tool="record"] span,
-      .mobile-app-shortcuts a[data-tool="komz"] span { color: #087b52; background: #dcf8eb; }
-      .mobile-app-shortcuts a[data-tool="subtitles"] span,
-      .mobile-app-shortcuts a[data-tool="library"] span { color: #d85b0b; background: #fff0df; }
-      .mobile-app-shortcuts a[data-tool="transcribe"] span { color: #6d28d9; background: #efe7ff; }
-
-      .content { width: calc(100% - 20px); margin-top: 15px; }
-      .tool-grid {
-        position: relative;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        padding-top: 36px;
-      }
-      .tool-grid::before {
-        position: absolute;
-        top: 4px;
-        left: 3px;
-        color: #071943;
-        content: "〰  Try your apps";
-        font-size: 16px;
-        font-weight: 900;
-      }
-      .tool-card {
-        position: relative;
-        min-height: 142px;
-        border: 1px solid rgba(215,224,237,.82) !important;
-        border-top: 0 !important;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 11px 25px rgba(12,34,76,.08);
-      }
-      .tool-card::after {
-        position: absolute;
-        right: -22px;
-        bottom: -27px;
-        width: 82px;
-        height: 82px;
-        border-radius: 50%;
-        background: rgba(255,255,255,.45);
-        content: "";
-      }
-      .tool-card[data-tool="play"] { background: linear-gradient(145deg, #eff6ff, #dbeafe); }
-      .tool-card[data-tool="komz"] { background: linear-gradient(145deg, #edfff7, #d6f8e7); }
-      .tool-card[data-tool="library"] { background: linear-gradient(145deg, #fff9ed, #ffedd5); }
-      .tool-card[data-tool="transcribe"] { background: linear-gradient(145deg, #f8f3ff, #ede2ff); }
-      .tool-card[data-tool="record"] { background: linear-gradient(145deg, #ecfeff, #d5f7f4); }
-      .tool-card[data-tool="subtitles"] { background: linear-gradient(145deg, #fff5ed, #ffe3cf); }
-      .tool-copy {
-        position: relative;
-        z-index: 2;
-        grid-template-columns: 42px minmax(0, 1fr);
-        align-items: start;
-        gap: 9px;
-        padding: 14px 12px;
-      }
-      .tool-icon { width: 42px; height: 42px; border-radius: 13px; box-shadow: 0 7px 15px rgba(12,34,76,.09); }
-      .tool-card h2 { margin-top: 3px; font-size: 16px; }
-      .tool-card p { min-height: 30px; margin-top: 7px; font-size: 10px; line-height: 1.35; }
-      .tool-card a { display: inline-block; margin-top: 7px; font-size: 10px; }
-      .game-pills { margin-top: 7px; }
-
-      .language-panel {
-        gap: 8px;
-        margin-top: 14px;
-        border: 0;
-        padding: 2px 0 7px;
-        background: transparent;
-        box-shadow: none;
-      }
-      .language-card {
-        min-width: 215px;
-        border: 1px solid #dbe8fa !important;
-        border-radius: 15px;
-        padding: 9px 11px;
-        background: rgba(255,255,255,.92);
-        box-shadow: 0 8px 20px rgba(12,34,76,.065);
-      }
-      .community-grid { margin-top: 10px; }
-      .community-card { border-radius: 16px; box-shadow: 0 8px 20px rgba(12,34,76,.06); }
-      .footer { padding-bottom: 10px; }
-    }
-
-    /* Landing page: keep the Beg an Dorchenn photograph and use simple app illustrations. */
-    .apps-heading { grid-column: 1 / -1; margin: 0 0 4px; color: var(--ink); font-size: clamp(23px, 2.6vw, 32px); font-weight: 900; }
-    .hero-highlight { color: #1765ef; white-space: nowrap; }
-    .hero-highlight::after { display: block; width: 92%; height: 11px; margin: -1px 0 0 auto; border-bottom: 4px solid #448fff; border-radius: 50%; content: ""; }
-    .hero-cta { display: inline-flex; align-items: center; justify-content: center; width: max-content; min-height: 48px; margin-top: 8px; border-radius: 999px; padding: 0 30px; color: #fff; background: #1765ef; box-shadow: 0 12px 25px rgba(23,101,239,.25); font-size: 16px; font-weight: 800; }
-    .hero-cta:hover { background: #0955dc; }
-    .hero .hero-lead { max-width: 470px; font-size: clamp(21px, 2.2vw, 29px); line-height: 1.2; font-weight: 760; white-space: normal; }
-    .hero .hero-detail { max-width: 450px; font-size: 16px; line-height: 1.45; font-weight: 450; white-space: normal; }
-    .tool-icon { width: 48px; height: 48px; color: var(--blue); background: transparent !important; box-shadow: none !important; }
-    .tool-icon svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-    .tool-icon svg path[ d^="m40"] { fill: currentColor; stroke: none; }
-    .tool-icon.purple { color: #6d39ef; }
-    .tool-icon.green { color: #09a977; }
-    .tool-icon.orange { color: #f16a16; }
-    .tool-icon.blue { color: #1765ef; }
-    .tool-grid::before { display: none !important; }
-    .tool-photo { display: none !important; }
-    .tool-card { min-height: 190px; grid-template-rows: 1fr; border: 1px solid #e0eafa !important; border-radius: 25px; background: linear-gradient(135deg, #f7f3ff, #eee7ff) !important; }
-    .tool-card[data-tool="record"] { background: linear-gradient(135deg, #f0fffa, #dcf8f5) !important; }
-    .tool-card[data-tool="subtitles"] { background: linear-gradient(135deg, #fff8f1, #ffebdc) !important; }
-    .tool-card[data-tool="play"] { background: linear-gradient(135deg, #f2f7ff, #e3eeff) !important; }
-    .tool-card[data-tool="komz"] { background: linear-gradient(135deg, #f1fff8, #def9eb) !important; }
-    .tool-card[data-tool="library"] { background: linear-gradient(135deg, #fffaf0, #fff0d6) !important; }
-    .tool-card[data-tool="live"] { background: linear-gradient(135deg, #fff1f5, #fce0e9) !important; }
-    .tool-card[data-tool="live"] .tool-icon { color: #b43867; }
-    .tool-copy { grid-column: 1; grid-row: 1; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 20px; padding: 24px 28px; }
-    .tool-card h2 { margin: 0 0 10px; font-size: clamp(23px, 2.2vw, 30px); }
-    .tool-card p { max-width: 240px; min-height: 45px; margin: 0 0 17px; font-size: 16px; line-height: 1.38; }
-    .tool-card a { font-size: 16px; }
-    .game-pills { margin: -8px 0 10px; }
-    .game-pills span { font-size: 12px; }
-
-    @media (min-width: 1001px) {
-      .page { display: block; padding: 0; }
-      .hero-stage { display: block; min-height: 0; background: none; }
-      .topbar { width: min(100% - 72px, 1300px); }
-      .hero { position: relative; display: flex; align-items: center; width: min(100% - 72px, 1300px); min-height: 370px; margin: 6px auto 0; border: 0; border-radius: 17px; padding: 24px 36px; overflow: hidden; background: linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.88) 34%,rgba(255,255,255,.34) 66%,rgba(255,255,255,.2) 100%),url("assets/la torche bro kerne.png") center 45% / cover no-repeat; box-shadow: 0 14px 34px rgba(12,34,76,.07); }
-      .hero-copy { position: relative; z-index: 2; width: min(520px, 55%); gap: 12px; }
-      .hero h1 { max-width: 540px; font-size: clamp(45px, 4vw, 60px); line-height: .98; letter-spacing: -.05em; }
-      .hero .hero-lead { font-size: clamp(19px, 1.6vw, 24px); }
-      .hero-surfer { position: absolute; right: 70px; bottom: -3px; z-index: 1; display: block; width: 180px; max-height: 310px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 14px rgba(7,25,67,.18)); pointer-events: none; }
-      .location-card { display: none; }
-      .content { display: block; width: min(100% - 72px, 1300px); margin: 0 auto; padding: 28px 0; }
-      .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 0; }
-      .language-panel, .community-grid { margin-top: 26px; }
-      .footer { width: min(100% - 72px, 1300px); margin: 0 auto; }
-    }
-    @media (min-width: 1221px) {
-      .hero { width: 100%; min-height: clamp(250px, 32vh, 310px); margin: 0; border-radius: 0; padding: 16px max(24px, calc((100vw - 1300px) / 2)); background-position: center 45%; }
-      .hero-copy { gap: 8px; }
-      .hero h1 { font-size: clamp(42px, 3.4vw, 54px); }
-      .hero .hero-lead { font-size: 19px; }
-      .hero .hero-detail { font-size: 13px; }
-      .hero-cta { min-height: 37px; padding: 0 22px; font-size: 13px; }
-      .hero-surfer { right: max(5vw, calc((100vw - 1300px) / 2)); width: 145px; max-height: 245px; }
-      .content { width: min(100% - 48px, 1600px); }
-      .content { padding: 12px 0 6px; }
-      .tool-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-      .apps-heading { margin: 0; font-size: 23px; }
-      .tool-card { min-width: 0; min-height: 142px; }
-      .tool-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 13px 15px; }
-      .tool-icon { flex: 0 0 auto; width: 28px; height: 28px; }
-      .tool-card h2 { margin: 0 0 5px; font-size: 17px; }
-      .tool-card p { min-height: 34px; margin: 0 0 6px; font-size: 11px; line-height: 1.25; }
-      .tool-card a { font-size: 11px; }
-      .game-pills { margin: -2px 0 6px; }
-      .game-pills span { padding: 2px 5px; font-size: 9px; }
-      .language-panel, .community-grid { margin-top: 10px; }
-      .language-card { min-height: 50px; }
-      .community-card { min-height: 62px; padding: 10px 14px; }
-      .footer { padding: 5px 0; font-size: 10px; }
-    }
-    @media (max-width: 1000px) {
-      .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .tool-copy { grid-template-columns: 54px minmax(0, 1fr); gap: 12px; padding: 20px; }
-      .tool-icon { width: 42px; height: 42px; }
-      .tool-card { min-height: 160px; }
-    }
-    @media (min-width: 761px) and (max-width: 1000px) {
-      .hero-stage { background: none; }
-      .hero { min-height: 355px; background: linear-gradient(90deg,rgba(255,255,255,.97),rgba(255,255,255,.82) 44%,rgba(255,255,255,.2)),url("assets/la torche bro kerne.png") center 45% / cover no-repeat; }
-      .hero-surfer { position: absolute; right: 28px; bottom: 0; display: block; width: 125px; max-height: 220px; object-fit: contain; object-position: bottom; }
-    }
-    @media (max-width: 760px) {
-      .hero { min-height: 410px; background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,.97) 48%, rgba(255,255,255,.12) 100%), url("assets/la torche bro kerne.png") center bottom / 100% auto no-repeat, #eef7fb; }
-      .hero h1 { max-width: 360px; font-size: clamp(36px, 9.2vw, 48px); }
-      .hero .hero-lead { max-width: 320px; font-size: 20px; }
-      .hero .hero-detail { max-width: 320px; font-size: 13px; }
-      .hero-cta { min-height: 44px; font-size: 14px; }
-      .location-card { display: none; }
-      .tool-grid { grid-template-columns: 1fr; padding-top: 0; }
-      .tool-card { min-height: 126px; }
-      .tool-copy { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; padding: 17px 20px; }
-      .tool-icon { width: 54px; height: 54px; }
-      .tool-icon svg { stroke-width: 6; }
-      .mobile-app-shortcuts a span { width: 28px; height: 28px; font-size: 14px; }
-      .hero-surfer { right: 8px; bottom: 3px; display: block; width: 95px; max-height: 145px; }
-      .tool-card h2 { font-size: 19px; }
-      .tool-card p { min-height: 0; margin-bottom: 8px; font-size: 12px; }
-      .tool-card a { font-size: 12px; }
-      .game-pills span { font-size: 9px; }
-    }
-    @media (max-width: 390px) {
-      .tool-card { min-height: 118px; }
-    }
+:root {
+  --ink:#08143d;
+  --text:#24365c;
+  --muted:#61718b;
+  --line:#dfE9f7;
+  --blue:#005bff;
+  --green:#099655;
+  --orange:#c78400;
+  --purple:#6329cf}
+* {
+  box-sizing:border-box}
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:18px}
+body {
+  margin:0;
+  color:var(--ink);
+  background:#eef1f5;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a {
+  color:inherit;
+  text-decoration:none}
+button,input,select {
+  font:inherit}
+button,a {
+  -webkit-tap-highlight-color:transparent}
+button {
+  cursor:pointer}
+a:focus-visible,button:focus-visible {
+  outline:3px solid #005bff;
+  outline-offset:4px}
+img {
+  display:block;
+  max-width:100%}
+[hidden],[data-tool][hidden] {
+  display:none!important}
+.page {
+  min-height:100dvh;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg,#e7f1f9 0%,#edf3f8 55%,#f5f7fa 100%)}
+.page { display:flex; flex-direction:column; }
+.content { width:100%; flex:1; }
+.hero-stage { background:transparent; }
+.topbar { background:rgba(250,251,253,.96); border-radius:24px 24px 0 0; }
+.hero-stage {
+  background:transparent}
+.topbar {
+  height:80px;
+  max-width:1600px;
+  margin:auto;
+  padding:12px 40px;
+  display:flex;
+  align-items:center;
+  gap:28px}
+.brand {
+  margin-right:auto;
+  flex-shrink:0}
+.brand-avatar {
+  width:285px;
+  height:58px;
+  object-fit:contain}
+.nav {
+  display:flex;
+  gap:26px;
+  font-size:15px;
+  font-weight:750;
+  white-space:nowrap}
+.nav a:hover {
+  color:var(--blue)}
+.language-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-left:24px;
+  border-left:1px solid var(--line)}
+.lang-button {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:42px;
+  border:1px solid #edf1f6;
+  border-radius:24px;
+  padding:7px 12px;
+  background:white;
+  color:var(--ink);
+  font-size:14px;
+  font-weight:750;
+  box-shadow:0 3px 12px #17365c08}
+.lang-button img {
+  width:29px;
+  height:20px;
+  object-fit:contain}
+.lang-button.active {
+  background:var(--blue);
+  border-color:var(--blue);
+  color:white;
+  box-shadow:0 5px 15px #005bff26}
+.account-link {
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#e9f2ff;
+  flex-shrink:0}
+.account-link svg {
+  width:25px;
+  height:25px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8}
+.hero {
+  position:relative;
+  min-height:350px;
+  background:linear-gradient(0deg,rgba(241,244,246,.95),transparent 28%),linear-gradient(90deg,rgba(244,249,253,.95) 0,rgba(239,247,252,.8) 33%,rgba(225,240,250,.12) 68%),url('assets/la torche bro kerne.png') center 57%/cover no-repeat}
+.hero-copy {
+  position:relative;
+  max-width:1520px;
+  margin:auto;
+  padding:37px 40px 35px}
+.pill {
+  display:none}
+.hero h1 {
+  max-width:780px;
+  margin:0 0 16px;
+  font-size:clamp(38px,4vw,58px);
+  font-weight:850;
+  line-height:1.02;
+  letter-spacing:-2px}
+.hero-highlight {
+  color:var(--blue)}
+.hero-lead {
+  max-width:660px;
+  margin:0 0 25px;
+  font-size:clamp(16px,1.6vw,23px);
+  font-weight:550;
+  line-height:1.4;
+  letter-spacing:-.4px}
+.hero-detail,.hero-surfer,.location-card {
+  display:none}
+.hero-cta {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+  border-radius:28px;
+  padding:12px 25px;
+  background:var(--blue);
+  color:white;
+  font-size:16px;
+  font-weight:700;
+  box-shadow:0 7px 20px #005bff30}
+.hero-cta:hover {
+  background:#004bd7}
+.content {
+  max-width:1520px;
+  margin:0 auto;
+  padding:20px 28px 8px}
+.language-panel {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:center;
+  margin:0 0 20px;
+  flex-wrap:wrap}
+.language-card {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  border:1px solid #e0e9f5;
+  border-radius:22px;
+  padding:5px 13px;
+  background:#ffffffc9;
+  cursor:pointer;
+  transition:background .15s,border-color .15s}
+.language-card:hover {
+  border-color:#80b4ff}
+.language-card.is-selected {
+  border-color:#8dbaff;
+  background:#e9f2ff;
+  box-shadow:0 0 0 1px #8dbaff}
+.language-avatar,.language-card-copy p,.badge {
+  display:none}
+.flag-box img {
+  width:27px;
+  height:19px;
+  object-fit:contain}
+.language-card h2 {
+  margin:0;
+  font-size:12px;
+  font-weight:650}
+.language-label {
+  font-size:12px;
+  color:var(--text);
+  margin-right:7px}
+.tool-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  position:relative}
+.apps-heading {
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0)}
+.apps-empty {
+  grid-column:1/-1;
+  text-align:center;
+  padding:32px;
+  margin:0;
+  border:1px dashed #a9c4e6;
+  border-radius:20px;
+  color:var(--muted)}
+.tool-card {
+  position:relative;
+  min-height:148px;
+  display:flex;
+  align-items:center;
+  border:1px solid #e2e8ef;
+  border-radius:24px;
+  background:linear-gradient(135deg,#fffffffa,#f6f8fbf2);
+  box-shadow:0 8px 20px #18385518;
+  overflow:hidden;
+  transition:transform .15s,box-shadow .15s}
+.tool-card:hover {
+  transform:translateY(-3px);
+  box-shadow:0 9px 27px #1a62b31c}
+.tool-copy {
+  width:100%;
+  display:grid;
+  grid-template-columns:68px minmax(0,1fr);
+  align-items:center;
+  gap:18px;
+  padding:20px 34px 20px 18px}
+.tool-icon {
+  display:grid;
+  place-items:center;
+  width:68px;
+  height:74px;
+  border-radius:22px;
+  color:#287cb1;
+  background:transparent}
+.tool-icon svg {
+  width:44px;
+  height:44px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:4;
+  stroke-linecap:round;
+  stroke-linejoin:round}
+.tool-card h2 {
+  margin:0 0 6px;
+  font-size:24px;
+  letter-spacing:-1px;
+  line-height:1.15;
+  font-weight:800}
+.tool-card p {
+  margin:0;
+  font-size:14px;
+  line-height:1.45;
+  color:var(--text)}
+.tool-card a {
+  position:absolute;
+  inset:0;
+  border-radius:24px;
+  font-size:0;
+  color:transparent}
+.tool-card a::after {
+  content:'›';
+  position:absolute;
+  right:17px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--ink);
+  font-size:32px;
+  font-weight:400}
+.tool-card a:focus-visible {
+  outline-offset:3px}
+.tool-photo,.game-pills {
+  display:none}
+.tool-card[data-tool=record] {
+  order:0}
+.tool-card[data-tool=transcribe] {
+  order:1}
+.tool-card[data-tool=komz] {
+  order:2}
+.tool-card[data-tool=library] {
+  order:3}
+.tool-card[data-tool=subtitles] {
+  order:4}
+.tool-card[data-tool=play] {
+  order:5}
+.tool-card[data-tool=live] {
+  order:6;
+  grid-column:1/-1}
+.tool-card[data-tool=transcribe] .tool-icon,.tool-card[data-tool=live] .tool-icon {
+  background:#e2fbee;
+  color:#079a46}
+.tool-card[data-tool=komz] .tool-icon {
+  background:#efe8ff;
+  color:#6130d2}
+.tool-card[data-tool=library] .tool-icon {
+  background:#fff4db;
+  color:#c18700}
+.tool-card[data-tool=subtitles] .tool-icon {
+  background:#fce6f1;
+  color:#ae1459}
+.benefits {
+  display:flex;
+  justify-content:space-evenly;
+  gap:20px;
+  padding:36px 0 26px}
+.benefits>div {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+  flex:1;
+  font-size:14px;
+  font-weight:650}
+.benefits>div+div {
+  border-left:1px solid #d5e5fb}
+.benefits svg {
+  width:30px;
+  height:30px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linejoin:round;
+  stroke-linecap:round}
+.footer {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  min-height:100px;
+  padding:38px 20px 16px;
+  color:#4e6284;
+  font-size:11px;
+  background:linear-gradient(170deg,#e4f2ff,#cce7fb);
+  clip-path:polygon(0 12%,15% 22%,35% 45%,55% 25%,75% 40%,100% 0,100% 100%,0 100%)}
+.footer a:hover {
+  color:var(--blue)}
+.footer .yellow {
+  color:#b28d00}
+.footer .orange {
+  color:#bf5b14}
+.mobile-app-shortcuts {
+  display:none}
+@media(min-width:1700px) {
+  .hero {
+  min-height:390px}
+.hero-copy {
+  padding-top:47px}
+.tool-card {
+  min-height:144px}
+}
+@media(max-width:1200px) {
+  .topbar {
+  padding-inline:24px;
+  gap:18px}
+.brand-avatar {
+  width:230px}
+.nav {
+  gap:16px;
+  font-size:13px}
+.language-actions {
+  padding-left:16px}
+.hero-copy {
+  padding-inline:32px}
+.tool-copy {
+  grid-template-columns:54px minmax(0,1fr);
+  gap:12px;
+  padding:18px 28px 18px 14px}
+.tool-icon {
+  width:54px;
+  height:62px;
+  border-radius:18px}
+.tool-icon svg {
+  width:36px;
+  height:36px}
+.tool-card h2 {
+  font-size:20px}
+.tool-card p {
+  font-size:12px}
+.tool-grid {
+  gap:12px}
+}
+@media(max-width:900px) {
+  .topbar {
+  height:70px;
+  padding:10px 20px;
+  gap:12px}
+.brand-avatar {
+  width:210px}
+.nav {
+  display:none}
+.language-actions {
+  padding-left:0;
+  border:0}
+.hero {
+  min-height:310px}
+.hero-copy {
+  padding:34px 26px}
+.hero h1 {
+  font-size:49px}
+.hero-lead {
+  font-size:17px;
+  max-width:420px}
+.tool-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr))}
+.tool-card[data-tool=live] {
+  grid-column:span 2}
+.tool-copy {
+  grid-template-columns:60px minmax(0,1fr);
+  padding:18px 38px 18px 18px;
+  gap:16px}
+.tool-icon {
+  width:60px;
+  height:64px}
+.tool-card {
+  min-height:114px}
+.tool-card h2 {
+  font-size:23px}
+.tool-card p {
+  font-size:13px}
+.content {
+  padding:18px 20px 4px}
+.benefits {
+  gap:10px;
+  padding:28px 0}
+.benefits>div {
+  font-size:12px;
+  gap:8px}
+.benefits svg {
+  width:25px;
+  height:25px}
+}
+@media(max-width:560px) {
+  .topbar {
+  height:66px;
+  padding:10px 14px;
+  gap:8px}
+.brand-avatar {
+  width:158px;
+  height:40px}
+.language-actions {
+  gap:4px}
+.lang-button {
+  padding:6px;
+  min-height:36px;
+  gap:0}
+.lang-button img {
+  width:23px;
+  height:17px}
+.lang-button span {
+  display:none}
+.account-link {
+  width:33px;
+  height:33px}
+.account-link svg {
+  width:21px;
+  height:21px}
+.hero {
+  min-height:295px;
+  background-position:60% center;
+  background-image:linear-gradient(0deg,rgba(241,244,246,.95),transparent 28%),linear-gradient(90deg,rgba(244,249,253,.96),rgba(239,247,252,.85) 42%,rgba(225,240,250,.25)),url('assets/la torche bro kerne.png')}
+.hero-copy {
+  padding:27px 20px}
+.hero h1 {
+  font-size:43px;
+  letter-spacing:-2px;
+  max-width:350px}
+.hero-lead {
+  font-size:15px;
+  max-width:300px;
+  margin-bottom:20px}
+.hero-cta {
+  font-size:13px;
+  min-height:44px;
+  padding:11px 19px}
+.content {
+  padding:15px 12px 0}
+.language-panel {
+  gap:5px;
+  margin-bottom:14px}
+.language-label {
+  width:100%;
+  text-align:center;
+  margin:0 0 3px;
+  font-size:11px}
+.language-card {
+  padding:5px 10px;
+  min-height:36px;
+  gap:5px}
+.language-card h2 {
+  font-size:11px}
+.flag-box img {
+  width:23px;
+  height:16px}
+.tool-grid {
+  gap:9px}
+.tool-card {
+  min-height:142px;
+  border-radius:19px;
+  align-items:flex-start}
+.tool-copy {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:9px;
+  padding:13px 24px 14px 13px}
+.tool-icon {
+  width:42px;
+  height:43px;
+  border-radius:13px}
+.tool-icon svg {
+  width:29px;
+  height:29px}
+.tool-card h2 {
+  font-size:19px;
+  letter-spacing:-.6px;
+  margin-bottom:4px}
+.tool-card p {
+  font-size:11px;
+  line-height:1.4}
+.tool-card a::after {
+  right:10px;
+  font-size:25px;
+  top:35px}
+.tool-card[data-tool=live] {
+  min-height:88px}
+.tool-card[data-tool=live] .tool-copy {
+  flex-direction:row;
+  align-items:center;
+  gap:12px}
+.benefits {
+  gap:10px;
+  flex-wrap:wrap;
+  padding:24px 4px}
+.benefits>div {
+  flex:0 0 100%;
+  justify-content:flex-start;
+  font-size:12px;
+  gap:12px}
+.benefits>div+div {
+  border:0}
+.benefits svg {
+  width:23px;
+  height:23px}
+.footer {
+  min-height:120px;
+  gap:7px;
+  font-size:10px;
+  clip-path:polygon(0 8%,30% 20%,60% 10%,100% 0,100% 100%,0 100%)}
+.footer>span:first-child {
+  display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  html {
+  scroll-behavior:auto}
+.tool-card {
+  transition:none}
+.tool-card:hover {
+  transform:none}
+}
+
+
+/* Quiet surfaces keep the application links distinct from the landscape. */
+.footer { background:rgba(232,239,246,.94); color:#243d60; clip-path:none; min-height:90px; padding:22px 20px; border-top:1px solid #d4e0ec; }
+.footer-signature { color:#15395e; font-size:16px; letter-spacing:-.3px; }
+@media(max-width:560px) { .footer-signature { flex-basis:100%; text-align:center; font-size:15px; } }
+
+/* Compact header and viewport layout for desktop screens. */
+.topbar {
+  width:100%;
+  max-width:none;
+  background:transparent;
+  color:var(--ink);
+  border-radius:0;
+  box-shadow:none;
+}
+.lang-button:disabled { opacity:.5; cursor:default; }
+.nav a:hover { color:var(--blue); }
+.language-actions { border-left-color:#c5d6e6; }
+.brand { background:transparent; border-radius:0; padding:3px 0; }
+.brand-avatar { width:220px; height:42px; }
+.account-link { background:transparent; color:var(--ink); }
+.tool-card .tool-icon { width:44px; height:44px; border-radius:0; background:transparent; }
+.tool-icon svg { width:40px; height:40px; stroke-width:3; }
+.tool-copy { grid-template-columns:44px minmax(0,1fr); gap:12px; padding:14px 30px 14px 16px; }
+.benefits svg { width:22px; height:22px; }
+.tool-card {
+  min-height:96px;
+  background:transparent;
+  border-color:rgba(87,122,154,.22);
+  border-radius:14px;
+  box-shadow:none;
+}
+.tool-card:hover {
+  background:rgba(255,255,255,.18);
+  box-shadow:none;
+  border-color:rgba(51,102,151,.45);
+}
+.tool-copy { padding:10px 28px 10px 14px; }
+.tool-card h2 { font-size:19px; letter-spacing:-.5px; }
+.tool-card p { font-size:12px; }
+.content { display:flex; flex-direction:column; }
+.benefits { order:0; margin-top:0; }
+.language-panel { margin-top:auto; }
+.apps-prompt { margin:0 0 12px; padding-top:4px; text-align:left; color:var(--ink); font-size:clamp(20px,2.2vw,30px); font-weight:750; letter-spacing:-.6px; }
+.beta-sticker { display:inline-flex; align-items:center; align-self:flex-start; gap:8px; margin:-6px 0 16px; padding:10px 18px; border:1px solid #8bb6ec; border-radius:999px; background:#dcecff; color:#174f96; font-size:15px; font-weight:800; letter-spacing:.2px; box-shadow:0 4px 12px #1c62ce30; }
+.beta-sticker>span { width:6px; height:6px; flex-shrink:0; border-radius:50%; background:#3681ce; }
+.tool-grid { margin-top:auto; margin-bottom:12px; }
+@media(min-width:901px) and (min-height:600px) { .benefits { margin-bottom:24px; } }
+.content {
+  background:linear-gradient(180deg,rgba(247,250,253,.65),rgba(235,243,250,.85));
+  border-top:1px solid rgba(255,255,255,.7);
+}
+.location-card {
+  position:absolute;
+  right:28px;
+  bottom:20px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 16px;
+  border:1px solid rgba(255,255,255,.4);
+  border-radius:12px;
+  background:rgba(235,245,253,.78);
+  color:#173a59;
+  box-shadow:0 4px 16px #102b4520;
+  backdrop-filter:blur(10px);
+  pointer-events:none;
+}
+.location-card>span:first-child { font-size:22px; color:#35749f; }
+.location-card strong { display:block; font-size:13px; font-weight:650; letter-spacing:.2px; }
+.location-card small { display:block; margin-top:3px; font-size:11px; color:#49657d; letter-spacing:.6px; }
+@media(max-width:560px) {
+  .location-card { right:12px; bottom:10px; padding:7px 10px; gap:7px; }
+  .location-card strong { font-size:11px; }
+  .location-card small { font-size:10px; }
+}
+@media(min-width:901px) and (min-height:600px) {
+  .page { height:100dvh; min-height:0; }
+  .hero-stage { flex:0 0 clamp(260px,48dvh,540px); display:flex; flex-direction:column; }
+  .topbar { height:60px; flex:0 0 60px; padding:7px 32px; }
+  .lang-button { min-height:34px; padding:4px 10px; }
+  .account-link { width:36px; height:36px; }
+  .hero { flex:1; min-height:0; }
+  .hero-copy { height:100%; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:18px 36px 22px; }
+  .hero h1 { font-size:clamp(32px,4.6dvh,52px); margin-bottom:10px; letter-spacing:-1.5px; }
+  .hero-lead { font-size:clamp(15px,2.2dvh,20px); margin-bottom:12px; }
+  .hero-cta { min-height:34px; padding:7px 18px; font-size:13px; }
+  .content { min-height:0; display:flex; flex-direction:column; padding:10px 28px 0; }
+  .language-panel { flex-shrink:0; margin-bottom:10px; }
+  .language-card { min-height:32px; padding:3px 11px; }
+  .tool-grid { flex:0 1 auto; min-height:0; grid-template-rows:repeat(3,minmax(60px,7.5dvh)); gap:8px; margin-bottom:4px; }
+  .tool-copy { padding:6px 28px 6px 14px; }
+  .tool-card { min-height:0; border-radius:14px; }
+  .tool-card h2 { font-size:19px; margin-bottom:4px; }
+  .tool-card p { font-size:12px; }
+  .tool-card[data-tool=live] { min-height:0; }
+  .benefits { flex-shrink:0; padding:10px 0; gap:12px; }
+  .benefits>div { font-size:12px; gap:8px; }
+  .footer { flex-shrink:0; min-height:44px; padding:10px 20px; }
+  .footer-signature { font-size:14px; }
+}
+@media(min-width:901px) and (min-height:600px) and (max-height:700px) {
+  .hero-stage { flex-basis:44dvh; }
+}
+@media(max-width:560px) {
+  .tool-card { min-height:92px; }
+  .tool-copy { padding:9px 24px 9px 12px; gap:6px; }
+  .tool-card .tool-icon { width:34px; height:34px; }
+  .tool-icon svg { width:32px; height:32px; }
+  .tool-card h2 { font-size:17px; margin-bottom:3px; }
+  .tool-card p { font-size:11px; line-height:1.3; }
+  .tool-card[data-tool=live] { min-height:64px; }
+}
+.hero-copy .beta-sticker { margin:0; }
+.content>.hero-cta { align-self:flex-start; margin-bottom:16px; }
+.content>.hero-cta { min-height:38px; padding:9px 18px; border-radius:999px; background:linear-gradient(135deg,#1269ff,#004bfa); box-shadow:0 6px 18px #005bff30; font-size:15px; font-weight:750; }
+.hero-cta svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linejoin:round; flex-shrink:0; }
+@media(max-width:560px) { .content>.hero-cta { min-height:38px; padding:9px 16px; font-size:14px; } }
   </style>
 </head>
 <body>
@@ -1325,49 +707,41 @@
           <img class="brand-avatar" src="assets/keltiawave-wave-logo.svg" alt="KeltiaWave">
         </a>
 
-        <nav class="nav" aria-label="Main navigation">
-          <a class="active" href="index.html" data-i18n="navHome">Home</a>
-          <a data-tool="library" data-language-link href="https://voices.keltiawave.com/" data-i18n="toolListen">Listen</a>
-          <a data-tool="komz" data-language-link href="https://komz.keltiawave.com/" data-i18n="toolKomz">Komz</a>
-          <a data-tool="play" data-language-link href="https://learning.keltiawave.com/" data-i18n="toolPlay">Play</a>
-          <a data-tool="record" data-language-link href="https://transcription.keltiawave.com/record.html" data-i18n="toolRecord">Record</a>
-          <a data-tool="transcribe" data-language-link href="https://transcription.keltiawave.com/transcribe.html" data-i18n="navTranscribe">Transcribe</a>
-          <a data-tool="subtitles" data-language-link href="https://transcription.keltiawave.com/studio.html" data-i18n="toolSubtitles">Subtitles</a>
-          <a href="about.html" data-i18n="navAbout">About</a>
-          <a href="feedback.html" data-i18n="navCommunity">Feedback</a>
-        </nav>
+        <nav class="nav" aria-label="Main navigation"><a href="about.html" data-i18n="navAbout">About</a><a href="feedback.html" data-i18n="navCommunity">Feedback</a></nav>
 
         <div class="language-actions" aria-label="Languages">
-          <button class="lang-button" type="button" data-portal-language="en" aria-label="English">
-            <img src="assets/flag-united-kingdom.svg" alt=""> <span>EN</span>
+          <button class="lang-button" type="button" data-portal-language="br" aria-label="Brezhoneg">
+            <img src="assets/flag-brittany.png" alt=""> <span>BR</span>
           </button>
           <button class="lang-button" type="button" data-portal-language="cy" aria-label="Cymraeg">
             <img src="assets/flag-wales.svg" alt=""> <span>CY</span>
           </button>
-          <button class="lang-button" type="button" data-portal-language="br" aria-label="Brezhoneg">
-            <img src="assets/flag-brittany.png" alt=""> <span>BR</span>
+          <button class="lang-button" type="button" disabled aria-label="Kernewek — coming soon" title="Kernewek — coming soon">
+            <img src="assets/flag-cornwall.svg" alt=""> <span>KW</span>
           </button>
+          <button class="lang-button english-option" type="button" data-portal-language="en" aria-label="English">EN</button>
         </div>
+        <a class="account-link" data-language-link href="https://komz.keltiawave.com/compte" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 22v-3a9 9 0 0 1 18 0v3"/></svg></a>
       </header>
 
       <div class="hero">
         <div class="hero-copy">
           <span class="pill" data-i18n="beta">⚗ We are in beta</span>
-          <h1 data-i18n-html="heroTitle">Listen. Speak.<br>Record. <span class="hero-highlight">Explore.</span></h1>
-          <p class="hero-lead" data-i18n="heroText">Ride the digital wave of<br>Breton, Welsh and Cornish.</p>
+          <h1 data-i18n-html="heroTitle">Listen. Speak.<br>Learn. <span class="hero-highlight">Share.</span></h1>
+          <p class="hero-lead" data-i18n="heroText">Digital tools for Breton, Welsh and Cornish.</p>
           <p class="hero-detail" data-i18n="heroDetail">Explore voices, record speech, transcribe audio, create subtitles and practise Brittonic languages.</p>
-          <a class="hero-cta" href="#apps" data-i18n="getStarted">Explore KeltiaWave →</a>
+          <span class="beta-sticker"><span aria-hidden="true"></span>We are in beta</span>
         </div>
 
         <img class="hero-surfer" src="assets/avatar_Keltiawave_surfer_transparent.png" alt="" aria-hidden="true">
 
-        <div class="location-card" aria-label="Photo location"><span>⌖</span><span><strong>Beg an Dorchenn</strong><small>Penn-ar-Bed, Breizh</small></span></div>
+        <div class="location-card" aria-label="Photo location"><span aria-hidden="true">⌖</span><span><strong>Beg ar Dorchenn</strong><small>Penn ar Bed</small></span></div>
       </div>
     </section>
 
     <nav class="mobile-app-shortcuts" aria-label="App shortcuts">
       <a data-tool="library" data-language-link href="https://voices.keltiawave.com/"><span aria-hidden="true">≋</span><small data-i18n="toolListen">Listen</small></a>
-      <a data-tool="komz" data-language-link href="https://komz.keltiawave.com/"><span aria-hidden="true">◉</span><small data-i18n="toolKomz">Komz</small></a>
+      <a data-tool="komz" data-language-link href="https://komz.keltiawave.com/"><span aria-hidden="true">◉</span><small data-i18n="toolKomz">Speak</small></a>
       <a data-tool="play" data-language-link href="https://learning.keltiawave.com/"><span aria-hidden="true">▶</span><small data-i18n="toolPlay">Play</small></a>
       <a data-tool="record" data-language-link href="https://transcription.keltiawave.com/record.html"><span aria-hidden="true">♩</span><small data-i18n="toolRecord">Record</small></a>
       <a data-tool="transcribe" data-language-link href="https://transcription.keltiawave.com/transcribe.html"><span aria-hidden="true">≡</span><small data-i18n="toolTranscribe">Transcribe</small></a>
@@ -1375,12 +749,15 @@
     </nav>
 
     <main class="content">
+
+      <h2 class="apps-prompt">What would you like to do?</h2>
+      <a class="hero-cta" href="#apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span data-i18n="getStarted">Get started</span></a>
       <section class="tool-grid" id="apps" aria-label="KeltiaWave tools">
         <h2 class="apps-heading" data-i18n="appsHeading">〰 Try your apps</h2>
         <p class="apps-empty" data-i18n="noAppsCornish" hidden>Apps for Cornish are coming soon.</p>
         <article class="tool-card" data-tool="library">
           <div class="tool-copy">
-            <span class="tool-icon orange" aria-hidden="true"><svg viewBox="0 0 96 96"><path d="M48 24C33 14 20 14 7 19v56c14-5 28-4 41 5 13-9 27-10 41-5V19c-13-5-26-5-41 5zM48 24v56M20 47h8m7-8v17m9-25v34m11-18h8m7-10v20m7-14v8"/></svg></span>
+            <span class="tool-icon orange" aria-hidden="true"><svg viewBox="0 0 96 96"><path d="M18 55V43a30 30 0 0 1 60 0v12"/><rect x="12" y="48" width="16" height="33" rx="7"/><rect x="68" y="48" width="16" height="33" rx="7"/></svg></span>
             <div><h2 data-i18n="toolListen">Listen</h2><p data-i18n="toolLibraryText">Explore voices, phrases and themes</p><a class="orange-link" data-language-link href="https://voices.keltiawave.com/" data-i18n="openLibrary">Open Listen →</a></div>
           </div>
           <img class="tool-photo corpus" src="assets/service-photo-corpus.png" alt="Validated voices library">
@@ -1388,7 +765,7 @@
         <article class="tool-card" data-tool="komz">
           <div class="tool-copy">
             <span class="tool-icon green" aria-hidden="true"><svg viewBox="0 0 96 96"><path d="M13 20h48a12 12 0 0 1 12 12v29a12 12 0 0 1-12 12H42L26 86V73H13A12 12 0 0 1 1 61V32A12 12 0 0 1 13 20zM74 17h8a12 12 0 0 1 12 12v27a12 12 0 0 1-10 12"/><path d="M22 47h4m9-8v17m9-26v35m9-21v8m9-14v21"/></svg></span>
-            <div><h2 data-i18n="toolKomz">Komz</h2><p data-i18n="toolKomzText">Practise your pronunciation</p><a class="green-link" data-language-link href="https://komz.keltiawave.com/" data-i18n="openKomz">Open Komz →</a></div>
+            <div><h2 data-i18n="toolKomz">Speak</h2><p data-i18n="toolKomzText">Practise your pronunciation</p><a class="green-link" data-language-link href="https://komz.keltiawave.com/" data-i18n="openKomz">Open Speak →</a></div>
           </div>
           <img class="tool-photo record" src="assets/service-photo-record.png" alt="Speaking practice">
         </article>
@@ -1447,34 +824,15 @@
 
       </section>
 
-      <section class="language-panel" id="about" aria-label="Languages">
-        <article class="language-card" data-app-language="br" role="button" tabindex="0" aria-pressed="true">
-          <img class="language-avatar" src="assets/fanch-avatar-bzh-01.webp" alt="">
-          <span class="flag-box"><img src="assets/flag-brittany.png" alt="Breton flag"></span>
-          <span class="language-card-copy"><h2>Breizh</h2><p data-i18n="languageBreton">Breton</p></span>
-          <span class="badge" data-i18n="badgeBeta">Beta</span>
-        </article>
 
-        <article class="language-card" data-app-language="cy" role="button" tabindex="0" aria-pressed="false">
-          <img class="language-avatar" src="assets/fanch-avatar-cymru-rugby2.webp" alt="">
-          <span class="flag-box"><img src="assets/flag-wales.svg" alt="Welsh flag"></span>
-          <span class="language-card-copy"><h2>Cymru</h2><p data-i18n="languageWelsh">Welsh</p></span>
-          <span class="badge" data-i18n="badgeBeta">Beta</span>
-        </article>
-
-        <article class="language-card" data-app-language="kw" role="button" tabindex="0" aria-pressed="false">
-          <img class="language-avatar" src="assets/fanch-avatar-hoodie2.webp" alt="">
-          <span class="flag-box"><img src="assets/flag-cornwall.svg" alt="Cornish flag"></span>
-          <span class="language-card-copy"><h2>Kernow</h2><p data-i18n="languageCornish">Cornish</p></span>
-          <span class="badge soon" data-i18n="badgeSoon">Coming soon</span>
-        </article>
-      </section>
+      <section class="benefits" aria-label="KeltiaWave"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg><span data-i18n="simple">Simple and intuitive</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="15" height="12" rx="2"/><path d="M9 15v5M5 20h8"/><rect x="16" y="9" width="6" height="13" rx="1"/></svg><span data-i18n="devices">On desktop and mobile</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span data-i18n="levels">At your own pace</span></div></section>
     </main>
 
     <footer class="footer">
+      <a href="about.html" data-i18n="navAbout">About</a><a href="feedback.html" data-i18n="navCommunity">Feedback</a>
       <span>Hautiere prod, 14 Hent Prat Carbon, Beg-Meil</span>
       <span>•</span>
-      <strong>Brezhoneg <span class="yellow">gant</span> <span class="orange">Fañch</span></strong>
+      <strong class="footer-signature">Brezhoneg <span class="yellow">gant</span> <span class="orange">Fañch</span></strong>
       <span>•</span>
       <a href="mailto:contact@keltiawave.com">contact@keltiawave.com</a>
     </footer>
@@ -1500,6 +858,7 @@
       let selectedAppLanguage = "br";
       const translations = {
         en: {
+          audioLanguages: "Explore by audio language", simple: "Simple and intuitive", devices: "On desktop and mobile", levels: "At your own pace",
           toolLiveText: "Follow Breton audio in real time", openLive: "Open Live →",
           brandSubtitle: "Tools for Brittonic languages",
           navHome: "Home",
@@ -1509,15 +868,15 @@
           navAbout: "About",
           navCommunity: "Feedback",
           beta: "⚗ We are in beta",
-          heroTitle: 'Listen. Speak.<br>Record. <span class="hero-highlight">Explore.</span>',
-          heroText: "Ride the digital wave of Breton, Welsh and Cornish.",
+          heroTitle: 'Listen. Speak.<br>Learn. <span class="hero-highlight">Share.</span>',
+          heroText: "Digital tools for Breton, Welsh and Cornish.",
           heroDetail: "Explore voices, record speech, transcribe audio, create subtitles and practise Brittonic languages.",
-          getStarted: "Explore KeltiaWave →",
+          getStarted: "Get started",
           appsHeading: "〰 Try your apps",
           noAppsCornish: "Apps for Cornish are coming soon.",
           discover: "Discover the project →",
           toolListen: "Listen",
-          toolKomz: "Komz",
+          toolKomz: "Speak",
           toolPlay: "Play",
           toolSubtitles: "Subtitles",
           gameFill: "Fill",
@@ -1526,7 +885,7 @@
           toolPlayText: "Listen and test your skills",
           openPlay: "Open Play →",
           toolKomzText: "Practise your pronunciation",
-          openKomz: "Open Komz →",
+          openKomz: "Open Speak →",
           toolLibraryText: "Explore voices, phrases and themes",
           openLibrary: "Open Listen →",
           toolTranscribe: "Transcribe",
@@ -1547,6 +906,7 @@
           badgeSoon: "Coming soon"
         },
         cy: {
+          audioLanguages: "Archwilio yn ôl iaith y sain", simple: "Syml a greddfol", devices: "Ar gyfrifiadur a ffôn", levels: "Ar eich cyflymder eich hun",
           toolLiveText: "Dilyn sain Llydaweg yn fyw", openLive: "Agor Live →",
           brandSubtitle: "Offer ar gyfer ieithoedd Brythonaidd",
           navHome: "Hafan",
@@ -1556,15 +916,15 @@
           navAbout: "Amdanom",
           navCommunity: "Adborth",
           beta: "⚗ Rydym mewn beta",
-          heroTitle: 'Gwrando. Siarad.<br>Recordio. <span class="hero-highlight">Archwilio.</span>',
+          heroTitle: 'Gwrando. Siarad.<br>Dysgu. <span class="hero-highlight">Rhannu.</span>',
           heroText: "Dilyn ton ddigidol y Llydaweg, y Gymraeg a'r Gernyweg.",
           heroDetail: "Archwiliwch leisiau, recordiwch lais, trawsgrifiwch sain, crëwch isdeitlau ac ymarferwch ieithoedd Brythonaidd.",
           appsHeading: "〰 Rhowch gynnig ar yr apiau",
           noAppsCornish: "Mae apiau Cernyweg yn dod yn fuan.",
-          getStarted: "Archwilio’r apiau →",
+          getStarted: "Get started",
           discover: "Darganfod y prosiect →",
           toolListen: "Gwrando",
-          toolKomz: "Komz",
+          toolKomz: "Speak",
           toolPlay: "Chwarae",
           toolSubtitles: "Isdeitlau",
           gameFill: "Llenwi",
@@ -1573,7 +933,7 @@
           toolPlayText: "Dysgu drwy fideos byr a gemau rhyngweithiol",
           openPlay: "Agor Chwarae →",
           toolKomzText: "Ymarfer siarad a gwella eich ynganiad",
-          openKomz: "Agor Komz →",
+          openKomz: "Agor Speak →",
           toolLibraryText: "Archwilio recordiadau sain Llydaweg",
           openLibrary: "Agor Gwrando →",
           toolTranscribe: "Trawsgrifio",
@@ -1594,6 +954,7 @@
           badgeSoon: "Yn dod yn fuan"
         },
         br: {
+          audioLanguages: "Dibabit yezh an audio", simple: "Aes ha sklaer", devices: "War urzhiataer ha pellgomzer", levels: "Diouzh ho lusk",
           toolLiveText: "Heuliañ un enrolladenn vrezhonek war-eeun", openLive: "Digeriñ Live →",
           brandSubtitle: "Ostilhoù evit ar yezhoù predenek",
           navHome: "Degemer",
@@ -1603,15 +964,15 @@
           navAbout: "Diwar-benn",
           navCommunity: "Ho soñj",
           beta: "⚗ E beta emaomp",
-          heroTitle: 'Selaou. Komz.<br>Enrollañ. <span class="hero-highlight">Dizoleiñ.</span>',
+          heroTitle: 'Selaou. Komz.<br>Deskiñ. <span class="hero-highlight">Rannañ.</span>',
           heroText: "Heuilhit gwagennoù niverel ar brezhoneg, ar c'hembraeg hag ar c'herneveureg.",
           heroDetail: "Dizoleiñ mouezhioù, enrollañ ar gomz, treuzskrivañ sonioù, krouiñ istitloù ha pleustriñ ar yezhoù predenek.",
           appsHeading: "〰 Taolit pled ouzh an arloadoù",
           noAppsCornish: "Arloadoù evit ar c'herneveureg a zeuio a-benn nebeut.",
-          getStarted: "Dizoleiñ an arloadoù →",
+          getStarted: "Get started",
           discover: "Dizoleiñ ar raktres →",
           toolListen: "Selaou",
-          toolKomz: "Komz",
+          toolKomz: "Speak",
           toolPlay: "C'hoari",
           toolSubtitles: "Istitloù",
           gameFill: "Leuniañ",
@@ -1620,7 +981,7 @@
           toolPlayText: "Deskiñ dre videoioù berr ha c’hoarioù etregwezhiat",
           openPlay: "Digeriñ C'hoari →",
           toolKomzText: "Pleustriñ da gomz ha gwellaat ho distagadur",
-          openKomz: "Digeriñ Komz →",
+          openKomz: "Digeriñ Speak →",
           toolLibraryText: "Dizoleiñ enrolladennoù son brezhoneg",
           openLibrary: "Digeriñ Selaou →",
           toolTranscribe: "Treuzskrivañ",
@@ -1649,11 +1010,7 @@
       function initialLanguage() {
         const queryLanguage = new URLSearchParams(window.location.search).get("lang");
         if (queryLanguage) return cleanLanguage(queryLanguage);
-        try {
-          return cleanLanguage(localStorage.getItem(storageKey));
-        } catch {
-          return "en";
-        }
+        return "en";
       }
 
       function withLanguage(href, language) {
@@ -1664,6 +1021,7 @@
 
       function appHref(link) {
         const productionUrl = new URL(link.dataset.productionHref, window.location.href);
+        if (link.classList.contains("account-link")) return localPortal ? "http://127.0.0.1:4200/compte" : stagingPortal ? "https://komz.staging.keltiawave.com/compte" : productionUrl.toString();
         if (stagingPortal) {
           if (productionUrl.hostname === "live.keltiawave.com") return "https://live.staging.keltiawave.com/";
           if (productionUrl.hostname === "learning.keltiawave.com") return "https://play.staging.keltiawave.com/";

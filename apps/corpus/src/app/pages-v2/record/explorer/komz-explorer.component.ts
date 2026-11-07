@@ -82,11 +82,12 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy, AfterViewIni
   };
   readonly themeIcons: Record<string, string> = { rencontres: 'people', 'maison-quotidien': 'home', 'famille-relations': 'people', 'alimentation-achats': 'basket', deplacements: 'train', 'nature-meteo': 'leaf', 'travail-etudes': 'book', 'sante-bien-etre': 'heart', 'culture-fetes': 'chat', 'loisirs-sport': 'bars', 'histoire-patrimoine': 'book', 'demarches-services': 'pin', 'numerique-technologies': 'computer' };
   constructor(readonly i18n: I18nService) {}
+  get comingSoon(): string { return { fr:'Bientôt', en:'Coming soon', br:'A-benn nebeut', cy:'Yn dod yn fuan' }[this.language] ?? 'Bientôt'; }
   headerLabel(key: string): string { return key === 'otherTools' ? ({ fr: 'Autres outils', en: 'Other tools', br: 'Ostilhoù all', cy: 'Offer eraill' }[this.language] ?? 'Autres outils') : mobileLabel(key, this.language); }
   get copy() { return EXPLORER_COPY[this.language]; }
   get listenedCount(): number { return this.references.filter(reference => this.listenedReferenceIds.has(reference.id)).length; }
   get listenedProgress(): number { return this.references.length ? this.listenedCount / this.references.length * 100 : 0; }
-  get product() { return this.experience === 'listen' ? 'Listen' : 'Komz'; }
+  get product() { return this.experience === 'listen' ? 'Listen' : 'Speak'; }
   get listeningCopy() {
     return {
       fr: { subtitle: 'Écouter, comprendre, puis pratiquer', intro: 'Choisissez un sous-domaine et écoutez les voix de référence.', rule: 'Écoutez la référence jusqu’au bout, puis répétez et comparez.', first: 'Écoutez d’abord', practice: 'Répéter et comparer' },

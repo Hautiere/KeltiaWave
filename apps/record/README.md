@@ -77,3 +77,11 @@ installation plein écran avec icône, manifest et service worker. Cette étape 
 planifiée mais pas encore implémentée.
 
 Tests simulés de session : `npm --prefix apps/record test`. Build : `npm run build:record`.
+
+## Interface web — 7 novembre 2026
+
+Le studio affiche deux panneaux (capture et transcription), puis les actions
+Whisper, téléchargement du texte et email. L’email ouvre le logiciel de messagerie.
+L’aide Whisper indique « Améliorer votre texte ». Les versions directe et Whisper
+restent conservées et téléchargeables. Le bandeau propose le breton et le gallois,
+avec le cornique grisé (« Bientôt »). Les drapeaux sont alignés côte à côte.

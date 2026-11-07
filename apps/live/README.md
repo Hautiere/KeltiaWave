@@ -94,3 +94,12 @@ est dépassée ou indisponible, une barre animée et le temps écoulé restent v
 jusqu’au résultat ; le pourcentage estimé ne confirme jamais la fin du traitement.
 
 La carte Live du portail utilise un rose poudré distinct des autres applications.
+
+## Interface web — 7 novembre 2026
+
+Le bandeau reprend les drapeaux de Record (breton/gallois disponibles, cornique
+grisé) et un conseil de partage audio. Le sélecteur FR/EN/BR/CY traduit les textes
+d’interface sur ordinateur et mobile. La barre sous les panneaux propose Whisper,
+le téléchargement du texte et l’email via le logiciel de messagerie. Le footer
+reprend celui de Record. La mise en page compacte vise un affichage complet sur
+ordinateur ; les messages d’erreur et les résultats longs peuvent demander du défilement.

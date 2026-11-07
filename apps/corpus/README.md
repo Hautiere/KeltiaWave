@@ -81,3 +81,19 @@ Voir [la configuration email et le parcours complet](../../docs/password-recover
 Komz (`/lire`) et Listen (`/` ou `/home-bibliotheque`) utilisent les mêmes cartes de thèmes et sous-domaines, filtres de niveau, recherche et pagination. Komz garde la référence après enregistrement et analyse ; Listen propose son écoute immédiatement, puis ouvre Komz pour répéter et comparer après écoute complète. Les préférences de vue classique/moderne sont indépendantes. Voir [le guide des interfaces](../../docs/komz-interface.md).
 
 Vérifications ciblées depuis la racine : `npm run build:corpus` et `node --test apps/corpus/tests/*.test.mjs`.
+
+## Présentation Speak, Listen et Login — 7 novembre 2026
+
+Le nom visible de Komz devient **Speak** dans l’explorateur partagé et sur le
+portail ; les routes, identifiants internes et domaines Komz restent en place.
+Speak et Listen présentent un bandeau de drapeaux : breton sélectionné, gallois
+et cornique grisés avec la mention « Bientôt ».
+
+`/compte` affiche **KeltiaWave Login** : formulaire visible dès l’ouverture,
+fond marin et panneau de comptes de démonstration élève/professeur. Ces boutons
+utilisent les comptes de test existants ; ils nécessitent leur présence sur le
+serveur et ne créent pas de compte. La création de compte et la récupération du
+mot de passe restent accessibles. Les champs sont alignés, l’email est vide par
+défaut côté application, et le mot de passe est masqué jusqu’au clic sur l’œil.
+Un gestionnaire de mots de passe du navigateur peut remplir ses propres valeurs.
+Le sélecteur de langue compact est à droite de l’en-tête.

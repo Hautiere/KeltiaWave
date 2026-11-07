@@ -58,7 +58,23 @@ export class TranscribeAppComponent {
 
   constructor(private readonly api: TranscribeApiService) { this.message = this.status('Choisissez un fichier audio ou vidéo.'); }
 
+  get modelHelp(): string {
+    const key = this.mode === 'quality' ? 'whisper' : this.language === 'cy' ? 'w2v' : 'vosk';
+    const messages: Record<string, Record<string, string>> = {
+      vosk: { fr:'Vosk · Rapide — transcription rapide avec une précision de base.', en:'Vosk · Fast — quick transcription with basic accuracy.', br:'Vosk · Buan — treuzskrivañ buan gant ur resisted diazez.', cy:'Vosk · Cyflym — trawsgrifiad cyflym gyda chywirdeb sylfaenol.' },
+      whisper: { fr:'Whisper · Qualité — transcription plus précise avec horodatages.', en:'Whisper · Quality — more accurate transcription with timestamps.', br:'Whisper · Kalite — treuzskrivadur resisoc’h gant amzerioù.', cy:'Whisper · Ansawdd — trawsgrifiad mwy cywir gydag amsernodau.' },
+      w2v: { fr:'W2V · Rapide — transcription avec calage approximatif à ajuster.', en:'W2V · Fast — transcription with approximate timestamps to adjust.', br:'W2V · Buan — treuzskrivañ gant amzerioù bras da reizhañ.', cy:'W2V · Cyflym — trawsgrifiad gydag amseru bras i’w addasu.' }
+    };
+    return messages[key][this.interfaceLanguage] || messages[key]['en'];
+  }
+
   t(source: string): string {
+    const tips: Record<string, Record<string, string>> = {
+      'Envoyer par email': { en:'Send by email', br:'Kas dre bostel', cy:'Anfon drwy e-bost' },
+      'Conseil': { en:'Tip', br:'Alioù', cy:'Awgrym' },
+      'Choisissez la langue, puis votre fichier audio.': { en:'Choose the language, then your audio file.', br:'Dibabit ar yezh, ha goude ho restr audio.', cy:'Dewiswch yr iaith, yna eich ffeil sain.' }
+    };
+    if (tips[source]?.[this.interfaceLanguage]) return tips[source][this.interfaceLanguage];
     if (source === 'Qualité') return { fr: 'Qualité', en: 'Quality', br: 'Kalite', cy: 'Ansawdd' }[this.interfaceLanguage];
     return COPY[this.interfaceLanguage][source] || source;
   }
@@ -131,6 +147,10 @@ export class TranscribeAppComponent {
     this.message = this.status('Choisissez un fichier audio ou vidéo.');
   }
 
+  shareEmail(): void {
+    if (!this.text.trim()) return;
+    window.location.href = `mailto:?subject=${encodeURIComponent('Transcription KeltiaWave Transcribe')}&body=${encodeURIComponent(this.text.trim())}`;
+  }
   saveText(): void {
     const value = this.text.trim(); if (!value) return;
     const name = `${(this.file?.name || 'transcription').replace(/\.[^.]+$/, '')}.txt`;
