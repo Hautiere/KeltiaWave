@@ -31,3 +31,14 @@ test('switching corpus removes the old phrase link and preserves interface langu
   assert.equal(url.searchParams.get('lang'), 'en');
   assert.equal(url.searchParams.has('phraseId'), false);
 });
+
+test('tool navigation keeps Welsh when crossing between Speak and Listen domains', () => {
+  const exports = {};
+  const code = ts.transpileModule(readFileSync(new URL('../../shared/mobile-tools.ts', import.meta.url), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  vm.runInNewContext(code, { exports, URLSearchParams,
+    location: { hostname: 'komz.keltiawave.com', search: '?audioLang=cy', protocol: 'https:', port: '' },
+    localStorage: { getItem: () => 'br' } });
+  assert.equal(exports.mobileToolLinks().listen, 'https://voices.keltiawave.com/?audioLang=cy');
+  assert.equal(exports.mobileToolLinks('br').komz, 'https://komz.keltiawave.com/lire?audioLang=br');
+});
