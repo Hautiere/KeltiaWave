@@ -103,3 +103,71 @@ La navigation par cartes de sous-domaines, ses filtres combinés et le retour
 immédiat à la vue classique sont décrits dans [Komz : interface et retour
 arrière](komz-interface.md). Les compteurs restent liés aux données du corpus ;
 les phrases sans sous-domaine ou niveau restent accessibles.
+
+## Lot gallois local : 100 références par thème
+
+Listen et Speak/Komz partagent désormais un corpus audio sélectionnable avec
+les boutons **Brezhoneg** et **Cymraeg**, indépendamment de la langue de
+l’interface. `?audioLang=cy` ouvre directement le corpus gallois ; ce choix est
+mémorisé dans le navigateur. Le lien Listen → Speak transmet aussi la langue.
+La reconnaissance des mots dans Speak utilise Vosk pour le breton et W2V pour
+le gallois ; les scores restent expérimentaux.
+
+Préparation reproductible depuis la racine du dépôt :
+
+```sh
+python3 scripts/corpus/prepare_welsh_100.py --per-theme 100 \
+  --preserve ../datasets/exports/common_voice_cy_100.json \
+  --output ../datasets/exports/common_voice_cy_1300.zip
+```
+
+Source : `../datasets/cy`. Sorties :
+`../datasets/exports/common_voice_cy_1300.{json,zip}`. La sélection porte sur
+1 300 phrases distinctes, exactement 100 dans chacun des 13 thèmes. Le manifeste
+initial de 100 phrases au total est conservé pour maintenir leurs thèmes et
+références sans doublon. Les catégories ayant le moins de candidats sont servies
+en premier afin que les correspondances multiples n’épuisent pas leur sélection.
+Les correspondances lexicales galloises proposent les thèmes ;
+elles restent à relire. Des mots ambigus et des listes de vocabulaire sont
+écartés. Parmi les enregistrements validés admissibles (langue `cy`, au moins
+2 votes positifs, aucun vote négatif, durée de 0,5 à 20 secondes), le meilleur
+est choisi par votes positifs décroissants, puis nom de fichier. Les phrases
+sont ensuite classées par votes dans chaque thème, avec départage déterministe.
+Les votes, l’identifiant Common Voice, la durée et le SHA-256 sont conservés dans
+le manifeste. Traductions et niveaux CECRL restent vides.
+
+Import dans l’environnement backend configuré :
+
+```sh
+python -m scripts.import_welsh_references /chemin/common_voice_cy_1300.zip --expected-count 1300
+python -m scripts.import_welsh_references /chemin/common_voice_cy_1300.zip --expected-count 1300 --apply
+```
+
+La première commande simule. La seconde ajoute les phrases `cy` et leurs audios
+approuvés en lot, comme pour les lots bretons, sans prétendre à une écoute ou
+une validation linguistique individuelle. L’import contrôle toutes les empreintes
+avant écriture, préserve les phrases bretonnes et les références existantes,
+refuse les conflits de thème et les audios déjà rejetés, et peut être relancé
+sans doublons. Les voix anonymes restent attribuées à « Inconnu », conformément
+à la distinction entre origine du texte et auteur de la voix.
+
+Le lot de **1 300 phrases et 1 300 références a été importé en local le
+5 décembre 2026** : 100 phrases avec audio approuvé dans chacun des 13 thèmes.
+Les 100 premières références ont été conservées et 1 200 ajoutées ; une seconde
+simulation indique zéro création. Les compteurs ont été vérifiés via l’origine
+Corpus et un MP3 par thème a été lu avec contrôle de son SHA-256. Un appel W2V
+sur une référence galloise a renvoyé du texte ; cela ne valide pas la qualité
+linguistique des références ni les scores de prononciation.
+
+Le mode historique du script, sans `--per-theme`, prépare encore 100 phrases au
+total. Pour **100 par thème**, utiliser explicitement `--per-theme 100` et
+`--expected-count 1300` à l’import. `--preserve` nécessite le manifeste du lot
+initial ; sur une nouvelle installation sans ce lot, cette option peut être
+omise et la sélection peut alors différer.
+
+Ce lot a aussi été importé sur staging puis production OVH le 6 décembre 2026,
+après autorisation du propriétaire, simulations et sauvegardes. Les secondes
+simulations ne créent aucun doublon et l’audit conserve les lignes préexistantes.
+Voir la [livraison OVH](deployment-2026-12-06-mobile-welsh.md).
+Les données et MP3 ne sont pas embarqués dans le front ni ajoutés à Git :
+publier le code seul ne transfère pas les références.

@@ -88,3 +88,21 @@ Dans **Admin > Audio recordings**, le filtre par thème s'applique aux
 enregistrements avant la limite de résultats. Le tableau compact affiche le
 sous-thème de la phrase associée dans une colonne triable ; les phrases sans
 sous-thème portent la mention « Sans sous-thème ».
+
+## Références galloises : état local de décembre 2026
+
+Le corpus Common Voice gallois brut est dans `../datasets/cy`, à côté de `br`,
+avec `validated.tsv`, `clip_durations.tsv` et `clips/`. Le lot importé dans Listen
+et Speak contient **1 300 phrases distinctes, 100 par thème**, avec une référence
+approuvée en lot pour chacune. Les thèmes restent des propositions à relire ;
+les votes Common Voice ne constituent pas une validation linguistique interne.
+Les données, traductions ou niveaux du corpus breton ne sont pas remplacés.
+
+Le manifeste et l’archive sont dans
+`../datasets/exports/common_voice_cy_1300.{json,zip}`. La procédure complète,
+les critères de votes/durée, les empreintes et les garanties de réimport sont
+[documentés avec les thèmes](komz-themes.md#lot-gallois-local--100-références-par-thème).
+Le lot a été publié sur staging puis production le 6 décembre 2026 :
+1 300 phrases et 1 300 références ajoutées dans chaque slot, sans modification
+des lignes préexistantes. Voir la
+[livraison OVH](deployment-2026-12-06-mobile-welsh.md).
