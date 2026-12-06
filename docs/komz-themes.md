@@ -165,6 +165,9 @@ total. Pour **100 par thème**, utiliser explicitement `--per-theme 100` et
 initial ; sur une nouvelle installation sans ce lot, cette option peut être
 omise et la sélection peut alors différer.
 
-Ce lot appartient à l’installation locale. Les données et MP3 ne sont pas
-embarqués dans le front ni ajoutés à Git. Un futur déploiement OVH doit importer
-le lot séparément ; publier le code seul ne transfère pas les références.
+Ce lot a aussi été importé sur staging puis production OVH le 6 décembre 2026,
+après autorisation du propriétaire, simulations et sauvegardes. Les secondes
+simulations ne créent aucun doublon et l’audit conserve les lignes préexistantes.
+Voir la [livraison OVH](deployment-2026-12-06-mobile-welsh.md).
+Les données et MP3 ne sont pas embarqués dans le front ni ajoutés à Git :
+publier le code seul ne transfère pas les références.

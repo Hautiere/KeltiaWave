@@ -102,4 +102,7 @@ Le manifeste et l’archive sont dans
 `../datasets/exports/common_voice_cy_1300.{json,zip}`. La procédure complète,
 les critères de votes/durée, les empreintes et les garanties de réimport sont
 [documentés avec les thèmes](komz-themes.md#lot-gallois-local--100-références-par-thème).
-Aucun import de ce lot en staging ou production n’a été effectué.
+Le lot a été publié sur staging puis production le 6 décembre 2026 :
+1 300 phrases et 1 300 références ajoutées dans chaque slot, sans modification
+des lignes préexistantes. Voir la
+[livraison OVH](deployment-2026-12-06-mobile-welsh.md).
