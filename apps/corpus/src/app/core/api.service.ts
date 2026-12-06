@@ -141,6 +141,13 @@ export class ApiService {
     return this.http.post<{ text: string }>(`${this.baseUrl}/transcribe/transcribe_vosk_bre_metrics_v2`, form);
   }
 
+  transcribePractice(audio: Blob, filename: string, language: 'br' | 'cy') {
+    if (language === 'br') return this.transcribeBreton(audio, filename);
+    const form = new FormData();
+    form.append('audio_file', audio, filename);
+    return this.http.post<{ text: string }>(`${this.baseUrl}/transcribe/transcribe_w2v_wel_metrics`, form);
+  }
+
   compareRhythm(audio: Blob, reference: Blob, referenceId: number) {
     const form = new FormData();
     form.append('audio_file', audio, 'learner.wav');

@@ -86,8 +86,8 @@ Vérifications ciblées depuis la racine : `npm run build:corpus` et `node --tes
 
 Le nom visible de Komz devient **Speak** dans l’explorateur partagé et sur le
 portail ; les routes, identifiants internes et domaines Komz restent en place.
-Speak et Listen présentent un bandeau de drapeaux : breton sélectionné, gallois
-et cornique grisés avec la mention « Bientôt ».
+Speak et Listen présentent un bandeau de drapeaux : breton et gallois
+sélectionnables ; le cornique reste grisé avec la mention « Bientôt ».
 
 `/compte` affiche **KeltiaWave Login** : formulaire visible dès l’ouverture,
 fond marin et panneau de comptes de démonstration élève/professeur. Ces boutons
@@ -97,3 +97,27 @@ mot de passe restent accessibles. Les champs sont alignés, l’email est vide p
 défaut côté application, et le mot de passe est masqué jusqu’au clic sur l’œil.
 Un gestionnaire de mots de passe du navigateur peut remplir ses propres valeurs.
 Le sélecteur de langue compact est à droite de l’en-tête.
+
+## Corpus gallois local — décembre 2026
+
+Le lot actif contient **1 300 phrases et 1 300 références**, soit **100 par thème**
+sur les 13 thèmes partagés avec le breton. Le premier lot de 100 phrases au total
+est inclus, sans doublons. Chaque référence est le meilleur enregistrement
+admissible de sa phrase : au moins 2 votes positifs, aucun négatif, 0,5 à 20 s.
+Les thèmes sont proposés par correspondance lexicale et restent à relire ;
+traductions, niveaux CECRL et sous-domaines ne sont pas renseignés.
+
+La langue audio est distincte de `?lang=`, qui règle l’interface :
+
+- Listen : `http://127.0.0.1:4200/?audioLang=cy`.
+- Speak : `http://127.0.0.1:4200/lire?audioLang=cy`.
+- Le choix est mémorisé sous `kw-corpus-audio-language` ; `audioLang` explicite
+  est prioritaire. Listen transmet cette langue avec `phraseId` vers Speak.
+
+Speak reconnaît les mots gallois via W2V et les mots bretons via Vosk ; les
+comparaisons de rythme et les scores restent expérimentaux. Les références
+approuvées sont communes aux deux parcours. Le lot est approuvé en batch à la
+demande du propriétaire, sans écoute ni validation linguistique individuelle.
+
+[Préparation, critères et import idempotent](../../docs/komz-themes.md#lot-gallois-local--100-références-par-thème).
+L’import est local ; aucun transfert OVH ou mobile n’est implicite.

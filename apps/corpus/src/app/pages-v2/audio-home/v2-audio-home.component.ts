@@ -1,3 +1,4 @@
+import { initialCorpusLanguage, rememberCorpusLanguage, type CorpusLanguage } from '../../core/corpus-language';
 import { selectReferenceAudios } from '../../core/reference-audios';
 import { audioAttribution } from '../../core/audio-attribution';
 import { CommonModule } from '@angular/common';
@@ -44,6 +45,20 @@ interface LibraryFilterOption {
 })
 export class V2AudioHomeComponent implements OnInit {
   modernInterface = true;
+  corpusLanguage: CorpusLanguage = initialCorpusLanguage();
+
+  setCorpusLanguage(language: CorpusLanguage): void {
+    this.libraryPlayer?.nativeElement.pause();
+    this.activeAudioId = null;
+    this.corpusLanguage = language;
+    rememberCorpusLanguage(language);
+    this.explorerState = initialExplorerState();
+    this.selectedTheme = '';
+    this.selectedLevel = '';
+    this.selectedSubdomain = '';
+    this.load();
+  }
+
   explorerState = initialExplorerState();
   explorerReferences: AudioRead[] = [];
   explorerPhrases: Phrase[] = [];
@@ -54,7 +69,7 @@ export class V2AudioHomeComponent implements OnInit {
     const url = new URL(window.location.href); url.searchParams.set('interface', modern ? 'modern' : 'classic');
     window.history.replaceState(window.history.state, '', url);
   }
-  practiceFromExplorer(phrase: Phrase): void { void this.router.navigate(['/lire'], { queryParams: { phraseId: phrase.id } }); }
+  practiceFromExplorer(phrase: Phrase): void { void this.router.navigate(['/lire'], { queryParams: { phraseId: phrase.id, audioLang: this.corpusLanguage } }); }
   get newInterfaceLabel(): string { return ({ fr: 'Nouvelle interface Listen', en: 'New Listen interface', br: 'Etrefas Listen nevez', cy: 'Rhyngwyneb Listen newydd' })[this.i18n.language()]; }
   readonly audioAttribution = audioAttribution;
   @ViewChild('libraryPlayer') private libraryPlayer?: ElementRef<HTMLAudioElement>;
@@ -241,7 +256,7 @@ export class V2AudioHomeComponent implements OnInit {
   }
 
   private approvedRows(): AudioRow[] {
-    return this.toRows(selectReferenceAudios(this.approvedAudios)).filter(row => !!row.phrase);
+    return this.toRows(selectReferenceAudios(this.approvedAudios)).filter(row => row.phrase?.langue === this.corpusLanguage);
   }
 
   isOwnerApprovedBatch(audio: AudioRead): boolean {
@@ -539,7 +554,7 @@ export class V2AudioHomeComponent implements OnInit {
     this.loading = true;
     this.error = null;
     forkJoin({
-      phrases: this.api.getPhrases(this.i18n.contentLanguage()),
+      phrases: this.api.getPhrases(this.corpusLanguage),
       fallbackPhrases: this.api.getPhrases(),
       approved: this.api.listAudios('approved'),
       pending: this.api.listAudios('pending'),
@@ -550,9 +565,9 @@ export class V2AudioHomeComponent implements OnInit {
         this.fallbackPhrases = fallbackPhrases;
         this.approvedAudios = approved;
         this.explorerReferences = selectReferenceAudios(approved);
-        // Listen and Komz explore the same Breton corpus, regardless of UI language.
+        // Listen and Komz share the selected audio language, independently of UI language.
         this.explorerPhrases = [...new Map([...fallbackPhrases, ...phrases].map(phrase => [phrase.id, phrase])).values()]
-          .filter(phrase => phrase.langue === 'br');
+          .filter(phrase => phrase.langue === this.corpusLanguage);
         this.pendingAudios = pending;
         this.rejectedAudios = rejected;
         this.loading = false;
