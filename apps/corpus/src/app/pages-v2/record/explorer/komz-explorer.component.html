@@ -13,8 +13,8 @@
     <div class="header-actions"><a class="tools-link" [href]="links.portal"><kw-komz-icon name="grid"/><span>{{ headerLabel('otherTools') }}</span></a><a routerLink="/compte" class="icon-button" [attr.aria-label]="copy.account"><kw-komz-icon name="user"/></a><label class="interface-language"><span class="sr-only">{{ copy.interfaceLanguage }}</span><select [ngModel]="language" (ngModelChange)="languageChange.emit($event)"><option value="fr">FR</option><option value="br">BR</option><option value="en">EN</option><option value="cy">CY</option></select></label><details class="interface-menu" #menu><summary class="icon-button" [attr.aria-label]="copy.settings">···</summary><div><a [href]="links.record">Record</a><a [href]="links.transcribe">Transcribe</a><a [href]="links.live">Live</a><button type="button" (click)="menu.open = false; progressOpen = !progressOpen">{{ copy.progress }}</button><button type="button" (click)="menu.open = false; classic.emit()">↶ {{ copy.classic }}</button></div></details></div>
   </header>
   <div class="audio-language-options" role="group" [attr.aria-label]="headerLabel('audio')">
-    <button type="button" class="selected" aria-pressed="true"><img src="/assets/flag-brittany.png" alt=""><span>Brezhoneg</span></button>
-    <button type="button" class="coming-soon" disabled><img src="/assets/flag-wales.svg" alt=""><span>Cymraeg <small>{{ comingSoon }}</small></span></button>
+    <button type="button" [class.selected]="corpusLanguage === 'br'" [attr.aria-pressed]="corpusLanguage === 'br'" (click)="corpusLanguageChange.emit('br')"><img src="/assets/flag-brittany.png" alt=""><span>Brezhoneg</span></button>
+    <button type="button" [class.selected]="corpusLanguage === 'cy'" [attr.aria-pressed]="corpusLanguage === 'cy'" (click)="corpusLanguageChange.emit('cy')"><img src="/assets/flag-wales.svg" alt=""><span>Cymraeg</span></button>
     <button type="button" class="coming-soon" disabled><img src="/assets/flag-cornwall.svg" alt=""><span>Kernewek <small>{{ comingSoon }}</small></span></button>
   </div>
   <ng-template #navigation>

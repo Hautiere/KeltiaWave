@@ -1,3 +1,4 @@
+import { initialCorpusLanguage, rememberCorpusLanguage, type CorpusLanguage } from '../../core/corpus-language';
 import { KomzExplorerComponent } from './explorer/komz-explorer.component';
 import { ExplorerState, initialExplorerState, komzInterface, filterExplorerPhrases } from './explorer/komz-explorer.model';
 import { mobileToolLinks, mobileLabel } from '../../../../../shared/mobile-tools';
@@ -30,6 +31,22 @@ export class V2RecordComponent implements OnInit, OnDestroy {
   mobileLabel(key: string): string { return mobileLabel(key, this.i18n.language()); }
 
   modernInterface = true;
+  corpusLanguage: CorpusLanguage = initialCorpusLanguage();
+
+  setCorpusLanguage(language: CorpusLanguage): void {
+    if (this.isRecording || this.submitting || this.assessing) return;
+    this.currentPhrase = null;
+    this.stage = 'themes';
+    this.referenceTranscripts.clear();
+    this.corpusLanguage = language;
+    rememberCorpusLanguage(language);
+    this.explorerState = initialExplorerState();
+    this.selectedTheme = '';
+    this.selectedLevel = 'all';
+    this.selectedSubdomain = '';
+    void this.loadPhrase();
+  }
+
   explorerState = initialExplorerState();
 
   get interfaceSwitchLabel(): string {
@@ -238,7 +255,8 @@ export class V2RecordComponent implements OnInit, OnDestroy {
       br: { choose: 'Komz : pleustrit war an distagadur', intro: 'Dibabit un tem hag ur frazenn. Enrollit ho mouezh ha resevit ho merk a-raok selaou ar vouezh orin.', referenceAfterScore: 'Gellout a reot selaou ar vouezh orin goude dielfennadur hoc’h enrolladenn.', themes: 'Temoù', backThemes: '← An holl demoù', backPhrases: '← An holl frazennoù', nextPhrase: 'Frazenn da-heul →', sent: 'Kaset eo bet an enrolladenn. Emañ o c’hortoz bezañ gwiriet.', phrases: 'frazennoù', practice: 'Pleustriñ →', listen: 'Mouezh dave', referenceHelp: 'Selaouit ar frazenn orin evit kompren ho merk ha keñveriañ an distagadur, al lusk hag ar paouezioù.', record: 'Enrollit ho mouezh', compare: 'Selaouit ha keñveriit', noAudio: 'N’eus ket a enrolladenn evit ar frazenn-mañ', all: 'An holl', empty: 'Frazenn ebet evit al live-mañ', tip: 'Komzit diouzh ho lusk, ha selaouit hoc’h enrolladenn.', showWithoutAudio: 'Diskouez ivez ar frazennoù hep son', assess: 'Keñveriañ ma lusk ha ma gerioù', assessing: 'O tielfennañ…', scoreLabel: 'Klotañ ar gerioù anavezet · istimadur', scoreHelp: 'N’eo ket priziet uhelder naturel ho mouezh.', overallLabel: 'Merk hollek · arnodel', wordsLabel: 'Gerioù anavezet · Vosk', hfLabel: 'Doare-komz · patrom HF', hfHelp: 'N’eo ket ar c’hlotadur HF ur merk taol-mouezh dre silabenn.', overallHelp: 'Gerioù 40 % · lusk 30 % · patrom HF 30 %. N’eo ket ur merk distagadur gwiriet.', rhythmLabel: 'Lusk ha paouezioù · istimadur', emphasisLabel: 'Kreñvder an taolioù-mouezh', paceLabel: 'Tizh', pauseLabel: 'Paouezioù', rhythmHelp: 'Keñveriadur sonel istimet : ne wiriek ket lec’h resis an taolioù-mouezh.', recognized: 'Anavezet', referenceUncertain: 'N’hall ket ar patrom anavezout ar vouezh dave a-walc’h evit reiñ ur merk fizius.', notRecognized: 'Ger ebet anavezet. Klaskit en-dro en ul lec’h sioul.', assessmentError: 'N’eo ket hegerz an dielfennadur evit poent.' },
       cy: { choose: 'Komz: ymarferwch eich ynganiad', intro: 'Dewiswch thema a brawddeg. Recordiwch eich llais a chael eich sgôr cyn gwrando ar y llais cyfeirio.', referenceAfterScore: 'Bydd y llais cyfeirio ar gael ar ôl asesu eich recordiad.', themes: 'Themâu', backThemes: '← Pob thema', backPhrases: '← Pob brawddeg', nextPhrase: 'Brawddeg nesaf →', sent: 'Anfonwyd y recordiad. Mae’n aros am adolygiad.', phrases: 'brawddeg', practice: 'Ymarfer →', listen: 'Llais cyfeirio', referenceHelp: 'Gwrandewch ar y frawddeg wreiddiol i ddeall eich sgôr a chymharu ynganiad, rhythm a seibiau.', record: 'Recordiwch eich llais', compare: 'Gwrandewch a chymharwch', noAudio: 'Dim sain cyfeirio ar gyfer y frawddeg hon', all: 'Pob un', empty: 'Dim brawddegau ar y lefel hon', tip: 'Siaradwch ar eich cyflymder eich hun, yna gwrandewch ar eich recordiad.', showWithoutAudio: 'Cynnwys brawddegau heb sain', assess: 'Cymharu fy rhythm a geiriau', assessing: 'Yn dadansoddi…', scoreLabel: 'Cyfatebiaeth geiriau a adnabuwyd · amcangyfrif', scoreHelp: 'Ni chaiff traw naturiol eich llais ei sgorio.', overallLabel: 'Cyfanswm sgôr · arbrofol', wordsLabel: 'Geiriau a adnabuwyd · Vosk', hfLabel: 'Prosodi · model HF', hfHelp: 'Nid yw tebygrwydd HF yn radd pwyslais sillafau.', overallHelp: 'Geiriau 40% · rhythm 30% · model HF 30%. Nid yw hwn yn radd ynganu wedi’i dilysu.', rhythmLabel: 'Rhythm a seibiau · amcangyfrif', emphasisLabel: 'Pwyslais', paceLabel: 'Cyflymder', pauseLabel: 'Seibiau', rhythmHelp: 'Cymhariaeth sain fras: nid yw’n gwirio union leoliad y pwyslais.', recognized: 'Adnabuwyd', referenceUncertain: 'Ni all y model adnabod y cyfeirnod yn ddigon da i roi sgôr ddibynadwy.', notRecognized: 'Ni adnabuwyd geiriau. Rhowch gynnig arall mewn lle tawel.', assessmentError: 'Nid yw’r dadansoddiad ar gael ar hyn o bryd.' },
     };
-    return labels[this.i18n.language()] || labels.fr;
+    const copy = labels[this.i18n.language()] || labels.fr;
+    return { ...copy, wordsLabel: this.corpusLanguage === 'cy' ? copy.wordsLabel.replace('Vosk', 'W2V') : copy.wordsLabel };
   }
 
   domainCount(value: string): number {
@@ -421,7 +439,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
         : null;
       let referenceText = this.referenceTranscripts.get(reference.id);
       if (!referenceText) {
-        const result = await firstValueFrom(this.api.transcribeBreton(audio, `reference-${reference.id}.mp3`));
+        const result = await firstValueFrom(this.api.transcribePractice(audio, `reference-${reference.id}.mp3`, this.corpusLanguage));
         referenceText = result.text;
         this.referenceTranscripts.set(reference.id, referenceText);
       }
@@ -429,7 +447,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
         this.assessmentMessage = this.copy.referenceUncertain;
         return;
       }
-      const result = await firstValueFrom(this.api.transcribeBreton(recording, `phrase-${phrase.id}.wav`));
+      const result = await firstValueFrom(this.api.transcribePractice(recording, `phrase-${phrase.id}.wav`, this.corpusLanguage));
       this.recognizedText = result.text.trim();
       if (!this.recognizedText) {
         this.assessmentMessage = this.copy.notRecognized;
@@ -550,9 +568,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
 
     try {
       const phraseId = Number(this.route.snapshot.queryParamMap.get('phraseId') || this.currentPhrase?.id || 0);
-      // La langue de l'interface (FR/EN/BR/CY) ne doit pas changer le corpus
-      // actif : cette page est le parcours de lecture du corpus breton.
-      const phrasesRequest = this.api.getPhrases('br');
+      const phrasesRequest = this.api.getPhrases(this.corpusLanguage);
       const userEmail = this.auth.user()?.email?.trim().toLowerCase();
       let phrases: Phrase[];
       let audios: AudioRead[] = [];
@@ -591,7 +607,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
         this.stage = 'practice';
       }
       if (!this.phrases.length) {
-        this.error = 'Aucune phrase bretonne disponible pour l’enregistrement.';
+        this.error = this.corpusLanguage === 'cy' ? 'Aucune phrase galloise disponible pour l’enregistrement.' : 'Aucune phrase bretonne disponible pour l’enregistrement.';
       }
     } catch (err: any) {
       this.error = err?.error?.detail || err?.message || 'Chargement de la phrase impossible.';

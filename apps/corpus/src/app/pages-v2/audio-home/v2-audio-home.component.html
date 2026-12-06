@@ -1,5 +1,6 @@
-<app-komz-explorer *ngIf="modernInterface" experience="listen" [phrases]="explorerPhrases" [references]="explorerReferences" [language]="i18n.language()" [state]="explorerState" [loading]="loading" [error]="error" (stateChange)="explorerState = $event" (practice)="practiceFromExplorer($event)" (classic)="setInterface(false)" (languageChange)="setLanguage($event)" (retry)="retryLoad()"/>
+<app-komz-explorer *ngIf="modernInterface" experience="listen" [phrases]="explorerPhrases" [references]="explorerReferences" [language]="i18n.language()" [corpusLanguage]="corpusLanguage" (corpusLanguageChange)="setCorpusLanguage($event)" [state]="explorerState" [loading]="loading" [error]="error" (stateChange)="explorerState = $event" (practice)="practiceFromExplorer($event)" (classic)="setInterface(false)" (languageChange)="setLanguage($event)" (retry)="retryLoad()"/>
 <div class="kw-shell" *ngIf="!modernInterface">
+  <div><button type="button" (click)="setCorpusLanguage('br')" [attr.aria-pressed]="corpusLanguage === 'br'">Brezhoneg</button><button type="button" (click)="setCorpusLanguage('cy')" [attr.aria-pressed]="corpusLanguage === 'cy'">Cymraeg</button></div>
   <div class="interface-return"><button type="button" (click)="setInterface(true)">{{ newInterfaceLabel }}</button></div>
   <header class="kw-header">
     <div class="kw-bar">
@@ -99,7 +100,7 @@
             <button class="play-btn" type="button" [attr.aria-label]="('nav.listen' | t) + ' : ' + phraseText(row)" [class.playing]="isRowPlaying(row)" (click)="toggleAudio(row)">{{ isRowPlaying(row) ? 'Ⅱ' : '▶' }}</button>
             <div class="library-phrase-text"><strong>{{ phraseText(row) }}</strong><small *ngIf="phraseTranslation(row) as translation">{{ translation }}</small></div>
             <span class="library-phrase-meta"><span class="voice-origin">{{ 'v2.voiceOrigin' | t }} : {{ audioAttribution(row.audio, row.phrase?.source) }}</span>{{ row.phrase?.niveau || '—' }}<ng-container *ngIf="rowSubdomain(row) as subdomain"> · {{ subdomain }}</ng-container></span>
-            <a class="practice-link" *ngIf="row.phrase && listenedAudioIds.has(row.audio.id)" routerLink="/lire" [queryParams]="{ phraseId: row.phrase.id }" [attr.aria-label]="journeyCopy.practice + ' : ' + phraseText(row)">{{ journeyCopy.practice }}</a>
+            <a class="practice-link" *ngIf="row.phrase && listenedAudioIds.has(row.audio.id)" routerLink="/lire" [queryParams]="{ phraseId: row.phrase.id, audioLang: corpusLanguage }" [attr.aria-label]="journeyCopy.practice + ' : ' + phraseText(row)">{{ journeyCopy.practice }}</a>
             <span class="practice-prompt" *ngIf="row.phrase && !listenedAudioIds.has(row.audio.id)">{{ journeyCopy.listenFirst }}</span>
           </li>
         </ul>

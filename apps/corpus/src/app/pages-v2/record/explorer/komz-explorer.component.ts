@@ -47,6 +47,8 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy, AfterViewIni
   @Input() phrases: Phrase[] = [];
   @Input() references: AudioRead[] = [];
   @Input() language: AppLanguage = 'fr';
+  @Input() corpusLanguage: 'br' | 'cy' = 'br';
+  @Output() corpusLanguageChange = new EventEmitter<'br' | 'cy'>();
   @Input() state = initialExplorerState();
   @Input() loading = false;
   @Input() error: string | null = null;
@@ -84,7 +86,14 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy, AfterViewIni
   constructor(readonly i18n: I18nService) {}
   get comingSoon(): string { return { fr:'Bientôt', en:'Coming soon', br:'A-benn nebeut', cy:'Yn dod yn fuan' }[this.language] ?? 'Bientôt'; }
   headerLabel(key: string): string { return key === 'otherTools' ? ({ fr: 'Autres outils', en: 'Other tools', br: 'Ostilhoù all', cy: 'Offer eraill' }[this.language] ?? 'Autres outils') : mobileLabel(key, this.language); }
-  get copy() { return EXPLORER_COPY[this.language]; }
+  get copy() {
+    const copy = EXPLORER_COPY[this.language];
+    if (this.corpusLanguage === 'br') return copy;
+    return { ...copy, bretonOnly: 'Cymraeg', subtitle: {
+      fr: 'Speak · Pratiquer le gallois', en: 'Speak · Practise Welsh',
+      br: 'Speak · Pleustriñ war ar c’hembraeg', cy: 'Speak · Ymarfer Cymraeg',
+    }[this.language] };
+  }
   get listenedCount(): number { return this.references.filter(reference => this.listenedReferenceIds.has(reference.id)).length; }
   get listenedProgress(): number { return this.references.length ? this.listenedCount / this.references.length * 100 : 0; }
   get product() { return this.experience === 'listen' ? 'Listen' : 'Speak'; }
@@ -99,7 +108,7 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy, AfterViewIni
   get selectedDomain() { return this.domains.find(domain => domain.value === this.view.theme); }
   get visibleDomains() { return this.allThemes ? this.domains : this.domains.slice(0, 5); }
   get translationLanguage(): 'fr' | 'en' | 'cy' | 'none' {
-    return this.view.translation === 'interface' ? (this.language === 'br' ? 'none' : this.language) : this.view.translation;
+    return this.view.translation === 'interface' ? (this.language === this.corpusLanguage ? 'none' : this.language === 'br' ? 'fr' : this.language) : this.view.translation;
   }
   ngOnChanges(): void {
     this.stopAudio();

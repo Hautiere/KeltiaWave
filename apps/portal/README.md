@@ -37,7 +37,7 @@ Le projet source `portal-standalone` reste indépendant et inchangé.
 
 Live est accessible depuis la grille complète des outils : port local `4800`,
 `live.staging.keltiawave.com` en staging et `live.keltiawave.com` en production.
-Le drapeau gallois affiche Transcribe, Record, Subtitles et Live.
+Le drapeau gallois affiche Speak, Listen, Transcribe, Record, Subtitles et Live.
 Live transcrit l’audio d’un onglet partagé en breton via Vosk ou en gallois via
 W2V sur le backend.
 Voir `../live/README.md` pour les limites de capture et la configuration.
@@ -54,9 +54,15 @@ Les cartes sont plus compactes sur mobile. Une seule image de vague est utilisé
 Le portail s’ouvre en anglais, sauf langue explicite dans `?lang=br` ou `?lang=cy`.
 Les boutons d’interface en haut à droite sont ordonnés BR, CY, KW (indisponible),
 puis EN. Ils adaptent aussi les applications proposées : sept outils en breton,
-quatre en gallois. Le second sélecteur de drapeaux au milieu a été supprimé.
+six en gallois. Le second sélecteur de drapeaux au milieu a été supprimé.
 Les domaines et routes Komz restent utilisés pour Speak et le compte.
 
 Les builds valident les sources ; ils n’actualisent pas à eux seuls les conteneurs
 Docker déjà lancés. Une actualisation locale de leur contenu ne constitue pas
 un déploiement staging ou production.
+
+Depuis décembre 2026, les liens Speak/Listen transmettent aussi `audioLang=cy`
+lorsque le gallois est sélectionné (ou `audioLang=br` pour le breton), tout en
+conservant `lang` pour l’interface. Le lot gallois local fournit 100 références
+par thème, soit 1 300 au total. Play n’est pas activé pour le gallois.
+Voir [les données et l’import](../../docs/komz-themes.md).

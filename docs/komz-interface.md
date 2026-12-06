@@ -117,3 +117,21 @@ prononciation sont plus compacts pour rendre les premières phrases visibles.
 La présentation ordinateur conserve les libellés complets.
 
 Tag prévu pour la livraison : `web-2026-11-07-komz-listen-mobile-compact`.
+
+## Langue audio : breton ou gallois
+
+Les boutons **Brezhoneg** et **Cymraeg** sélectionnent le corpus dans Speak et
+Listen ; le cornique reste indisponible. Ce choix est indépendant de la langue
+d’interface. `?audioLang=cy` ou `?audioLang=br` est prioritaire sur la préférence
+`kw-corpus-audio-language`. Changer de corpus réinitialise les filtres et retire
+le paramètre de phrase précédent. Le lien Listen → Speak transmet `phraseId`
+et `audioLang` ensemble.
+
+Le lot gallois local contient 100 phrases avec référence dans chacun des
+13 thèmes, soit 1 300 au total. Les sous-domaines et niveaux non renseignés
+restent accessibles avec les filtres Tous, Non classées et Sans niveau ; un
+filtre A1/A2, par exemple, ne sélectionne pas ces phrases. Le bouton de texte
+original affiche `Cymraeg` pour ce corpus. La reconnaissance des mots utilise
+W2V en gallois ; le score demeure expérimental.
+
+Voir [les critères et la procédure d’import](komz-themes.md#lot-gallois-local--100-références-par-thème).

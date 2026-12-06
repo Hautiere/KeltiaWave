@@ -852,7 +852,7 @@ img {
       links.forEach((link) => { link.dataset.productionHref = link.href; });
       const availability = {
         br: new Set(["play", "komz", "library", "transcribe", "record", "subtitles", "live"]),
-        cy: new Set(["transcribe", "record", "subtitles", "live"]),
+        cy: new Set(["komz", "library", "transcribe", "record", "subtitles", "live"]),
         kw: new Set()
       };
       let selectedAppLanguage = "br";
@@ -1016,6 +1016,9 @@ img {
       function withLanguage(href, language) {
         const url = new URL(href, window.location.href);
         url.searchParams.set("lang", language);
+        if (url.port === "4200" || /^(komz|voices|library)\./.test(url.hostname)) {
+          url.searchParams.set("audioLang", selectedAppLanguage === "cy" ? "cy" : "br");
+        }
         return url.toString();
       }
 
@@ -1094,6 +1097,7 @@ img {
           card.setAttribute("aria-pressed", String(selected));
         });
         previewAppLanguage(selectedAppLanguage);
+        links.forEach((link) => { link.href = withLanguage(appHref(link), document.documentElement.lang || "en"); });
       }
 
       buttons.forEach((button) => {

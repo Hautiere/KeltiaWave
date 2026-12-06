@@ -155,6 +155,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
   get displayedScorePercent(): number { return this.historicalProgress ? this.progressScore(this.historicalProgress) : this.scorePercent; }
   t(key: string, values: Record<string, string | number> = {}): string {
     if (GAME_COPY[key]) return GAME_COPY[key][this.uiLanguage].replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));
+    if (key === 'playSubtitle') return ({ fr: 'Écoutez et complétez les mots manquants.', br: 'Selaouit ha klokait ar gerioù a vank.', en: 'Listen and fill in the missing words.' })[this.uiLanguage];
     if (key === 'heroTitle') return ({ fr: 'Regarder. Écouter. Play.', br: 'Sellit. Selaouit. C’hoariit.', en: 'Watch. Listen. Play.' })[this.uiLanguage];
     if (key === 'sourceOriginal') return ({ fr: 'Aller sur l’original', br: 'Mont d’an orin', en: 'Go to the original' })[this.uiLanguage];
     const extra: Record<string, Record<UiLanguage, string>> = {

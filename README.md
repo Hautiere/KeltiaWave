@@ -14,18 +14,36 @@ Sept interfaces web autonomes, un backend FastAPI partagé. Android natif vit da
 | Subtitles | 4600 | Création, calage, export de sous-titres |
 | Live | 4800 | Son d’un onglet partagé, breton/Vosk ou gallois/W2V |
 
-État documenté le **7 novembre 2026** :
+État documenté le **6 décembre 2026** :
 
 - Transcribe gallois propose **W2V · Rapide** et **Whisper · Qualité**. W2V utilise les poids locaux du serveur, décodage CTC glouton, sans KenLM ni horodatages fins. [Détails W2V](backend/app/transcribe/README.md).
 - Live web gallois est livré sur [le serveur de test](https://live.staging.keltiawave.com/) : blocs utiles de 4 s, contexte 1 s et délai de calcul. Whisper reste disponible après l’arrêt, dans la langue capturée. Une seule écoute galloise par processus ; arrêt explicite si le calcul ne suit plus. [Capture, API et limites](apps/live/README.md).
 - Tous les moteurs web nécessitent le serveur et Internet. Le partage web dépend du navigateur et ne capture pas les autres apps d’un téléphone. Le Vosk breton hors ligne appartient à l’implémentation Android native.
-- Le portail affiche Transcribe, Record, Subtitles et Live lorsque le gallois est sélectionné. Subtitles propose W2V ou Whisper ; le calage W2V est approximatif et à ajuster. Ces changements locaux ne confirment pas une livraison staging, production ou mobile.
+- Le portail affiche Speak, Listen, Transcribe, Record, Subtitles et Live lorsque le gallois est sélectionné. Subtitles propose W2V ou Whisper ; le calage W2V est approximatif et à ajuster. Ces changements locaux ne confirment pas une livraison staging, production ou mobile.
 
 ## Komz et Listen : navigation par sous-domaines
 
 Les deux parcours de `apps/corpus` partagent le nouvel explorateur : thèmes illustrés, sous-domaines, niveaux, recherche, traductions et pagination. Komz (`/lire`) propose l’enregistrement puis le score et la référence ; Listen (`/` ou `/home-bibliotheque`) permet d’écouter immédiatement, puis de répéter et comparer après l’écoute.
 
 La vue classique reste accessible avec `?interface=classic`, avec une préférence distincte pour chaque parcours. [Fonctionnement et retour à la vue classique](docs/komz-interface.md).
+
+## Dernières évolutions locales — décembre 2026
+
+- **Speak et Listen gallois** : 1 300 phrases Common Voice, **100 phrases avec
+  audio par thème** sur les 13 thèmes existants. Choix audio `Brezhoneg` /
+  `Cymraeg`, indépendant de l’interface ; accès direct avec `?audioLang=cy`.
+  Speak utilise W2V pour les mots gallois et Vosk pour les mots bretons.
+  Les thèmes sont des propositions à relire, sans niveau ni traduction ajoutés.
+  [Sélection et import](docs/komz-themes.md#lot-gallois-local--100-références-par-thème).
+- **Transcribe** : plafond local de 2 Gio ; plafond OVH conservé à 200 Mio.
+  Réglage effectif persistant via une route réservée aux administrateurs,
+  dans la limite du plafond de déploiement. Whisper utilise des tâches de fond
+  avec suivi par requêtes courtes et résultats conservés 24 h.
+  [Configuration et reprise](apps/transcribe/README.md).
+
+Ces changements sont actifs dans l’installation Docker locale. Aucun déploiement
+OVH ni mise à jour mobile n’a été effectué pour ces évolutions. Le lot gallois
+nécessite un import distinct du déploiement du code.
 
 ## Architecture et stockage
 

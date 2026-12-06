@@ -33,6 +33,7 @@ export class TranscribeAppComponent {
   interfaceLanguage: InterfaceLanguage = this.initialInterfaceLanguage();
   language: TranscribeLanguage = 'br';
   mode: TranscribeMode = 'fast';
+  maxFileSizeMb = 200;
   file: File | null = null;
   result: TranscribeResult | null = null;
   text = '';
@@ -56,7 +57,13 @@ export class TranscribeAppComponent {
     ? 'https://staging.keltiawave.com/'
     : 'https://keltiawave.com/';
 
-  constructor(private readonly api: TranscribeApiService) { this.message = this.status('Choisissez un fichier audio ou vidéo.'); }
+  constructor(private readonly api: TranscribeApiService) {
+    this.message = this.status('Choisissez un fichier audio ou vidéo.');
+    this.api.uploadLimits().subscribe({
+      next: limits => { this.maxFileSizeMb = limits.max_file_size_mb; },
+      error: () => { /* Le serveur reste responsable du contrôle de taille. */ },
+    });
+  }
 
   get modelHelp(): string {
     const key = this.mode === 'quality' ? 'whisper' : this.language === 'cy' ? 'w2v' : 'vosk';
@@ -160,7 +167,7 @@ export class TranscribeAppComponent {
 
   private acceptFile(file: File | null): void {
     if (!file) return;
-    if (file.size > 200 * 1024 * 1024) { this.error = this.status('Le fichier dépasse la limite de 200 Mo.'); return; }
+    if (file.size > this.maxFileSizeMb * 1024 * 1024) { this.error = this.status('Le fichier dépasse la limite de 200 Mo.').replace('200', String(this.maxFileSizeMb)); return; }
     this.file = file; this.result = null; this.text = ''; this.error = ''; this.uploadProgress = 0; this.transcriptionElapsed = 0; this.transcriptionActive = false; this.transcriptionEstimate = 0; this.transcriptionProgress = 0; this.mediaDuration = 0; this.serverRealTimeFactor = 0;
     this.readMediaDuration(file);
     this.message = this.status('Fichier prêt pour la transcription.');

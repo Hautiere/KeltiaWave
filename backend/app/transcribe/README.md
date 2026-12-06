@@ -1,4 +1,4 @@
-# Transcribe : W2V gallois
+# Transcribe : W2V gallois et tâches Whisper
 
 `wav2vec2.py` charge `backend/models/wav2vec2-cy` (ou `W2V_CY_MODEL_PATH`, sous `MODELS_ROOT` en Docker). Installer `requirements.txt` + `requirements-prosody.txt` pour les dépendances Torch/Transformers. Les poids et données du modèle restent exclus de Git.
 
@@ -9,3 +9,36 @@ Réponse compatible Transcribe : `filename`, `text`, `segments`, `metrics` (`eng
 Tests : `backend/.venv/bin/python -m pytest backend/tests/test_wav2vec2.py backend/tests/test_transcription_calibration.py -q`. Vérification réelle à compléter avec de la parole galloise : le test technique sur silence vérifie le chargement, pas l’exactitude de reconnaissance.
 
 Docker installe explicitement Torch CPU depuis l’index officiel PyTorch (même version que `requirements-prosody.txt`), avec cache pip BuildKit. Ne pas réinstaller le paquet PyPI CUDA dans l’image : W2V utilise le CPU, y compris sur Linux ARM64/Mac Docker.
+
+## Whisper : tâches de fond pour le front Transcribe
+
+`jobs.py` expose `POST /api/transcribe/jobs?lang=br|cy` (multipart `audio_file`,
+réponse `202` avec `job_id`) et `GET /api/transcribe/jobs/{job_id}`. Le front
+interroge l’état toutes les 3 s. Deux tâches sont acceptées par processus ;
+le sémaphore Whisper reste partagé avec les anciennes routes synchrones et
+sérialise les calculs. Une tâche peut donc attendre un ancien appel synchrone.
+
+États : `processing`, `completed` avec `result`, `failed` avec `error`.
+Les résultats sont enregistrés dans `data/transcription-jobs` (volume Docker
+`backend_data`), personnalisable via `TRANSCRIPTION_JOBS_PATH`. Les fichiers
+d’entrée sont supprimés à la fin de la tâche ; les résultats expirent après
+24 h et sont nettoyés à l’accès ou lors d’une nouvelle soumission. Les tâches
+en cours sont interrompues par un redémarrage ; les résultats terminés restent
+lisibles. Cette implémentation suppose un seul processus backend. Les UUID
+sont des secrets donnant accès aux résultats, sans authentification dédiée.
+
+Le plafond initial des uploads partagés vient de la configuration, avec priorité
+à `MAX_FILE_SIZE_MB`. `GET /api/upload-limits` ne révèle que les deux limites ;
+`PUT /api/upload-limits` exige le compte administrateur existant et accepte un
+entier positif `max_file_size_mb`, sans dépasser le plafond de déploiement.
+Le réglage persiste dans `data/upload-limits.json`, chemin personnalisable via
+`UPLOAD_LIMIT_SETTINGS_PATH`. Le défaut du compose local est 2048 Mio ; le
+compose OVH reste à 200 Mio. Nginx constitue un plafond supplémentaire indépendant.
+
+Tests ciblés :
+
+```sh
+backend/.venv/bin/python -m pytest backend/tests/test_transcription_jobs.py backend/tests/test_whisper_responsiveness.py backend/tests/test_upload_limits.py -q
+```
+
+[Configuration du front, limites locales et reprise](../../../apps/transcribe/README.md).

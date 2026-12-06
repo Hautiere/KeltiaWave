@@ -99,32 +99,36 @@ async def transcribe_whisper_metrics(audio_file: UploadFile, *, lang: str, tmp_p
     tmp_dir = tempfile.mkdtemp(prefix=tmp_prefix)
     try:
         filename, in_path, ext = await save_and_validate_upload(audio_file, tmp_dir)
-        async with _whisper_slot:
-            wav_path = await run_in_threadpool(to_wav_if_needed, in_path, ext)
-            audio_duration = await run_in_threadpool(wav_duration_seconds, wav_path)
-
-            t0 = time.perf_counter()
-            w = await run_in_threadpool(whisper_run, wav_path, lang=lang)
-            dt = time.perf_counter() - t0
-
-        text = (w.get("text", "") or "").strip()
-        segments = _normalize_whisper_segments(w.get("segments", []) or [])
-        segments = _fix_overlaps(segments)
-
-        model_id = _get_default_model_id("whisper", lang)
-
-        metrics = text_metrics(text, dt, model=f"whisper-{lang}-ct2")
-        metrics["engine"] = "whisper"
-        metrics["lang"] = lang
-        if model_id:
-            metrics["model_id"] = model_id
-        metrics["calibration"] = record_observation(lang, "quality", dt, audio_duration)
-
-        return {
-            "filename": filename,
-            "text": text,
-            "segments": segments,
-            "metrics": metrics,
-        }
+        return await transcribe_whisper_path(filename, in_path, ext, lang=lang)
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+async def transcribe_whisper_path(filename: str, in_path: str, ext: str, *, lang: str) -> Dict[str, Any]:
+    async with _whisper_slot:
+        wav_path = await run_in_threadpool(to_wav_if_needed, in_path, ext)
+        audio_duration = await run_in_threadpool(wav_duration_seconds, wav_path)
+
+        t0 = time.perf_counter()
+        w = await run_in_threadpool(whisper_run, wav_path, lang=lang)
+        dt = time.perf_counter() - t0
+
+    text = (w.get("text", "") or "").strip()
+    segments = _normalize_whisper_segments(w.get("segments", []) or [])
+    segments = _fix_overlaps(segments)
+
+    model_id = _get_default_model_id("whisper", lang)
+
+    metrics = text_metrics(text, dt, model=f"whisper-{lang}-ct2")
+    metrics["engine"] = "whisper"
+    metrics["lang"] = lang
+    if model_id:
+        metrics["model_id"] = model_id
+    metrics["calibration"] = record_observation(lang, "quality", dt, audio_duration)
+
+    return {
+        "filename": filename,
+        "text": text,
+        "segments": segments,
+        "metrics": metrics,
+    }

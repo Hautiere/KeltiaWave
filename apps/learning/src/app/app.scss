@@ -840,3 +840,13 @@ main { width: min(1320px, calc(100% - 40px)); padding-top: 18px; }
 .portal-home:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; border-radius: 10px; }
 @media (max-width: 1360px) { .brand-lockup { gap: 10px; } .portal-home-copy { display: none; } }
 @media (max-width: 700px) { .brand-lockup { gap: 6px; } .portal-home-icon { width: 36px; height: 36px; border-radius: 10px; } .portal-home-icon img { width: 23px; height: 23px; } }
+
+/* Put the introduction in the identity; leave catalogue search directly usable. */
+.brand small { display:block; max-width:330px; color:#64748b; font-size:11px; font-weight:400; line-height:1.4; }
+.catalog-toolbar { display:flex; justify-content:flex-end; margin-bottom:14px; }
+.catalog-toolbar .catalog-search { position:static; width:min(100%,480px); }
+@media(max-width:700px) {
+ .brand small { max-width:210px; font-size:10px; }
+ .catalog-toolbar { margin-bottom:10px; }
+ .catalog-toolbar .catalog-search { width:100%; }
+}

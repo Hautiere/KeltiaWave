@@ -14,3 +14,9 @@ api_router.include_router(rhythm_router)
 api_router.include_router(record_router)
 api_router.include_router(live_router)
 api_router.include_router(subtitles_router)
+
+from app.api.routes.upload_limits import router as upload_limits_router
+api_router.include_router(upload_limits_router)
+
+from app.transcribe.jobs import router as transcription_jobs_router
+api_router.include_router(transcription_jobs_router)
