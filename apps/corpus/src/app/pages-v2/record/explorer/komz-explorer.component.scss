@@ -1,3 +1,4 @@
+@use '../../../../../../shared/tool-navigation.css';
 :host { display:block; color:#080e35; --blue:#075bff; --muted:#425881; --line:#dce7fb; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 * { box-sizing:border-box; }
 button,a,input,select { -webkit-tap-highlight-color:transparent; }
@@ -294,22 +295,6 @@ progress { accent-color:var(--blue); }
 
 .voice-attribution { display:block; margin-top:5px; overflow-wrap:anywhere; }
 
-@media(max-width:900px) { .tools-navigation { overflow-x:auto; flex-wrap:nowrap; } .tools-navigation>a,.tools-navigation>details { flex-shrink:0; } }
-
-@media(max-width:900px) {
- .tools-navigation { width:100%; max-width:100%; min-width:0; overflow:visible; gap:0; padding-inline:6px; }
- .tools-tabs { display:flex; flex:1 1 0; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#9ab4dc #edf3ff; }
- .tools-tabs::-webkit-scrollbar { height:4px; }
- .tools-tabs::-webkit-scrollbar-thumb { background:#9ab4dc; border-radius:4px; }
- .tools-tabs>a { display:flex; align-items:center; justify-content:center; flex:0 0 auto; min-height:44px; padding:0 9px; font-size:12px; font-weight:750; white-space:nowrap; }
- .tools-tabs>a[aria-current] { color:#159447; border-bottom:3px solid #159447; }
- .tabs-arrow { flex:0 0 28px; width:28px; min-height:44px; border:0; background:#edf3ff; color:#075bde; font-size:26px; }
- .tabs-arrow[hidden] { display:none; }
- .mobile-languages { flex:0 0 auto; position:static; padding-left:6px; }
- .mobile-language-panel { right:6px; max-width:calc(100vw - 12px); }
-}
-
-/* Keep the first practice phrases discoverable below the mobile topic picker. */
 @media(max-width:600px) {
  .mobile-theme-title { margin-block:4px 8px; }
  .theme-hero { min-height:0; padding:12px 14px; border-radius:16px; }

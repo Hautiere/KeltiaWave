@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, Input, AfterViewInit, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import type { Phrase, AudioRead } from '../../../core/api.service';
@@ -17,27 +17,7 @@ import { KomzIconComponent } from './komz-icon.component';
 @Component({ selector: 'app-komz-explorer', standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, KomzIconComponent],
   templateUrl: './komz-explorer.component.html', styleUrls: ['./komz-explorer.component.scss'] })
-export class KomzExplorerComponent implements OnChanges, OnDestroy, AfterViewInit {
-  @ViewChild('toolTabs') toolTabs?: ElementRef<HTMLElement>;
-  tabsCanGoBack = false;
-  tabsCanGoForward = false;
-  private tabsResizeObserver?: ResizeObserver;
-  ngAfterViewInit(): void {
-    const tabs = this.toolTabs?.nativeElement;
-    if (!tabs) return;
-    this.tabsResizeObserver = new ResizeObserver(() => this.updateTabsOverflow());
-    this.tabsResizeObserver.observe(tabs);
-  }
-  updateTabsOverflow(): void {
-    const tabs = this.toolTabs?.nativeElement;
-    if (!tabs) return;
-    this.tabsCanGoBack = tabs.scrollLeft > 1;
-    this.tabsCanGoForward = tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1;
-  }
-  scrollTabs(direction: number): void {
-    const tabs = this.toolTabs?.nativeElement;
-    tabs?.scrollBy({ left: direction * tabs.clientWidth * 0.7, behavior: 'smooth' });
-  }
+export class KomzExplorerComponent implements OnChanges, OnDestroy {
   @Input() experience: 'komz' | 'listen' = 'komz';
   @ViewChild('referencePlayer') player?: ElementRef<HTMLAudioElement>;
   playingId: number | null = null;
@@ -61,7 +41,7 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy, AfterViewIni
   @Output() languageChange = new EventEmitter<AppLanguage>();
   @Output() retry = new EventEmitter<void>();
   view = initialExplorerState();
-  readonly links = mobileToolLinks();
+  get links() { return mobileToolLinks(this.corpusLanguage); }
   readonly pageSize = 20;
   readonly mobileSubdomainLabel = mobileSubdomainLabel;
   themesOpen = false;
@@ -166,7 +146,7 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy, AfterViewIni
     const reference = this.referencesByPhrase.get(phrase.id);
     return reference ? audioAttribution(reference, phrase.source) : this.copy.noReference;
   }
-  ngOnDestroy(): void { this.tabsResizeObserver?.disconnect(); this.stopAudio(); }
+  ngOnDestroy(): void { this.stopAudio(); }
   stopAudio(): void {
     ++this.playIntent;
     const audio = this.player?.nativeElement;

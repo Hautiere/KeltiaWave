@@ -27,7 +27,7 @@ import { canonicalSubdomain, subdomainsFor, subdomainLabel } from '../../core/su
   styleUrls: ['./v2-record.component.scss'],
 })
 export class V2RecordComponent implements OnInit, OnDestroy {
-  get mobileLinks() { return mobileToolLinks(); }
+  get mobileLinks() { return mobileToolLinks(this.corpusLanguage); }
   mobileLabel(key: string): string { return mobileLabel(key, this.i18n.language()); }
 
   modernInterface = true;

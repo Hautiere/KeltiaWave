@@ -1,3 +1,4 @@
+import { mobileToolLinks, mobileLabel } from '../../../shared/mobile-tools';
 import { GAME_COPY } from './game-copy';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
@@ -30,6 +31,9 @@ interface StoredProgress { lessonId: number; status: 'started' | 'completed'; be
   styleUrl: './app.scss',
 })
 export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
+  readonly mobileLinks = mobileToolLinks();
+  mobileLabel(key: string) { return mobileLabel(key, this.uiLanguage); }
+
   readonly api = inject(LearningApiService);
   readonly portalUrl = ['127.0.0.1', 'localhost'].includes(window.location.hostname)
     ? `${window.location.protocol}//${window.location.hostname}:4100/`

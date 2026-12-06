@@ -44,3 +44,10 @@
 }
 
 @media(max-width:700px) { .kw-mobile-nav { overflow-x:auto; flex-wrap:nowrap; } .kw-mobile-nav>a,.kw-mobile-nav>details { flex-shrink:0; } }
+
+@media(max-width:700px) {
+  :host,.app-shell,.kw-mobile-shell { min-width:0; max-width:100%; }
+  .kw-mobile-brandbar { flex-wrap:wrap; }
+  .kw-mobile-identity { flex-basis:180px; }
+  fieldset { min-inline-size:0; }
+}

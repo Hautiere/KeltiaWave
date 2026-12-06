@@ -1,3 +1,14 @@
+<nav class="kw-tool-nav" aria-label="KeltiaWave">
+  <a class="kw-nav-record" [href]="mobileLinks.record">Record</a>
+  <a class="kw-nav-live" [href]="mobileLinks.live">Live</a>
+  <a class="kw-nav-speak" [href]="mobileLinks.komz">Speak</a>
+  <a class="kw-nav-listen" [href]="mobileLinks.listen">Listen</a>
+  <a class="kw-nav-transcribe" [href]="mobileLinks.transcribe">Transcribe</a>
+  <a class="kw-nav-subtitles" [href]="mobileLinks.subtitles">Subtitles</a>
+  <a class="kw-nav-play" [href]="mobileLinks.play" aria-current="page">Play</a>
+  <a class="kw-nav-account" [href]="mobileLinks.account" [attr.aria-label]="mobileLabel('account')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></a>
+  <a class="kw-nav-home" [href]="mobileLinks.portal" aria-label="KeltiaWave Portal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9v12h14V9M9 21v-8h6v8"/></svg></a>
+</nav>
 <header class="topbar">
   <div class="brand-lockup"><a class="portal-home" [href]="portalUrl" aria-label="Portail KeltiaWave"><span class="portal-home-icon"><img src="/assets/portal-home.svg" alt=""></span><span class="portal-home-copy"><strong>KeltiaWave</strong><small>Portal</small></span></a><div class="brand">
     <img class="brand-mascot" src="/assets/keltiawave-mascot.webp" alt="">
