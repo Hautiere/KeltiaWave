@@ -1,3 +1,4 @@
+import { MobileNavigationComponent } from '../../shared/mobile-navigation.component';
 import { initialCorpusLanguage, rememberCorpusLanguage, type CorpusLanguage } from '../../core/corpus-language';
 import { selectReferenceAudios } from '../../core/reference-audios';
 import { audioAttribution } from '../../core/audio-attribution';
@@ -39,7 +40,7 @@ interface LibraryFilterOption {
 @Component({
   selector: 'app-v2-audio-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, V2SessionActionComponent, KomzExplorerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, V2SessionActionComponent, KomzExplorerComponent, MobileNavigationComponent],
   templateUrl: './v2-audio-home.component.html',
   styleUrls: ['./v2-audio-home.component.scss'],
 })
@@ -142,7 +143,7 @@ export class V2AudioHomeComponent implements OnInit {
   }
 
   get subdomainOptions(): SubdomainOption[] {
-    return subdomainsFor(this.selectedTheme, this.i18n.language());
+    return subdomainsFor(this.selectedTheme, this.i18n.language(), this.corpusLanguage);
   }
 
   get domainRows(): AudioRow[] {
@@ -188,6 +189,7 @@ export class V2AudioHomeComponent implements OnInit {
   phraseTranslation(row: AudioRow): string | null {
     const phrase = this.resolvePhrase(row);
     if (this.i18n.language() === 'cy') return phrase?.traduction_cy || null;
+    if (this.i18n.language() === 'br' && this.corpusLanguage === 'cy') return phrase?.traduction_br || null;
     if (this.i18n.language() === 'en') return phrase?.traduction_en || null;
     return phrase?.traduction_fr || null;
   }

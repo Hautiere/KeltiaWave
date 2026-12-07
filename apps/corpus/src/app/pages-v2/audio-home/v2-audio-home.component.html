@@ -1,6 +1,7 @@
 <app-komz-explorer *ngIf="modernInterface" experience="listen" [phrases]="explorerPhrases" [references]="explorerReferences" [language]="i18n.language()" [corpusLanguage]="corpusLanguage" (corpusLanguageChange)="setCorpusLanguage($event)" [state]="explorerState" [loading]="loading" [error]="error" (stateChange)="explorerState = $event" (practice)="practiceFromExplorer($event)" (classic)="setInterface(false)" (languageChange)="setLanguage($event)" (retry)="retryLoad()"/>
 <div class="kw-shell" *ngIf="!modernInterface">
-  <div><button type="button" (click)="setCorpusLanguage('br')" [attr.aria-pressed]="corpusLanguage === 'br'">Brezhoneg</button><button type="button" (click)="setCorpusLanguage('cy')" [attr.aria-pressed]="corpusLanguage === 'cy'">Cymraeg</button></div>
+  <kw-mobile-navigation tool="listen" [language]="corpusLanguage" [interfaceLanguage]="i18n.language()" (languageChange)="setCorpusLanguage($event)" (interfaceLanguageChange)="setLanguage($event)"/>
+  <div class="classic-audio-language"><button type="button" (click)="setCorpusLanguage('br')" [attr.aria-pressed]="corpusLanguage === 'br'">Brezhoneg</button><button type="button" (click)="setCorpusLanguage('cy')" [attr.aria-pressed]="corpusLanguage === 'cy'">Cymraeg</button></div>
   <div class="interface-return"><button type="button" (click)="setInterface(true)">{{ newInterfaceLabel }}</button></div>
   <header class="kw-header">
     <div class="kw-bar">

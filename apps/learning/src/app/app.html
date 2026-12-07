@@ -1,26 +1,6 @@
-<nav class="kw-tool-nav" aria-label="KeltiaWave">
-  <a class="kw-nav-record" [href]="mobileLinks.record">Record</a>
-  <a class="kw-nav-live" [href]="mobileLinks.live">Live</a>
-  <a class="kw-nav-speak" [href]="mobileLinks.komz">Speak</a>
-  <a class="kw-nav-listen" [href]="mobileLinks.listen">Listen</a>
-  <a class="kw-nav-transcribe" [href]="mobileLinks.transcribe">Transcribe</a>
-  <a class="kw-nav-subtitles" [href]="mobileLinks.subtitles">Subtitles</a>
-  <a class="kw-nav-play" [href]="mobileLinks.play" aria-current="page">Play</a>
-  <a class="kw-nav-account" [href]="mobileLinks.account" [attr.aria-label]="mobileLabel('account')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></a>
-  <a class="kw-nav-home" [href]="mobileLinks.portal" aria-label="KeltiaWave Portal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9v12h14V9M9 21v-8h6v8"/></svg></a>
-</nav>
-<header class="topbar">
-  <div class="brand-lockup"><a class="portal-home" [href]="portalUrl" aria-label="Portail KeltiaWave"><span class="portal-home-icon"><img src="/assets/portal-home.svg" alt=""></span><span class="portal-home-copy"><strong>KeltiaWave</strong><small>Portal</small></span></a><div class="brand">
-    <img class="brand-mascot" src="/assets/keltiawave-mascot.webp" alt="">
-    <span><b role="heading" aria-level="1"><i>KeltiaWave</i> Play</b><small>{{ t('playSubtitle') }}</small></span>
-  </div></div>
-  <nav aria-label="Navigation principale">
-    <button type="button" [class.active]="mode === 'learn' && screen !== 'progression'" (click)="navigate('learn')">{{ t('lessons') }}</button>
-    <button type="button" *ngIf="api.user()?.role === 'admin'" [class.active]="mode === 'admin'" (click)="navigate('admin')">{{ t('admin') }}</button>
-    <button type="button" [class.active]="mode === 'learn' && screen === 'progression'" (click)="openProgression()">{{ t('progress') }}</button>
-  </nav>
-  <div class="header-actions"><label class="language-select"><span>◎</span><select [ngModel]="uiLanguage" (ngModelChange)="changeLanguage($event)" aria-label="Langue de l’interface"><option value="fr">FR</option><option value="br">BR</option><option value="en">EN</option></select></label><div class="account-control" (click)="$event.stopPropagation()">
-    <button class="account-button" type="button" [class.connected]="!!api.user()" (click)="accountOpen = !accountOpen" [attr.aria-expanded]="accountOpen">
+<ng-template #accountControl>
+<div class="account-control" (click)="$event.stopPropagation()">
+    <button class="account-button" type="button" [attr.aria-label]="mobileAccountLabel" [class.connected]="!!api.user()" (click)="accountOpen = !accountOpen" [attr.aria-expanded]="accountOpen">
       <span class="account-avatar">{{ api.user() ? (api.user()?.display_name || api.user()?.email)?.charAt(0)?.toUpperCase() : '♙' }}</span>
       <span><b>{{ api.user() ? (api.user()?.display_name || api.user()?.email) : t('signin') }}</b><small *ngIf="api.user()">{{ api.user()?.role === 'admin' ? t('administrator') : t('connectedUser') }}</small></span><i>⌄</i>
     </button>
@@ -49,7 +29,22 @@
       </form>
       <ng-template #connectedMenu><div class="connected-menu"><header><span class="account-avatar large">{{ (api.user()?.display_name || api.user()?.email)?.charAt(0)?.toUpperCase() }}</span><div><b>{{ api.user()?.display_name }}</b><small>{{ api.user()?.email }}</small><em>{{ api.user()?.role === 'admin' ? t('administrator') : t('connectedUser') }}</em></div></header><button type="button" *ngIf="api.user()?.role === 'admin'" (click)="accountOpen = false; navigate('admin')">⚙ {{ t('admin') }}</button><button type="button" (click)="accountOpen = false; openProgression()">▦ {{ t('myProgress') }}</button><button type="button" (click)="openTestProfiles()">⚗ {{ t('profiles') }}</button><button class="sign-out" type="button" (click)="signOut()">{{ t('signout') }}</button></div></ng-template>
     </section>
+  </div>
+</ng-template>
+<kw-mobile-navigation tool="play" [showAudioLanguage]="false" [showAccount]="false" [interfaceLanguage]="uiLanguage" [interfaceLanguages]="['fr','en','br']" [busy]="learnerBusy" (menuOpened)="accountOpen=false" (interfaceLanguageChange)="changeMobileInterfaceLanguage($event)">
+  <div mobile-account><ng-container *ngTemplateOutlet="accountControl"/></div>
+</kw-mobile-navigation>
+<header class="topbar">
+  <div class="brand-lockup"><a class="portal-home" [href]="portalUrl" aria-label="Portail KeltiaWave"><span class="portal-home-icon"><img src="/assets/portal-home.svg" alt=""></span><span class="portal-home-copy"><strong>KeltiaWave</strong><small>Portal</small></span></a><div class="brand">
+    <img class="brand-mascot" src="/assets/keltiawave-mascot.webp" alt="">
+    <span><b role="heading" aria-level="1"><i>KeltiaWave</i> Play</b><small>{{ t('playSubtitle') }}</small></span>
   </div></div>
+  <nav aria-label="Navigation principale">
+    <button type="button" [class.active]="mode === 'learn' && screen !== 'progression'" (click)="navigate('learn')">{{ t('lessons') }}</button>
+    <button type="button" *ngIf="api.user()?.role === 'admin'" [class.active]="mode === 'admin'" (click)="navigate('admin')">{{ t('admin') }}</button>
+    <button type="button" [class.active]="mode === 'learn' && screen === 'progression'" (click)="openProgression()">{{ t('progress') }}</button>
+  </nav>
+  <div class="header-actions"><label class="language-select"><span>◎</span><select [ngModel]="uiLanguage" (ngModelChange)="changeLanguage($event)" aria-label="Langue de l’interface"><option value="fr">FR</option><option value="br">BR</option><option value="en">EN</option></select></label><ng-container *ngTemplateOutlet="accountControl"/></div>
 </header>
 
 <main *ngIf="mode === 'learn'; else adminView" [class.lesson-running]="screen === 'exercise' || screen === 'correction'">

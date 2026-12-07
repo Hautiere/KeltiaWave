@@ -438,3 +438,5 @@ button, input, select { font: inherit; }
 
 .interface-return { padding:8px; text-align:center; background:#edf4ff; }
 .interface-return button { min-height:36px; padding:6px 14px; border:1px solid #c7d9ff; border-radius:20px; background:white; color:#075bde; cursor:pointer; font-size:12px; }
+
+@media(max-width:700px) { .kw-header,.classic-audio-language { display:none; } }

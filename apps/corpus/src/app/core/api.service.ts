@@ -10,6 +10,7 @@ export interface Phrase {
   traduction_fr?: string | null;
   traduction_en?: string | null;
   traduction_cy?: string | null;
+  traduction_br?: string | null;
   theme: string | null;
   subdomain?: string | null;
   niveau: string | null;

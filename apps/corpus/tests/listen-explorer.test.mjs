@@ -22,6 +22,7 @@ function loadExplorer() {
       if (path === '@angular/core') return { Component: decorator, Input: decorator, Output: decorator, ViewChild: decorator, EventEmitter };
       if (path.startsWith('@angular/')) return {};
       if (path.endsWith('i18n.service')) return {};
+      if (path.endsWith('mobile-navigation.component')) return { MobileNavigationComponent: class {} };
       if (path.endsWith('mobile-tools')) return { mobileToolLinks: () => ({}), mobileLabel: key => key };
       return load(new URL(path + '.ts', url));
     } });
@@ -38,6 +39,30 @@ function loadExplorer() {
   explorer.player = { nativeElement: audio };
   return { explorer, audio };
 }
+
+test('Welsh phrases expose French and English translations in both journeys', () => {
+  for (const experience of ['listen', 'komz']) {
+    const { explorer } = loadExplorer();
+    explorer.experience = experience;
+    explorer.corpusLanguage = 'cy';
+    const phrase = { texte: 'Bore da', traduction_fr: 'Bonjour', traduction_en: 'Good morning', traduction_br: 'Demat' };
+    explorer.language = 'fr';
+    assert.equal(explorer.translation(phrase), 'Bonjour');
+    explorer.language = 'en';
+    assert.equal(explorer.translation(phrase), 'Good morning');
+    explorer.language = 'br';
+    assert.equal(explorer.translation(phrase), 'Demat');
+    assert.match(explorer.translationDraftNote, /Da adlenn/);
+    explorer.language = 'cy';
+    assert.equal(explorer.translation(phrase), null);
+    explorer.language = 'fr';
+    explorer.state.theme = 'histoire-patrimoine';
+    explorer.phrases = [{ id: 1, texte: 'Cymraeg', theme: 'histoire-patrimoine', subdomain: 'langue-galloise' }];
+    explorer.ngOnChanges();
+    assert.equal(explorer.facets.find(f => f.value === 'langue-galloise').label, 'Langue galloise');
+    assert.equal(explorer.facets.some(f => f.value === 'langue-bretonne'), false);
+  }
+});
 
 test('Listen only offers phrases with references, including after filter changes', () => {
   const { explorer } = loadExplorer();

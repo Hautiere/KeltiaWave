@@ -1,7 +1,8 @@
+import { MobileNavigationComponent } from '../../shared/mobile-navigation.component';
 import { initialCorpusLanguage, rememberCorpusLanguage, type CorpusLanguage } from '../../core/corpus-language';
 import { KomzExplorerComponent } from './explorer/komz-explorer.component';
 import { ExplorerState, initialExplorerState, komzInterface, filterExplorerPhrases } from './explorer/komz-explorer.model';
-import { mobileToolLinks, mobileLabel } from '../../../../../shared/mobile-tools';
+import { mobileLabel } from '../../../../../shared/mobile-tools';
 import { selectReferenceAudios } from '../../core/reference-audios';
 import { audioAttribution } from '../../core/audio-attribution';
 import { CommonModule } from '@angular/common';
@@ -22,12 +23,11 @@ import { canonicalSubdomain, subdomainsFor, subdomainLabel } from '../../core/su
 @Component({
   selector: 'app-v2-record',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, V2SessionActionComponent, KomzExplorerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, V2SessionActionComponent, KomzExplorerComponent, MobileNavigationComponent],
   templateUrl: './v2-record.component.html',
   styleUrls: ['./v2-record.component.scss'],
 })
 export class V2RecordComponent implements OnInit, OnDestroy {
-  get mobileLinks() { return mobileToolLinks(this.corpusLanguage); }
   mobileLabel(key: string): string { return mobileLabel(key, this.i18n.language()); }
 
   modernInterface = true;
@@ -179,7 +179,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
   trackSubdomain(_index: number, option: { value: string }): string { return option.value; }
 
   get subdomainOptions() {
-    return subdomainsFor(this.selectedTheme, this.i18n.language());
+    return subdomainsFor(this.selectedTheme, this.i18n.language(), this.corpusLanguage);
   }
 
   get subdomainCopy() {
@@ -213,6 +213,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
 
   phraseTranslation(phrase: Phrase): string | null {
     if (this.i18n.language() === 'cy') return phrase.traduction_cy || null;
+    if (this.i18n.language() === 'br' && this.corpusLanguage === 'cy') return phrase.traduction_br || null;
     if (this.i18n.language() === 'en') return phrase.traduction_en || null;
     return phrase.traduction_fr || null;
   }

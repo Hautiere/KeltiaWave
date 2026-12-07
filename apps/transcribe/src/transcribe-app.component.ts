@@ -1,4 +1,5 @@
-import { mobileToolLinks, mobileLabel } from '../../shared/mobile-tools';
+import { MobileNavigationComponent } from './mobile-navigation.component';
+import { mobileLabel } from '../../shared/mobile-tools';
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -22,12 +23,11 @@ const COPY: Record<InterfaceLanguage, Record<string, string>> = {
 @Component({
   selector: 'transcribe-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MobileNavigationComponent],
   templateUrl: './transcribe-app.component.html',
   styleUrls: ['./transcribe-app.component.scss', './keltia-footer.scss'],
 })
 export class TranscribeAppComponent {
-  get mobileLinks() { return mobileToolLinks(); }
   mobileLabel(key: string): string { return mobileLabel(key, this.interfaceLanguage); }
 
   interfaceLanguage: InterfaceLanguage = this.initialInterfaceLanguage();

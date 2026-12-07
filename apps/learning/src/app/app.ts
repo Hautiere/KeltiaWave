@@ -1,4 +1,5 @@
-import { mobileToolLinks, mobileLabel } from '../../../shared/mobile-tools';
+import { mobileLabel } from '../../../shared/mobile-tools';
+import { MobileNavigationComponent } from './mobile-navigation.component';
 import { GAME_COPY } from './game-copy';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
@@ -26,13 +27,11 @@ interface StoredProgress { lessonId: number; status: 'started' | 'completed'; be
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MobileNavigationComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
-  readonly mobileLinks = mobileToolLinks();
-  mobileLabel(key: string) { return mobileLabel(key, this.uiLanguage); }
 
   readonly api = inject(LearningApiService);
   readonly portalUrl = ['127.0.0.1', 'localhost'].includes(window.location.hostname)
@@ -198,6 +197,12 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     };
     return messages[this.uiLanguage];
   }
+  get mobileAccountLabel(): string { return mobileLabel('account', this.uiLanguage); }
+
+  changeMobileInterfaceLanguage(language: string): void {
+    if (language === 'fr' || language === 'en' || language === 'br') this.changeLanguage(language);
+  }
+
   changeLanguage(language: UiLanguage): void { this.uiLanguage = language; localStorage.setItem('keltiaLearn.language', language); }
   get completedProgressCount(): number { return this.progressRecords.filter((record) => record.status === 'completed').length; }
   get scorePercent(): number { return this.blanks.length ? Math.round((this.score / this.blanks.length) * 100) : 0; }

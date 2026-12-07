@@ -1,4 +1,4 @@
-import { mobileToolLinks, mobileLabel } from '../../shared/mobile-tools';
+import { MobileNavigationComponent } from './mobile-navigation.component';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -45,10 +45,8 @@ const LABELS: Record<string, Record<UiLanguage,string>> = {
   next:{fr:'Suivant',en:'Next',br:'Da-heul',cy:'Nesaf'},
 };
 
-@Component({selector:'subtitles-root',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./subtitles-app.component.html',styleUrls:['./subtitles-app.component.scss','./subtitles-workshop.scss']})
+@Component({selector:'subtitles-root',standalone:true,imports:[CommonModule,FormsModule,MobileNavigationComponent],templateUrl:'./subtitles-app.component.html',styleUrls:['./subtitles-app.component.scss','./subtitles-workshop.scss']})
 export class SubtitlesAppComponent implements AfterViewInit,OnDestroy {
-  readonly mobileLinks = mobileToolLinks();
-  mobileLabel(key: string) { return mobileLabel(key, this.ui); }
 
   @ViewChild('player') player?: ElementRef<HTMLVideoElement>;
   @ViewChild('cueTable') cueTable?: ElementRef<HTMLElement>;

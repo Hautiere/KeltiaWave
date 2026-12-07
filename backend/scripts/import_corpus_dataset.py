@@ -138,6 +138,8 @@ def import_dataset(args: argparse.Namespace) -> dict:
                     changed |= set_if_changed(phrase, "traduction_en", optional(row, "traduction_en") or optional(row, "translation_en"))
                 if "traduction_cy" in row or "translation_cy" in row:
                     changed |= set_if_changed(phrase, "traduction_cy", optional(row, "traduction_cy") or optional(row, "translation_cy"))
+                if "traduction_br" in row or "translation_br" in row:
+                    changed |= set_if_changed(phrase, "traduction_br", optional(row, "traduction_br") or optional(row, "translation_br"))
                 changed |= set_if_changed(phrase, "theme", optional(row, "theme") or optional(row, "domain"))
                 changed |= set_if_changed(phrase, "subdomain", optional(row, "subdomain"))
                 changed |= set_if_changed(phrase, "niveau", optional(row, "niveau") or optional(row, "level"))
@@ -151,6 +153,7 @@ def import_dataset(args: argparse.Namespace) -> dict:
                     traduction_fr=optional(row, "traduction_fr") or optional(row, "translation_fr"),
                     traduction_en=optional(row, "traduction_en") or optional(row, "translation_en"),
                     traduction_cy=optional(row, "traduction_cy") or optional(row, "translation_cy"),
+                    traduction_br=optional(row, "traduction_br") or optional(row, "translation_br"),
                     theme=optional(row, "theme") or optional(row, "domain"),
                     subdomain=optional(row, "subdomain"),
                     niveau=optional(row, "niveau") or optional(row, "level"),

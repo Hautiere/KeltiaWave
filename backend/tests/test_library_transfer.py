@@ -117,7 +117,7 @@ def test_round_trip_two_bases_two_storages_and_second_import(libraries, archive)
     assert snapshot(b, sb) == before and sorted(sb.root.iterdir()) == original_files
 
 
-@pytest.mark.parametrize('missing_fields', [('traduction_cy',), ('traduction_en', 'traduction_cy')])
+@pytest.mark.parametrize('missing_fields', [('traduction_cy',), ('traduction_en', 'traduction_cy'), ('traduction_br',), ('traduction_en', 'traduction_cy', 'traduction_br')])
 def test_previous_library_archives_still_import(libraries, archive, tmp_path, missing_fields):
     (a, sa), (b, sb) = libraries
     old = rewrite(archive, tmp_path / 'previous-library.zip',
@@ -450,3 +450,14 @@ def test_old_botocore_model_still_sends_signed_create_only_condition():
     assert isinstance(error.value.__cause__, RequestCaptured)
     assert captured['If-None-Match'] == b'*'
     assert b'if-none-match' in captured['Authorization'].lower()
+
+
+def test_library_round_trip_preserves_breton_translation(libraries, tmp_path):
+    (a, sa), (b, sb) = libraries
+    a.add(Phrase(texte='Mae hi’n bwrw glaw.', langue='cy', traduction_br='Glav a ra.'))
+    a.commit()
+    archive_path = tmp_path / 'welsh-breton.zip'
+    export_library(a, sa, archive_path)
+    import_library(b, sb, archive_path, apply=True)
+    assert b.query(Phrase).one().traduction_br == 'Glav a ra.'
+    assert b.query(Phrase).one().langue == 'cy'

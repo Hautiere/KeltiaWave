@@ -1,0 +1,110 @@
+{
+  "rencontres": [
+    "saluer-et-prendre-conge",
+    "se-presenter",
+    "origine-et-lieu-de-vie",
+    "parler-de-soi",
+    "gouts-et-preferences",
+    "poser-des-questions"
+  ],
+  "maison-quotidien": [
+    "maison",
+    "pieces-et-mobilier",
+    "taches-quotidiennes",
+    "matin-et-soir",
+    "objets-du-quotidien",
+    "voisinage"
+  ],
+  "famille-relations": [
+    "famille",
+    "couple-et-proches",
+    "amis",
+    "enfants-et-generations",
+    "relations-humaines",
+    "emotions-et-sentiments"
+  ],
+  "alimentation-achats": [
+    "aliments-et-boissons",
+    "repas",
+    "cuisine-et-recettes",
+    "cafe-et-restaurant",
+    "marche-et-commerces",
+    "acheter-et-payer"
+  ],
+  "deplacements": [
+    "se-deplacer",
+    "train-et-gare",
+    "voiture-et-route",
+    "bus-et-transports-publics",
+    "hebergement",
+    "demander-son-chemin"
+  ],
+  "nature-meteo": [
+    "mer-et-littoral",
+    "campagne-et-paysages",
+    "animaux",
+    "plantes-et-jardin",
+    "meteo-et-saisons",
+    "environnement"
+  ],
+  "travail-etudes": [
+    "metiers",
+    "lieu-de-travail",
+    "ecole-et-etudes",
+    "apprendre",
+    "reunions-et-echanges",
+    "projets-et-activites"
+  ],
+  "sante-bien-etre": [
+    "corps-humain",
+    "sante-et-symptomes",
+    "medecin-et-pharmacie",
+    "forme-et-fatigue",
+    "sommeil-et-repos",
+    "bien-etre"
+  ],
+  "culture-fetes": [
+    "heure-et-rendez-vous",
+    "telephone-et-messages",
+    "services",
+    "problemes-et-imprevus",
+    "demander-de-l-aide",
+    "politesse-et-interactions",
+    "traditions-et-fetes",
+    "musique-et-arts",
+    "spectacles-et-cinema"
+  ],
+  "loisirs-sport": [
+    "sports",
+    "marche-et-randonnee",
+    "mer-et-activites-nautiques",
+    "musique",
+    "lecture-et-medias",
+    "sorties-et-vacances"
+  ],
+  "histoire-patrimoine": [
+    "histoire-et-patrimoine",
+    "traditions-et-fetes",
+    "musique-et-danse",
+    "langue-bretonne",
+    "arts-et-litterature",
+    "societe-et-vie-locale",
+    "langue-galloise"
+  ],
+  "demarches-services": [
+    "lieux-et-directions",
+    "signalisation",
+    "horaires-et-dates",
+    "prix-et-paiement",
+    "administration",
+    "urgences-et-services"
+  ],
+  "numerique-technologies": [
+    "internet",
+    "telephone-et-applications",
+    "ordinateur",
+    "messages-et-reseaux",
+    "services-numeriques",
+    "securite-en-ligne"
+  ]
+}
