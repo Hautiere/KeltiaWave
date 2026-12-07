@@ -41,6 +41,11 @@ def get_config() -> Dict[str, Any]:
     if os.getenv("MAX_FILE_SIZE_MB") is not None:
         config["max_file_size_mb"] = int(os.getenv("MAX_FILE_SIZE_MB", "75"))
 
+    from app.upload_limits import effective_limit
+
+    ceiling = int(config["max_file_size_mb"])
+    config["max_allowed_file_size_mb"] = ceiling
+    config["max_file_size_mb"] = effective_limit(ceiling)
     return config
 
 

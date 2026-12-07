@@ -1,3 +1,5 @@
+import { MobileNavigationComponent } from './mobile-navigation.component';
+import { mobileLabel } from '../../shared/mobile-tools';
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -21,14 +23,17 @@ const COPY: Record<InterfaceLanguage, Record<string, string>> = {
 @Component({
   selector: 'transcribe-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MobileNavigationComponent],
   templateUrl: './transcribe-app.component.html',
   styleUrls: ['./transcribe-app.component.scss', './keltia-footer.scss'],
 })
 export class TranscribeAppComponent {
+  mobileLabel(key: string): string { return mobileLabel(key, this.interfaceLanguage); }
+
   interfaceLanguage: InterfaceLanguage = this.initialInterfaceLanguage();
   language: TranscribeLanguage = 'br';
   mode: TranscribeMode = 'fast';
+  maxFileSizeMb = 200;
   file: File | null = null;
   result: TranscribeResult | null = null;
   text = '';
@@ -46,13 +51,37 @@ export class TranscribeAppComponent {
   private request?: Subscription;
   private transcriptionTimer?: ReturnType<typeof setInterval>;
 
-  readonly portalBase = window.location.hostname.endsWith('.staging.keltiawave.com')
+  readonly portalBase = ['127.0.0.1', 'localhost'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:4100/`
+    : window.location.hostname.endsWith('.staging.keltiawave.com')
     ? 'https://staging.keltiawave.com/'
     : 'https://keltiawave.com/';
 
-  constructor(private readonly api: TranscribeApiService) { this.message = this.status('Choisissez un fichier audio ou vidéo.'); }
+  constructor(private readonly api: TranscribeApiService) {
+    this.message = this.status('Choisissez un fichier audio ou vidéo.');
+    this.api.uploadLimits().subscribe({
+      next: limits => { this.maxFileSizeMb = limits.max_file_size_mb; },
+      error: () => { /* Le serveur reste responsable du contrôle de taille. */ },
+    });
+  }
+
+  get modelHelp(): string {
+    const key = this.mode === 'quality' ? 'whisper' : this.language === 'cy' ? 'w2v' : 'vosk';
+    const messages: Record<string, Record<string, string>> = {
+      vosk: { fr:'Vosk · Rapide — transcription rapide avec une précision de base.', en:'Vosk · Fast — quick transcription with basic accuracy.', br:'Vosk · Buan — treuzskrivañ buan gant ur resisted diazez.', cy:'Vosk · Cyflym — trawsgrifiad cyflym gyda chywirdeb sylfaenol.' },
+      whisper: { fr:'Whisper · Qualité — transcription plus précise avec horodatages.', en:'Whisper · Quality — more accurate transcription with timestamps.', br:'Whisper · Kalite — treuzskrivadur resisoc’h gant amzerioù.', cy:'Whisper · Ansawdd — trawsgrifiad mwy cywir gydag amsernodau.' },
+      w2v: { fr:'W2V · Rapide — transcription avec calage approximatif à ajuster.', en:'W2V · Fast — transcription with approximate timestamps to adjust.', br:'W2V · Buan — treuzskrivañ gant amzerioù bras da reizhañ.', cy:'W2V · Cyflym — trawsgrifiad gydag amseru bras i’w addasu.' }
+    };
+    return messages[key][this.interfaceLanguage] || messages[key]['en'];
+  }
 
   t(source: string): string {
+    const tips: Record<string, Record<string, string>> = {
+      'Envoyer par email': { en:'Send by email', br:'Kas dre bostel', cy:'Anfon drwy e-bost' },
+      'Conseil': { en:'Tip', br:'Alioù', cy:'Awgrym' },
+      'Choisissez la langue, puis votre fichier audio.': { en:'Choose the language, then your audio file.', br:'Dibabit ar yezh, ha goude ho restr audio.', cy:'Dewiswch yr iaith, yna eich ffeil sain.' }
+    };
+    if (tips[source]?.[this.interfaceLanguage]) return tips[source][this.interfaceLanguage];
     if (source === 'Qualité') return { fr: 'Qualité', en: 'Quality', br: 'Kalite', cy: 'Ansawdd' }[this.interfaceLanguage];
     return COPY[this.interfaceLanguage][source] || source;
   }
@@ -81,12 +110,13 @@ export class TranscribeAppComponent {
   selectLanguage(language: TranscribeLanguage): void {
     if (this.busy) return;
     this.language = language;
-    this.mode = language === 'br' ? 'fast' : 'quality';
+    this.mode = 'fast';
     this.refreshServerEstimate();
   }
 
+  get fastEngine():string {return this.language === 'cy' ? 'W2V' : 'Vosk';}
   selectMode(mode: TranscribeMode): void {
-    if (this.busy || (this.language === 'cy' && mode === 'fast')) return;
+    if (this.busy) return;
     this.mode = mode;
     this.refreshServerEstimate();
   }
@@ -106,7 +136,7 @@ export class TranscribeAppComponent {
           this.transcriptionActive = false;
           this.result = event.result; this.text = event.result.text || ''; this.busy = false;
           this.rememberProcessingSpeed(event.result);
-          this.message = `${this.status('Transcription terminée avec')} ${this.mode === 'fast' ? 'Vosk' : 'Whisper'}.`;
+          this.message = `${this.status('Transcription terminée avec')} ${this.mode === 'fast' ? this.fastEngine : 'Whisper'}.`;
         } else if (event.progress < 100) {
           this.message = `${this.status('Envoi du fichier…')} ${event.progress}%`;
         } else {
@@ -120,10 +150,14 @@ export class TranscribeAppComponent {
 
   reset(): void {
     this.request?.unsubscribe(); this.stopTranscriptionProgress(); this.busy = false; this.file = null; this.result = null; this.text = ''; this.uploadProgress = 0; this.transcriptionElapsed = 0; this.transcriptionActive = false; this.transcriptionEstimate = 0; this.transcriptionProgress = 0; this.mediaDuration = 0; this.serverRealTimeFactor = 0; this.error = '';
-    this.mode = this.language === 'br' ? 'fast' : 'quality';
+    this.mode = 'fast';
     this.message = this.status('Choisissez un fichier audio ou vidéo.');
   }
 
+  shareEmail(): void {
+    if (!this.text.trim()) return;
+    window.location.href = `mailto:?subject=${encodeURIComponent('Transcription KeltiaWave Transcribe')}&body=${encodeURIComponent(this.text.trim())}`;
+  }
   saveText(): void {
     const value = this.text.trim(); if (!value) return;
     const name = `${(this.file?.name || 'transcription').replace(/\.[^.]+$/, '')}.txt`;
@@ -133,7 +167,7 @@ export class TranscribeAppComponent {
 
   private acceptFile(file: File | null): void {
     if (!file) return;
-    if (file.size > 200 * 1024 * 1024) { this.error = this.status('Le fichier dépasse la limite de 200 Mo.'); return; }
+    if (file.size > this.maxFileSizeMb * 1024 * 1024) { this.error = this.status('Le fichier dépasse la limite de 200 Mo.').replace('200', String(this.maxFileSizeMb)); return; }
     this.file = file; this.result = null; this.text = ''; this.error = ''; this.uploadProgress = 0; this.transcriptionElapsed = 0; this.transcriptionActive = false; this.transcriptionEstimate = 0; this.transcriptionProgress = 0; this.mediaDuration = 0; this.serverRealTimeFactor = 0;
     this.readMediaDuration(file);
     this.message = this.status('Fichier prêt pour la transcription.');

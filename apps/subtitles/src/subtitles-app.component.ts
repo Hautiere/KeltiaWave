@@ -1,3 +1,4 @@
+import { MobileNavigationComponent } from './mobile-navigation.component';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,10 +12,16 @@ const LABELS: Record<string, Record<UiLanguage,string>> = {
   title:{fr:'Atelier de sous-titrage',en:'Subtitle workspace',br:'Atalier istitlañ',cy:'Gweithfan isdeitlau'},
   media:{fr:'Fichier média',en:'Media file',br:'Restr media',cy:'Ffeil cyfryngau'},
   choose:{fr:'Choisir un audio ou une vidéo',en:'Choose audio or video',br:'Dibab un audio pe ur video',cy:'Dewis sain neu fideo'},
+  tip:{fr:'Conseil',en:'Tip',br:'Alioù',cy:'Awgrym'},
+  tipText:{fr:'Choisissez la langue, importez votre média, puis ajustez les sous-titres.',en:'Choose the language, import your media, then adjust the subtitles.',br:'Dibabit ar yezh, enporzhiit ho media, hag reizhit an istitloù.',cy:'Dewiswch yr iaith, mewnforiwch eich cyfryngau, yna addaswch yr isdeitlau.'},
+  soon:{fr:'Bientôt',en:'Coming soon',br:'A-benn nebeut',cy:'Yn dod yn fuan'},
   language:{fr:'Langue',en:'Language',br:'Yezh',cy:'Iaith'},
   breton:{fr:'Breton',en:'Breton',br:'Brezhoneg',cy:'Llydaweg'},
   welsh:{fr:'Gallois',en:'Welsh',br:'Kembraeg',cy:'Cymraeg'},
   engine:{fr:'Moteur',en:'Engine',br:'Keflusker',cy:'Peiriant'},
+  voskHelp:{fr:'Vosk · Rapide — transcription rapide avec une précision de base.',en:'Vosk · Fast — quick transcription with basic accuracy.',br:'Vosk · Buan — treuzskrivañ buan gant ur resisted diazez.',cy:'Vosk · Cyflym — trawsgrifiad cyflym gyda chywirdeb sylfaenol.'},
+  whisperHelp:{fr:'Whisper · Qualité — transcription plus précise avec horodatages.',en:'Whisper · Quality — more accurate transcription with timestamps.',br:'Whisper · Kalite — treuzskrivadur resisoc’h gant amzerioù.',cy:'Whisper · Ansawdd — trawsgrifiad mwy cywir gydag amsernodau.'},
+  w2vHelp:{fr:'W2V · Rapide — transcription avec calage approximatif à ajuster.',en:'W2V · Fast — transcription with approximate timestamps to adjust.',br:'W2V · Buan — treuzskrivañ gant amzerioù bras da reizhañ.',cy:'W2V · Cyflym — trawsgrifiad gydag amseru bras i’w addasu.'},
   generate:{fr:'Générer les sous-titres',en:'Generate subtitles',br:'Krouiñ an istitloù',cy:'Creu isdeitlau'},
   import:{fr:'Importer SRT',en:'Import SRT',br:'Enporzhiañ SRT',cy:'Mewnforio SRT'},
   export:{fr:'Exporter SRT',en:'Export SRT',br:'Ezporzhiañ SRT',cy:'Allforio SRT'},
@@ -38,24 +45,28 @@ const LABELS: Record<string, Record<UiLanguage,string>> = {
   next:{fr:'Suivant',en:'Next',br:'Da-heul',cy:'Nesaf'},
 };
 
-@Component({selector:'subtitles-root',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./subtitles-app.component.html',styleUrls:['./subtitles-app.component.scss','./subtitles-workshop.scss']})
+@Component({selector:'subtitles-root',standalone:true,imports:[CommonModule,FormsModule,MobileNavigationComponent],templateUrl:'./subtitles-app.component.html',styleUrls:['./subtitles-app.component.scss','./subtitles-workshop.scss']})
 export class SubtitlesAppComponent implements AfterViewInit,OnDestroy {
+
   @ViewChild('player') player?: ElementRef<HTMLVideoElement>;
   @ViewChild('cueTable') cueTable?: ElementRef<HTMLElement>;
   @ViewChildren('cueRow') cueRows?: QueryList<ElementRef<HTMLElement>>;
-  readonly portalUrl = window.location.hostname.endsWith('.staging.keltiawave.com')
+  readonly portalUrl = ['127.0.0.1', 'localhost'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:4100/`
+    : window.location.hostname.endsWith('.staging.keltiawave.com')
     ? 'https://staging.keltiawave.com/'
     : 'https://keltiawave.com/';
-  ui:UiLanguage=this.initialUi(); language:'br'|'cy'='br'; engine:'vosk'|'whisper'='vosk';
+  ui:UiLanguage=this.initialUi(); language:'br'|'cy'='br'; engine:'vosk'|'whisper'|'wav2vec2'='vosk';
   file:File|null=null; mediaUrl=''; cues:SubtitleSegment[]=[]; current=-1; busy=false; upload=0; work=0; error=''; message=''; dirty=false;
   maxChars=42; maxLines=2; maxDuration=6; private request?:Subscription; private progressTimer?:number; private nativeTrack?:TextTrack; private importedSrtName='';
   constructor(private readonly api:SubtitlesApiService){}
   ngAfterViewInit(){const video=this.player?.nativeElement;if(!video)return;this.nativeTrack=video.addTextTrack('subtitles','KeltiaWave',this.language);this.nativeTrack.mode='hidden';document.addEventListener('fullscreenchange',this.syncFullscreenTrack);video.addEventListener('webkitbeginfullscreen',this.showFullscreenTrack);video.addEventListener('webkitendfullscreen',this.hideFullscreenTrack);}
   ngOnDestroy(){const video=this.player?.nativeElement;document.removeEventListener('fullscreenchange',this.syncFullscreenTrack);video?.removeEventListener('webkitbeginfullscreen',this.showFullscreenTrack);video?.removeEventListener('webkitendfullscreen',this.hideFullscreenTrack);}
+  get modelHelp():string { return this.t(this.engine === 'whisper' ? 'whisperHelp' : this.engine === 'wav2vec2' ? 'w2vHelp' : 'voskHelp'); }
   t(key:string){return LABELS[key]?.[this.ui]||key;}
   changeUi(value:string){this.ui=value as UiLanguage;localStorage.setItem('keltiawave-public-language',value);document.documentElement.lang=value;}
   choose(input:HTMLInputElement){const file=input.files?.[0];if(file)this.setMedia(file);input.value='';}
-  setLanguage(value:'br'|'cy'){this.language=value;if(value==='cy')this.engine='whisper';}
+  setLanguage(value:'br'|'cy'){this.language=value;if(value==='cy'&&this.engine==='vosk')this.engine='wav2vec2';if(value==='br'&&this.engine==='wav2vec2')this.engine='vosk';}
   generate(){if(!this.file||this.busy)return;this.busy=true;this.error='';this.upload=0;this.work=0;this.message=this.t('processing');
     this.request=this.api.transcribe(this.file,this.language,this.engine).subscribe({next:event=>{this.upload=event.upload;if(event.upload===100&&!event.result)this.startProgress();if(event.result){this.stopProgress();this.work=100;this.cues=this.format(event.result.segments?.length?event.result.segments:[{start:0,end:this.duration||4,text:event.result.text||''}]);this.current=this.cues.length?0:-1;this.dirty=!!this.cues.length;this.refreshNativeTrack();this.centerActiveCue(this.current);this.busy=false;this.message=`${this.cues.length} ${this.t('subtitles')}`;}},error:error=>{this.stopProgress();this.busy=false;this.error=String(error?.error?.detail||error?.message||error);}});
   }

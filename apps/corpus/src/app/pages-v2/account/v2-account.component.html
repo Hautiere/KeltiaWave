@@ -1,16 +1,22 @@
-<div class="account-page">
+<div class="account-page" [class.guest-login]="!auth.user() && !forgotPasswordOpen">
   <header class="kw-header">
     <div class="kw-bar">
-      <a class="header-brand" href="https://keltiawave.com/" aria-label="Portail KeltiaWave">
+      <div class="brand-lockup">
+        <a class="portal-home" href="https://keltiawave.com/" aria-label="Portail KeltiaWave">
+          <span class="portal-home-icon"><img src="/assets/portal-home.svg" alt=""></span>
+          <span class="portal-home-copy"><strong>KeltiaWave</strong><small>Portal</small></span>
+        </a>
+        <div class="header-brand">
         <span class="brand-avatar"><img src="/assets/keltiawave-mascot.webp" alt=""></span>
       <span>
-          <span class="header-brand-title"><span>Keltia</span><span>Wave Komz</span></span>
+          <span class="header-brand-title"><span>Keltia</span><span>Wave Login</span></span>
           <span class="header-brand-subtitle">{{ 'v2.brandSubtitle' | t }}</span>
       </span>
-      </a>
+      </div>
+      </div>
 
-      <nav class="kw-nav" aria-label="Navigation">
-        <a [routerLink]="auth.user()?.role === 'teacher' ? '/ma-classe' : '/'"><span class="nav-ico">▦</span>{{ (auth.user()?.role === 'teacher' ? 'v2.myClass' : 'v2.library') | t }}</a>
+      <nav class="kw-nav" aria-label="Navigation" *ngIf="auth.user()">
+        <a [routerLink]="auth.user()?.role === 'teacher' ? '/ma-classe' : '/home-bibliotheque'"><span class="nav-ico">▦</span>{{ (auth.user()?.role === 'teacher' ? 'v2.myClass' : 'v2.library') | t }}</a>
         <a *ngIf="auth.user()?.role === 'learner'" routerLink="/ma-classe"><span class="nav-ico">◔</span>{{ 'v2.progress' | t }}</a>
         <a *ngIf="auth.user()?.role !== 'teacher'" routerLink="/lire"><span class="nav-ico">▥</span>{{ 'nav.speak' | t }}</a>
         <a *ngIf="auth.user()?.role === 'teacher' || auth.user()?.role === 'admin'" routerLink="/evaluer"><span class="nav-ico">✓</span>{{ 'nav.listen' | t }}</a>
@@ -20,15 +26,15 @@
 
       <div class="header-tools">
         <label class="lang-select">
-          <span>{{ 'lang.label' | t }}</span>
-          <select [value]="i18n.language()" (change)="setLanguage($any($event.target).value)">
+          <span class="login-language-label">{{ 'lang.label' | t }}</span>
+          <select [attr.aria-label]="'lang.label' | t" [value]="i18n.language()" (change)="setLanguage($any($event.target).value)">
             <option value="fr">FR</option>
             <option value="br">BR</option>
             <option value="en">EN</option>
             <option value="cy">CY</option>
           </select>
         </label>
-        <app-v2-session-action />
+        <app-v2-session-action *ngIf="auth.user()" />
       </div>
     </div>
   </header>
@@ -36,33 +42,22 @@
   <main class="account-main">
     <header class="page-top">
       <div class="page-title">
-        <a class="back-library" [routerLink]="auth.user()?.role === 'teacher' ? '/ma-classe' : '/'">← {{ (auth.user()?.role === 'teacher' ? 'v2.myClass' : 'v2.library') | t }}</a>
-        <h1>{{ auth.user() ? 'Mon profil' : 'Connexion' }}</h1>
+        <a class="back-library" [routerLink]="auth.user()?.role === 'teacher' ? '/ma-classe' : '/home-bibliotheque'">← {{ (auth.user()?.role === 'teacher' ? 'v2.myClass' : 'v2.library') | t }}</a>
+        <h1>{{ forgotPasswordOpen ? 'Mot de passe oublié' : auth.user() ? 'Mon profil' : 'Connexion' }}</h1>
       </div>
     </header>
 
-    <section class="account-hero" *ngIf="!auth.user()">
-      <div class="account-symbol avatar-symbol" aria-hidden="true">
-        <img [src]="draftAvatar" alt="">
-      </div>
-      <div class="account-copy">
-        <h2>{{ auth.user() ? (auth.user()?.display_name || auth.user()?.email) : 'Your account' }}</h2>
-        <p *ngIf="!auth.user(); else connectedSummary">Sign in to access your personal space, your data and your contributions.</p>
-        <ng-template #connectedSummary>
-          <p>{{ auth.user()?.email }} · role {{ auth.user()?.role }} · poids {{ auth.user()?.validation_weight }}</p>
-        </ng-template>
-      </div>
-
-      <div class="account-actions">
-        <button class="btn ghost" type="button" (click)="showLogin()">Sign in</button>
-        <button class="btn primary" type="button" (click)="showRegister()">Create account</button>
-      </div>
+    <section class="demo-access" *ngIf="!auth.user() && !forgotPasswordOpen">
+      <header><span class="demo-symbol" aria-hidden="true">⚗</span><div><h2>{{ loginText('Try KeltiaWave') }}</h2><p>{{ loginText('Explore with a demo account. No registration required.') }}</p></div></header>
+      <button type="button" (click)="loginDemo('student')" [disabled]="busy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5Zm4 3v7q6 4 12 0v-7M22 8v9"/></svg><span><strong>{{ loginText('Student (demo)') }}</strong><small>{{ loginText('Practise and track your progress.') }}</small></span><b aria-hidden="true">›</b></button>
+      <button type="button" (click)="loginDemo('teacher')" [disabled]="busy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5Q7 1 2 4v16q5-3 10 0 5-3 10 0V4q-5-3-10 1Zm0 0v15"/></svg><span><strong>{{ loginText('Teacher (demo)') }}</strong><small>{{ loginText('Explore learning and teaching tools.') }}</small></span><b aria-hidden="true">›</b></button>
+      <p class="demo-disclaimer">ⓘ {{ loginText('Demo accounts use sample data. Changes may be reset.') }}</p>
     </section>
 
-    <section class="auth-panel" *ngIf="showAuthForm && !auth.token()">
-      <div class="auth-head">
-        <h2>{{ mode === 'login' ? 'Sign in' : 'Create account' }}</h2>
-        <p>{{ mode === 'login' ? 'Use your KeltiaWave account.' : 'Create a personal contributor account.' }}</p>
+    <section class="auth-panel" *ngIf="!auth.token() && !forgotPasswordOpen">
+      <div class="auth-head"><img class="login-wave" src="/assets/keltiawave-wave-icon.svg" alt="">
+        <h2>{{ loginText(mode === 'login' ? 'Welcome back' : 'Create account') }}</h2>
+        <p>{{ loginText('Continue to KeltiaWave Login.') }}</p>
       </div>
       <form class="auth-form" (ngSubmit)="submit($event)">
         <div class="register-avatar-card" *ngIf="mode === 'register'">
@@ -96,16 +91,72 @@
         </label>
         <label>
           <span>{{ 'account.password' | t }}</span>
-          <input type="password" [(ngModel)]="password" name="password" autocomplete="current-password">
+          <div class="password-input"><input [type]="passwordVisible ? 'text' : 'password'" [(ngModel)]="password" name="password" [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"><button type="button" class="password-toggle" (click)="passwordVisible = !passwordVisible" [attr.aria-pressed]="passwordVisible" [attr.aria-label]="loginText(passwordVisible ? 'Hide password' : 'Show password')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         </label>
-        <button class="btn primary" type="submit" [disabled]="busy">{{ busy ? ('account.loading' | t) : (mode === 'login' ? 'Sign in' : 'Create account') }}</button>
+        <button class="btn primary" type="submit" [disabled]="busy">{{ busy ? ('account.loading' | t) : loginText(mode === 'login' ? 'Sign in' : 'Create account') }}</button>
+        <button class="btn ghost" type="button" *ngIf="mode === 'login'" (click)="openPasswordRecovery()">{{ loginText('Forgot your password?') }}</button>
+      </form>
+      <div class="auth-switch"><span>{{ loginText('or') }}</span><button class="btn ghost" type="button" (click)="mode === 'login' ? showRegister() : showLogin()">{{ loginText(mode === 'login' ? 'Create account' : 'Sign in') }}</button></div>
+    </section>
+
+    <section class="profile-section recovery-section" *ngIf="forgotPasswordOpen">
+      <p>Indiquez l’adresse email de votre compte. Vous recevrez un lien valable 30 minutes pour choisir votre nouveau mot de passe.</p>
+      <form class="profile-form password-form" #recoveryForm="ngForm" (ngSubmit)="sendPasswordRecovery()">
+        <label><span>Adresse email du compte</span><input type="email" name="recoveryEmail" [(ngModel)]="recoveryEmail" autocomplete="email" required email [disabled]="sendingRecovery"></label>
+        <button class="btn primary" type="submit" [disabled]="sendingRecovery || recoveryForm.invalid">{{ sendingRecovery ? 'Envoi…' : 'Recevoir le lien par email' }}</button>
+        <p class="message success" role="status" *ngIf="recoveryMessage">{{ recoveryMessage }}</p>
+        <p class="message error" role="alert" *ngIf="recoveryError">{{ recoveryError }}</p>
+      </form>
+      <a routerLink="/compte" [queryParams]="{ auth: 'login' }" (click)="returnToLogin()">← Revenir à la connexion</a>
+    </section>
+
+    <div class="message error" *ngIf="error && !forgotPasswordOpen">{{ error }}</div>
+    <div class="message success" *ngIf="success && !forgotPasswordOpen">{{ success }}</div>
+
+    <section class="profile-section recordings-section" *ngIf="auth.user() && !forgotPasswordOpen" aria-labelledby="recordings-heading">
+      <header class="section-head compact"><div><h2 id="recordings-heading">Mes enregistrements</h2><p>Retrouvez vos audios envoyés et suivez leur validation. Les audios approuvés rejoignent le corpus validé de Listen et Komz.</p></div><button class="btn ghost" type="button" (click)="loadMyRecordings()" [disabled]="recordingsLoading">Actualiser</button></header>
+      <label class="recordings-filter">Statut <select [(ngModel)]="recordingStatusFilter"><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="rejected">À revoir</option></select></label>
+      <p *ngIf="recordingsLoading" role="status">Chargement de vos enregistrements…</p>
+      <p *ngIf="recordingsError" role="alert">{{ recordingsError }}</p>
+      <p *ngIf="!recordingsLoading && !recordingsError && !myRecordings.length">Vous n’avez pas encore envoyé d’audio. <a routerLink="/lire">Enregistrer dans Komz →</a></p>
+      <p *ngIf="!recordingsLoading && myRecordings.length && !visibleRecordings.length">Aucun enregistrement pour ce statut.</p>
+      <ul class="my-recordings" *ngIf="!recordingsLoading && !recordingsError">
+        <li *ngFor="let audio of visibleRecordings">
+          <div class="recording-description"><strong>{{ audio.phrase_text }}</strong><small>Envoyé le {{ audio.created_at | date:'dd/MM/yyyy à HH:mm' }}</small><span class="recording-status" [class.approved]="audio.status === 'approved'" [class.rejected]="audio.status === 'rejected'">{{ recordingStatus(audio) }}</span><small *ngIf="audio.validated_at">Décision du {{ audio.validated_at | date:'dd/MM/yyyy' }}</small><p *ngIf="audio.validation_comment">{{ audio.validation_comment }}</p></div>
+          <audio [src]="'/api/audios/' + audio.id + '/file'" controls preload="none" [attr.aria-label]="'Mon enregistrement : ' + audio.phrase_text"></audio>
+          <a *ngIf="audio.status === 'approved'" routerLink="/home-bibliotheque">Écouter dans Listen →</a>
+        </li>
+      </ul>
+    </section>
+
+    <app-practice-account *ngIf="auth.user() && !forgotPasswordOpen" />
+
+    <section class="profile-section" *ngIf="auth.user() && !forgotPasswordOpen" aria-labelledby="password-heading">
+      <header class="section-head compact">
+        <div>
+          <h2 id="password-heading">{{ (auth.user()?.must_change_password ? 'account.passwordRequiredTitle' : 'account.passwordTitle') | t }}</h2>
+          <p>{{ (auth.user()?.must_change_password ? 'account.passwordRequiredHelp' : 'account.passwordHelp') | t }}</p>
+        </div>
+      </header>
+      <form class="profile-form password-form" (ngSubmit)="changePassword()">
+
+        <label>
+          <span>{{ 'account.newPassword' | t }}</span>
+          <input type="password" name="newPassword" [(ngModel)]="newPassword" autocomplete="new-password" required minlength="8" maxlength="128" [disabled]="changingPassword">
+        </label>
+        <label>
+          <span>{{ 'account.confirmPassword' | t }}</span>
+          <input type="password" name="confirmPassword" [(ngModel)]="confirmPassword" autocomplete="new-password" required minlength="8" maxlength="128" [disabled]="changingPassword">
+        </label>
+        <button class="btn primary" type="submit" [disabled]="changingPassword || !newPassword || !confirmPassword">
+          {{ (changingPassword ? 'account.sending' : 'account.changePassword') | t }}
+        </button>
+        <p class="message error" role="alert" *ngIf="passwordError">{{ passwordError }}</p>
+        <p class="message success" role="status" *ngIf="passwordSuccess">{{ passwordSuccess }}</p>
       </form>
     </section>
 
-    <div class="message error" *ngIf="error">{{ error }}</div>
-    <div class="message success" *ngIf="success">{{ success }}</div>
-
-    <section class="profile-section" *ngIf="auth.user()">
+    <section class="profile-section" *ngIf="auth.user() && !forgotPasswordOpen">
       <header class="section-head compact">
         <div>
           <h2>Informations personnelles</h2>
