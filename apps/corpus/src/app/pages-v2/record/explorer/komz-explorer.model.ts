@@ -9,7 +9,7 @@ export interface ExplorerState {
   level: string;
   search: string;
   onlyWithAudio: boolean;
-  translation: 'interface' | 'fr' | 'en' | 'cy' | 'none';
+  translation: 'interface' | 'fr' | 'en' | 'br' | 'cy' | 'none';
 }
 export const initialExplorerState = (): ExplorerState => ({ page: 1, theme: 'rencontres', subdomain: '', level: 'all', search: '', onlyWithAudio: true, translation: 'interface' });
 export function komzInterface(search: string, saved: string | null): 'classic' | 'modern' {
@@ -30,7 +30,7 @@ export function filterExplorerPhrases(phrases: Phrase[], referenceIds: ReadonlyS
     && (!state.onlyWithAudio || referenceIds.has(phrase.id))
     && (state.subdomain === '' || (state.subdomain === '__unclassified__' ? !phrase.subdomain?.trim() : canonicalSubdomain(phrase.subdomain) === state.subdomain))
     && (state.level === 'all' || (state.level === 'unrated' ? !phrase.niveau?.trim() : phrase.niveau?.toUpperCase() === state.level))
-    && (!search || normalizedText([phrase.texte, phrase.traduction_fr, phrase.traduction_en, phrase.traduction_cy].filter(Boolean).join(' ')).includes(search)))
+    && (!search || normalizedText([phrase.texte, phrase.traduction_fr, phrase.traduction_en, phrase.traduction_br, phrase.traduction_cy].filter(Boolean).join(' ')).includes(search)))
     .sort((a, b) => levelRank(a) - levelRank(b));
 }
 

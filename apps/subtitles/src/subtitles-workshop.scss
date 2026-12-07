@@ -772,3 +772,8 @@ main {
 .engine-choices small { color:#7c8799; font-size:10px; font-weight:400; line-height:1.4; }
 .model-help { margin:8px 0; color:#7c8799; font-size:11px; font-weight:400; line-height:1.45; }
 .mobile-generation .model-help { color:#7c8799; font-size:10px; font-weight:400; line-height:1.4; }
+
+@media(max-width:700px) {
+  .topbar { display:none; }
+  .app { grid-template-rows:auto minmax(0,1fr); }
+}

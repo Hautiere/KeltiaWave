@@ -1,5 +1,59 @@
 # Thèmes Komz
 
+## Enrichissement gallois local — 7 décembre 2026
+
+Les 1 300 références Common Voice galloises de la base Docker locale ont maintenant
+une traduction française, une traduction anglaise et un sous-domaine proposé.
+134 thèmes ont été corrigés, ainsi que les domaines des 134 audios associés ;
+les fichiers audio, les textes gallois et les niveaux n'ont pas été modifiés.
+Les thèmes ne contiennent donc plus exactement 100 phrases chacun.
+Cette opération n'a pas été appliquée sur OVH.
+
+Les traductions proviennent de brouillons Google Translate via son interface
+publique, avec des corrections ponctuelles. Le classement combine des règles
+lexicales et des propositions éditoriales. Il reste à relire : sept phrases
+ambiguës portent `needs_linguistic_review` dans le paquet local ; ces statuts
+ne sont pas stockés dans la base et ne constituent pas une validation éditoriale.
+Les phrases sources sont conservées même lorsqu'elles semblent contenir une faute.
+
+Préparation : `scripts/corpus/prepare_welsh_enrichment.py`, manifest initial
+`../datasets/exports/common_voice_cy_1300.json`, traductions et corrections dans
+`output/corpus/`, paquet final `welsh-enrichment-complete.json`.
+L'importeur `backend/scripts/enrich_welsh_references.py` simule par défaut,
+vérifie les textes, langues, sources, thèmes initiaux et la taxonomie
+`backend/app/phrase_subdomains.json`. Il refuse d'écraser une traduction ou un
+sous-domaine différent, puis applique la transaction avec contrôle de concurrence.
+`--apply` exige un nouveau fichier snapshot. Une sauvegarde PostgreSQL complète
+et le snapshot des changements sont conservés hors Git, dans
+`/private/tmp/kw-welsh-enrichment-backups/2026-12-07/`.
+La seconde simulation locale ne propose aucun changement.
+
+Speak (`/lire`) et Listen (`/`) affichent ces traductions selon la langue de
+l'interface ou le choix de traduction. Pour le corpus gallois, Histoire et
+patrimoine propose « Langue galloise ». Culture propose aussi « Musique & arts »
+et « Spectacles & cinéma ».
+
+### Traductions bretonnes du lot gallois
+
+Les 1 300 phrases ont également reçu une `traduction_br` dans la base locale.
+Le paquet `output/corpus/welsh-enrichment-with-breton.json` conserve les brouillons
+Google Translate directement du gallois vers le breton, avec quelques corrections
+ponctuelles (`welsh-breton-corrections.json`). Toutes ces traductions restent à
+relire. Elles permettent une comparaison de phrases, sans constituer une analyse
+étymologique des mots proches. Le texte gallois et les traductions françaises et
+anglaises restent identiques. Les empreintes des 16 tables, après exclusion du
+seul nouveau champ breton, sont identiques avant/après cette importation locale.
+
+Dans Speak et Listen, choisir « Brezhoneg » dans le menu des traductions,
+ou utiliser `?audioLang=cy&lang=br`. Le gallois reste affiché au-dessus du breton.
+Une mention localisée signale les propositions automatiques à relire.
+Le champ est aussi disponible dans l'API, l'administration et les exports/imports
+de corpus ; les anciennes archives sans ce champ restent importables.
+La colonne nullable est ajoutée au démarrage par `ensure_phrase_columns()`.
+La sauvegarde `before-breton.dump` et le snapshot `breton-changes.json` sont dans
+le même dossier privé de sauvegarde que l'enrichissement français/anglais.
+Aucun déploiement OVH n'a été effectué pour cet ajout.
+
 ## Parcours Komz et Listen
 
 - **Komz** : choisir un thème et une phrase, enregistrer sa voix, puis demander le score expérimental. La voix de référence devient accessible sous le score, avec un titre et un texte expliquant comment comparer la prononciation, le rythme et les pauses.

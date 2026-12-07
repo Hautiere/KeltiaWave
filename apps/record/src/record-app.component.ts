@@ -1,4 +1,5 @@
-import { mobileToolLinks, mobileLabel } from '../../shared/mobile-tools';
+import { MobileNavigationComponent } from './mobile-navigation.component';
+import { mobileLabel } from '../../shared/mobile-tools';
 import { CommonModule } from '@angular/common';
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,9 +12,8 @@ const RECORD_COPY: Record<Exclude<InterfaceLanguage, 'en'>, Record<string, strin
   cy: {'Tools for Brittonic languages':'Offer ar gyfer ieithoedd Brythonaidd','Other tools':'Offer eraill','Record your voice and get real-time transcription.':'Recordiwch eich llais a chael trawsgrifiad byw.','Language':'Iaith','Breton':'Llydaweg','Welsh':'Cymraeg','Mode':'Modd','Live + Quality':'Byw + Ansawdd','Whisper quality':'Ansawdd Whisper','Tip':'Awgrym','Speak clearly, at a steady pace':'Siaradwch yn glir ac yn gyson','Recording in progress':'Wrthi’n recordio','Recording ready':'Recordiad yn barod','Ready to record':'Barod i recordio','Stop recording':'Stopio recordio','Start recording':'Dechrau recordio','Tap to stop':'Cliciwch i stopio','Tap to record again':'Cliciwch i recordio eto','Click the microphone to start':'Cliciwch y meicroffon i ddechrau','Transcription versions':'Fersiynau trawsgrifio','Transcription (real-time)':'Trawsgrifiad byw','Live':'Byw','versions':'fersiwn','Ready':'Barod','Your transcription will appear here while you speak…':'Bydd eich trawsgrifiad yn ymddangos yma…','Live draft':'Drafft byw','High accuracy':'Cywirdeb uchel','words':'gair','characters':'nod','Words':'Geiriau','Characters':'Nodau','Recording settings':'Gosodiadau recordio','Microphone':'Meicroffon','Default microphone':'Meicroffon diofyn','Clear recording':'Clirio’r recordiad','Processing…':'Wrthi’n prosesu…','Download audio':'Lawrlwytho sain','Download text':'Lawrlwytho testun','Save Vosk':'Cadw Vosk','Save Whisper':'Cadw Whisper','Save both':'Cadw’r ddau'}
 };
 
-@Component({ selector: 'record-root', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './record-app.component.html', styleUrls: ['./record-app.component.scss', './keltia-footer.scss'] })
+@Component({ selector: 'record-root', standalone: true, imports: [CommonModule, FormsModule, MobileNavigationComponent], templateUrl: './record-app.component.html', styleUrls: ['./record-app.component.scss', './keltia-footer.scss'] })
 export class RecordAppComponent implements OnInit, OnDestroy {
-  get mobileLinks() { return mobileToolLinks(); }
   mobileLabel(key: string): string { return mobileLabel(key, this.interfaceLanguage); }
 
   readonly portalUrl = ['127.0.0.1', 'localhost'].includes(window.location.hostname)

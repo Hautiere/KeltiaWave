@@ -1,5 +1,6 @@
+import { MobileNavigationComponent } from './mobile-navigation.component';
 import { LIVE_COPY } from './live-copy';
-import { mobileToolLinks, mobileLabel, mobileLiveText } from '../../shared/mobile-tools';
+import { mobileLabel, mobileLiveText } from '../../shared/mobile-tools';
 import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LiveAudioService, LiveEvent, LiveLanguage, LiveCapabilities } from './live-audio.service';
@@ -7,11 +8,10 @@ import { LiveAudioService, LiveEvent, LiveLanguage, LiveCapabilities } from './l
 type State = 'idle' | 'starting' | 'listening' | 'paused' | 'stopping';
 
 @Component({
-  selector: 'live-root', standalone: true, imports:[FormsModule],
+  selector: 'live-root', standalone: true, imports:[FormsModule, MobileNavigationComponent],
   templateUrl: './live-app.component.html', styleUrl: './live-app.component.scss',
 })
 export class LiveAppComponent implements OnInit, OnDestroy {
-  get mobileLinks() { return mobileToolLinks(); }
   mobileLabel(key: string): string { return mobileLabel(key, this.mobileInterfaceLanguage); }
   mobileText(source: string): string { return LIVE_COPY[source]?.[this.mobileInterfaceLanguage] ?? mobileLiveText(source, this.mobileInterfaceLanguage); }
   mobileInterfaceLanguage = typeof localStorage === 'undefined' ? 'fr' : localStorage.getItem('keltiawave-public-language') || 'fr';

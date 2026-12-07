@@ -1,3 +1,4 @@
+import { MobileNavigationComponent } from '../../../shared/mobile-navigation.component';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +16,7 @@ import { ExplorerState, initialExplorerState, filterExplorerPhrases, mobileSubdo
 import { KomzIconComponent } from './komz-icon.component';
 
 @Component({ selector: 'app-komz-explorer', standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, KomzIconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, KomzIconComponent, MobileNavigationComponent],
   templateUrl: './komz-explorer.component.html', styleUrls: ['./komz-explorer.component.scss'] })
 export class KomzExplorerComponent implements OnChanges, OnDestroy {
   @Input() experience: 'komz' | 'listen' = 'komz';
@@ -87,8 +88,8 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy {
   }
   get selectedDomain() { return this.domains.find(domain => domain.value === this.view.theme); }
   get visibleDomains() { return this.allThemes ? this.domains : this.domains.slice(0, 5); }
-  get translationLanguage(): 'fr' | 'en' | 'cy' | 'none' {
-    return this.view.translation === 'interface' ? (this.language === this.corpusLanguage ? 'none' : this.language === 'br' ? 'fr' : this.language) : this.view.translation;
+  get translationLanguage(): 'fr' | 'en' | 'br' | 'cy' | 'none' {
+    return this.view.translation === 'interface' ? (this.language === this.corpusLanguage ? 'none' : this.language) : this.view.translation;
   }
   ngOnChanges(): void {
     this.stopAudio();
@@ -104,7 +105,7 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy {
       count: filterExplorerPhrases(this.phrases, ids, { ...this.view, theme: domain.value, level: 'all', subdomain: '', search: '' }).length,
     }));
     if (this.domains.length && !this.selectedDomain) this.view.theme = this.domains[0].value;
-    const options = subdomainsFor(this.view.theme, this.language);
+    const options = subdomainsFor(this.view.theme, this.language, this.corpusLanguage);
     const icons = ['handshake', 'user', 'pin', 'chat', 'heart', 'question'];
     const count = (patch: Partial<ExplorerState>) => filterExplorerPhrases(this.phrases, ids, { ...this.view, ...patch }).length;
     this.facets = [{ value: '', label: this.copy.all, icon: 'grid', count: count({ subdomain: '' }) },
@@ -128,6 +129,15 @@ export class KomzExplorerComponent implements OnChanges, OnDestroy {
     this.change({ theme: value, subdomain: '', level: 'all', search: '' }); this.themesOpen = false;
   }
   reset(): void { this.change({ level: 'all', subdomain: '', search: '', onlyWithAudio: true }); }
+  get translationDraftNote(): string | null {
+    if (this.corpusLanguage !== 'cy' || this.translationLanguage !== 'br') return null;
+    return {
+      fr: 'Traduction automatique proposée · À relire',
+      en: 'Proposed machine translation · Review needed',
+      br: 'Troidigezh emgefre kinniget · Da adlenn',
+      cy: 'Cyfieithiad peirianyddol arfaethedig · Angen adolygu',
+    }[this.language];
+  }
   translation(phrase: Phrase): string | null {
     return this.translationLanguage === 'none' ? null : phrase[`traduction_${this.translationLanguage}`] || null;
   }

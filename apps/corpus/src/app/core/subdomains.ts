@@ -13,7 +13,7 @@ const labels: Record<string, string[]> = {
   'nature-meteo': ['Mer & littoral', 'Campagne & paysages', 'Animaux', 'Plantes & jardin', 'Météo & saisons', 'Environnement'],
   'travail-etudes': ['Métiers', 'Lieu de travail', 'École & études', 'Apprendre', 'Réunions & échanges', 'Projets & activités'],
   'sante-bien-etre': ['Corps humain', 'Santé & symptômes', 'Médecin & pharmacie', 'Forme & fatigue', 'Sommeil & repos', 'Bien-être'],
-  'culture-fetes': ['Heure & rendez-vous', 'Téléphone & messages', 'Services', 'Problèmes & imprévus', "Demander de l'aide", 'Politesse & interactions', 'Traditions & fêtes'],
+  'culture-fetes': ['Heure & rendez-vous', 'Téléphone & messages', 'Services', 'Problèmes & imprévus', "Demander de l'aide", 'Politesse & interactions', 'Traditions & fêtes', 'Musique & arts', 'Spectacles & cinéma'],
   'loisirs-sport': ['Sports', 'Marche & randonnée', 'Mer & activités nautiques', 'Musique', 'Lecture & médias', 'Sorties & vacances'],
   'histoire-patrimoine': ['Histoire & patrimoine', 'Traditions & fêtes', 'Musique & danse', 'Langue bretonne', 'Arts & littérature', 'Société & vie locale'],
   'demarches-services': ['Lieux & directions', 'Signalisation', 'Horaires & dates', 'Prix & paiement', 'Administration', 'Urgences & services'],
@@ -29,7 +29,7 @@ const englishLabels: Record<string, string[]> = {
   'nature-meteo': ['Sea & coast', 'Countryside & landscapes', 'Animals', 'Plants & gardens', 'Weather & seasons', 'Environment'],
   'travail-etudes': ['Jobs', 'Workplace', 'School & studies', 'Learning', 'Meetings & conversations', 'Projects & activities'],
   'sante-bien-etre': ['Human body', 'Health & symptoms', 'Doctors & pharmacies', 'Fitness & tiredness', 'Sleep & rest', 'Wellbeing'],
-  'culture-fetes': ['Time & appointments', 'Phone & messages', 'Services', 'Problems & surprises', 'Asking for help', 'Politeness & interactions', 'Traditions & celebrations'],
+  'culture-fetes': ['Time & appointments', 'Phone & messages', 'Services', 'Problems & surprises', 'Asking for help', 'Politeness & interactions', 'Traditions & celebrations', 'Music & arts', 'Shows & cinema'],
   'loisirs-sport': ['Sports', 'Walking & hiking', 'Sea & water activities', 'Music', 'Reading & media', 'Outings & holidays'],
   'histoire-patrimoine': ['History & heritage', 'Traditions & celebrations', 'Music & dance', 'Breton language', 'Arts & literature', 'Society & local life'],
   'demarches-services': ['Places & directions', 'Signs', 'Times & dates', 'Prices & payment', 'Administration', 'Emergencies & services'],
@@ -45,24 +45,28 @@ const welshLabels: Record<string, string[]> = {
   'nature-meteo': ['Môr ac arfordir', 'Cefn gwlad a thirweddau', 'Anifeiliaid', 'Planhigion a gerddi', 'Tywydd a thymhorau', 'Yr amgylchedd'],
   'travail-etudes': ['Swyddi', 'Man gwaith', 'Ysgol ac astudiaethau', 'Dysgu', 'Cyfarfodydd a sgyrsiau', 'Prosiectau a gweithgareddau'],
   'sante-bien-etre': ['Y corff dynol', 'Iechyd a symptomau', 'Meddygon a fferyllfeydd', 'Ffitrwydd a blinder', 'Cwsg a gorffwys', 'Lles'],
-  'culture-fetes': ['Amser ac apwyntiadau', 'Ffôn a negeseuon', 'Gwasanaethau', 'Problemau a digwyddiadau annisgwyl', 'Gofyn am help', 'Cwrteisi a rhyngweithio', 'Traddodiadau a dathliadau'],
+  'culture-fetes': ['Amser ac apwyntiadau', 'Ffôn a negeseuon', 'Gwasanaethau', 'Problemau a digwyddiadau annisgwyl', 'Gofyn am help', 'Cwrteisi a rhyngweithio', 'Traddodiadau a dathliadau', 'Cerddoriaeth a chelfyddydau', 'Sioeau a sinema'],
   'loisirs-sport': ['Chwaraeon', 'Cerdded a heicio', 'Môr a gweithgareddau dŵr', 'Cerddoriaeth', 'Darllen a’r cyfryngau', 'Gwibdeithiau a gwyliau'],
   'histoire-patrimoine': ['Hanes a threftadaeth', 'Traddodiadau a dathliadau', 'Cerddoriaeth a dawns', 'Iaith Lydaweg', 'Celfyddydau a llenyddiaeth', 'Cymdeithas a bywyd lleol'],
   'demarches-services': ['Lleoedd a chyfarwyddiadau', 'Arwyddion', 'Amseroedd a dyddiadau', 'Prisiau a thalu', 'Gweinyddu', 'Argyfyngau a gwasanaethau'],
   'numerique-technologies': ['Y rhyngrwyd', 'Ffonau ac apiau', 'Cyfrifiaduron', 'Negeseuon a chyfryngau cymdeithasol', 'Gwasanaethau digidol', 'Diogelwch ar-lein'],
 };
 
-export function subdomainsFor(domain: string, language = 'fr'): SubdomainOption[] {
+export function subdomainsFor(domain: string, language = 'fr', corpusLanguage = 'br'): SubdomainOption[] {
   return (labels[domain] || []).map((label, index) => ({
-    value: slug(label),
-    label: language === 'en' ? (englishLabels[domain]?.[index] || label)
+    value: domain === 'histoire-patrimoine' && corpusLanguage === 'cy' && slug(label) === 'langue-bretonne'
+      ? 'langue-galloise' : slug(label),
+    label: domain === 'histoire-patrimoine' && corpusLanguage === 'cy' && slug(label) === 'langue-bretonne'
+      ? (language === 'en' ? 'Welsh language' : language === 'cy' ? 'Iaith Gymraeg' : 'Langue galloise')
+      : language === 'en' ? (englishLabels[domain]?.[index] || label)
       : language === 'cy' ? (welshLabels[domain]?.[index] || label) : label,
   }));
 }
 
 export function subdomainLabel(domain: string, value?: string | null, language = 'fr'): string | null {
   if (!value) return null;
-  return subdomainsFor(domain, language).find((option) => option.value === canonicalSubdomain(value))?.label || value;
+  return subdomainsFor(domain, language, canonicalSubdomain(value) === 'langue-galloise' ? 'cy' : 'br')
+    .find((option) => option.value === canonicalSubdomain(value))?.label || value;
 }
 
 /** Older imports stored the visible label; filters use its stable slug. */
