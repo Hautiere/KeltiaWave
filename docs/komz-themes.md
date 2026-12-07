@@ -1,5 +1,8 @@
 # Thèmes Komz
 
+Les enrichissements gallois décrits ci-dessous ont ensuite été livrés sur staging
+et production : voir la [livraison OVH du 7 décembre 2026](deployment-2026-12-07-tools-welsh.md).
+
 ## Enrichissement gallois local — 7 décembre 2026
 
 Les 1 300 références Common Voice galloises de la base Docker locale ont maintenant
