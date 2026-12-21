@@ -22,4 +22,4 @@ echo "KeltiaWave Portal: $PORTAL_URL"
     xdg-open "$PORTAL_URL" >/dev/null 2>&1 || true
   fi
 ) &
-exec python3 -m http.server "$PORTAL_PORT" --bind "$PORTAL_HOST"
+exec python3 dev-server.py --port "$PORTAL_PORT" --bind "$PORTAL_HOST"

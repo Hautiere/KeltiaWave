@@ -82,6 +82,11 @@ Ou, depuis **ce dépôt**, lancer toute la pile :
 
 Les volumes `postgres_data`, `minio_data`, `backend_data` conservent les données. Éviter une ancienne copie du projet utilisant les mêmes ports. Le portail simplifié reste accessible sur <http://127.0.0.1:4100/portal-simple.html>.
 
+Le [portail](apps/portal/README.md) propose une phrase Komz renouvelée au
+rafraîchissement, un accès direct à son exercice et deux paysages : La Torche
+quatre affichages sur cinq, la chapelle de Menez Mikael an Are au cinquième.
+La présentation PC réserve environ un tiers de l’écran aux outils et au footer.
+
 ## Vérification et livraison
 
 Compiler uniquement le front modifié (`npm run build:<app>`) et exécuter les tests backend ciblés ; commandes dans [AGENTS.md](AGENTS.md). Terminer par `git diff --check`. Une modification documentaire ne nécessite pas de build.

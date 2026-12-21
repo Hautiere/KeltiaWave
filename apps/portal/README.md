@@ -42,14 +42,22 @@ Live transcrit l’audio d’un onglet partagé en breton via Vosk ou en gallois
 W2V sur le backend.
 Voir `../live/README.md` pour les limites de capture et la configuration.
 
-## Page d’accueil : présentation du 7 novembre 2026
+## Page d’accueil : présentation du 21 décembre 2026
 
 La page principale présente une bannière marine, sa légende « Beg ar Dorchenn ·
 Penn ar Bed » et un badge « We are in beta ». Le titre « What would you like to
 do? » et le bouton « Get started » introduisent les cartes transparentes des
 applications : Record, Transcribe, Speak, Listen, Subtitles, Play et Live.
 La grille utilise trois colonnes sur ordinateur et deux sur petit écran.
-Les cartes sont plus compactes sur mobile. Une seule image de vague est utilisée.
+Sur ordinateur, la bannière occupe environ deux tiers de la hauteur disponible ;
+les outils et le footer occupent le tiers restant quand le contenu tient à l’écran.
+Le bandeau s’ajuste pour garder le footer visible. Les cartes restent dans le flux
+sur les petits écrans, sans chevauchement avec les textes de bas de page.
+La terre et le surfeur de La Torche restent visibles. Le sous-titre utilise un
+texte blanc sur fond bleu sombre ; les icônes ont un carré pastel contrasté.
+Le bloc des outils est bleu doux. Header et footer partagent le fond clair
+`#e2f1fc` ; le footer utilise un gris bleu, sauf la signature : « Brezhoneg »
+reprend le bleu de « Share », « gant » est jaune et « Fañch » orange.
 
 Le portail s’ouvre en anglais, sauf langue explicite dans `?lang=br` ou `?lang=cy`.
 Les boutons d’interface en haut à droite sont ordonnés BR, CY, KW (indisponible),
@@ -66,3 +74,33 @@ lorsque le gallois est sélectionné (ou `audioLang=br` pour le breton), tout en
 conservant `lang` pour l’interface. Le lot gallois local fournit 100 références
 par thème, soit 1 300 au total. Play n’est pas activé pour le gallois.
 Voir [les données et l’import](../../docs/komz-themes.md).
+
+## Invitation Komz depuis le corpus
+
+L’accueil reprend une palette bleu doux et propose deux paysages.
+La carte « Komz / Speak » sélectionne une phrase réelle de 10 à 26 mots, de préférence
+B1 à C2, choisie au hasard à chaque chargement. La phrase précédente est exclue
+si une autre est disponible (mémoire de l’onglet, séparée par langue). Elle dispose
+d’une référence approuvée selon les règles de Listen et Komz. Elle suit la langue audio breton/gallois et reste masquée si aucune
+référence éligible n’est disponible ou si le corpus est inaccessible.
+Le bouton, aligné avec la phrase, ouvre directement son exercice Komz
+(`/lire?phraseId=…`),
+avec la langue audio et la langue d’interface sélectionnées. L’utilisateur peut
+y enregistrer sa voix puis lancer l’évaluation ; la référence s’écoute après le score.
+
+Le portail utilise `/api/phrases/` et `/api/audios/?status=approved`
+via son origine. Nginx relaie `/api/` au backend en Docker.
+En local, `scripts/start-portal.sh` utilise `dev-server.py` pour servir la page et
+relayer les GET de `/api/` vers le backend local ; démarrer celui-ci pour tester
+le chargement de la phrase. Aucun enregistrement du corpus n’est copié dans les assets.
+
+## Paysage de l’accueil
+
+La Torche (« Beg ar Dorchenn · Penn ar Bed ») apparaît quatre fois sur cinq.
+Au cinquième affichage de l’accueil dans un même onglet, la chapelle
+(« Menez Mikael an Are · Penn-ar-Bed ») apparaît à sa place. L’image fournie
+est conservée dans `assets/menez-mikael-an-are.png`. Le compteur de session
+avance au chargement, au rafraîchissement et au retour via l’historique.
+Si le stockage de session est indisponible, la chapelle a une probabilité de 20 %.
+Pour ajouter des lieux du Finistère, compléter `landscapes` dans `index.html`
+et adapter la sélection et la règle CSS de fond correspondant à son identifiant.

@@ -570,6 +570,7 @@ img {
 .footer>span:first-child {
   display:none}
 }
+@media(max-width:560px) { .topbar { gap:8px; padding-left:12px; padding-right:12px; } .brand-avatar { width:150px; } .language-actions { flex-shrink:0; gap:4px; padding-left:0; border-left:0; } .lang-button { flex-shrink:0; padding:5px; min-width:28px; } .lang-button img { flex-shrink:0; width:20px; } .hero { background-position:60% 20%; } }
 @media(prefers-reduced-motion:reduce) {
   html {
   scroll-behavior:auto}
@@ -656,8 +657,8 @@ img {
   .location-card small { font-size:10px; }
 }
 @media(min-width:901px) and (min-height:600px) {
-  .page { height:100dvh; min-height:0; }
-  .hero-stage { flex:0 0 clamp(260px,48dvh,540px); display:flex; flex-direction:column; }
+  .page { height:100dvh; min-height:100dvh; overflow:visible; }
+  .hero-stage { flex:1 1 0; min-height:260px; display:flex; flex-direction:column; }
   .topbar { height:60px; flex:0 0 60px; padding:7px 32px; }
   .lang-button { min-height:34px; padding:4px 10px; }
   .account-link { width:36px; height:36px; }
@@ -666,22 +667,21 @@ img {
   .hero h1 { font-size:clamp(32px,4.6dvh,52px); margin-bottom:10px; letter-spacing:-1.5px; }
   .hero-lead { font-size:clamp(15px,2.2dvh,20px); margin-bottom:12px; }
   .hero-cta { min-height:34px; padding:7px 18px; font-size:13px; }
-  .content { min-height:0; display:flex; flex-direction:column; padding:10px 28px 0; }
+  .content { flex:0 0 auto; min-height:calc(33.333dvh - 44px); display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr auto; gap:6px 16px; padding:8px 28px; }
+  .content .apps-prompt { margin:0; align-self:center; font-size:24px; }
+  .content>.hero-cta { margin:0; align-self:center; min-height:32px; padding:6px 14px; font-size:13px; }
   .language-panel { flex-shrink:0; margin-bottom:10px; }
   .language-card { min-height:32px; padding:3px 11px; }
-  .tool-grid { flex:0 1 auto; min-height:0; grid-template-rows:repeat(3,minmax(60px,7.5dvh)); gap:8px; margin-bottom:4px; }
-  .tool-copy { padding:6px 28px 6px 14px; }
+  .tool-grid { grid-column:1 / -1; grid-auto-rows:minmax(54px,auto); gap:6px; margin:0; }
+  .tool-copy { padding:4px 28px 4px 14px; }
   .tool-card { min-height:0; border-radius:14px; }
   .tool-card h2 { font-size:19px; margin-bottom:4px; }
   .tool-card p { font-size:12px; }
   .tool-card[data-tool=live] { min-height:0; }
-  .benefits { flex-shrink:0; padding:10px 0; gap:12px; }
+  .benefits { grid-column:1 / -1; margin:0; padding:3px 0; gap:12px; }
   .benefits>div { font-size:12px; gap:8px; }
   .footer { flex-shrink:0; min-height:44px; padding:10px 20px; }
   .footer-signature { font-size:14px; }
-}
-@media(min-width:901px) and (min-height:600px) and (max-height:700px) {
-  .hero-stage { flex-basis:44dvh; }
 }
 @media(max-width:560px) {
   .tool-card { min-height:92px; }
@@ -696,6 +696,9 @@ img {
 .content>.hero-cta { align-self:flex-start; margin-bottom:16px; }
 .content>.hero-cta { min-height:38px; padding:9px 18px; border-radius:999px; background:linear-gradient(135deg,#1269ff,#004bfa); box-shadow:0 6px 18px #005bff30; font-size:15px; font-weight:750; }
 .hero-cta svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linejoin:round; flex-shrink:0; }
+@media(min-width:901px) and (min-height:600px) {
+  .content>.hero-cta { margin:0; min-height:32px; padding:6px 14px; font-size:13px; }
+}
 @media(max-width:560px) { .content>.hero-cta { min-height:38px; padding:9px 16px; font-size:14px; } }
 @media(max-width:360px) {
   .topbar { height:auto; min-height:66px; flex-wrap:wrap; }
@@ -703,7 +706,46 @@ img {
   .language-actions { margin-left:0; }
   .account-link { margin-left:auto; }
 }
-  </style>
+
+/* Slate-blue sea palette and corpus listening preview. */
+.page { background:linear-gradient(145deg,#527fa8,#3d648c); }
+.topbar { background:#e2f1fc; }
+.hero { background-position:center 38%; background-image:linear-gradient(90deg,rgba(226,244,251,.92),rgba(226,244,251,.55) 35%,transparent 68%),url('assets/la torche bro kerne.png'); }
+.hero-lead { width:fit-content; padding:4px 8px; border-radius:6px; color:#fff; background:#163d60e8; }
+.content { background:linear-gradient(150deg,#527fa8,#406991); color:#f5f9fc; border-top-color:#bfd8ed80; }
+.apps-prompt,.content .benefits { color:#f5f9fc; }
+.tool-card { color:#fff; background:#e4f0ff24; border-color:#d5e7fa80; }
+.tool-card[data-tool=record] .tool-icon { background:#e2f1ff; color:#1761a8; }
+.tool-card[data-tool=play] .tool-icon { background:#e2edff; color:#345bd2; }
+.tool-card[data-tool=komz] .tool-icon { background:#efe8ff; color:#6130d2; }
+.tool-card p { color:#edf5fa; }
+.tool-card:hover { background:#e4f0ff38; border-color:#cee6ff; }
+.footer { background:#e2f1fc; color:#49657d; border-top-color:#bfd8ed; }
+.footer a:hover { color:#244763; }
+.footer-signature { color:var(--blue); }
+.footer .yellow { color:#ffdb55; }
+.tool-card a::after { color:#f1f7fc; }
+.footer .orange { color:#ffb34e; }
+.phrase-preview { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5px 16px; max-width:650px; margin-top:16px; padding:14px 18px; border:1px solid #fff9; border-radius:16px; background:#e2f3fbd9; box-shadow:0 6px 20px #25495a26; backdrop-filter:blur(8px); color:#102e49; }
+.phrase-preview-copy { display:contents; }
+.phrase-preview-label { grid-column:1 / -1; margin:0; font-size:12px; font-weight:750; color:#805000; }
+.phrase-preview blockquote { grid-column:1; margin:0; font-family:Georgia,serif; font-size:clamp(16px,1.35vw,21px); line-height:1.35; }
+.phrase-preview-action { grid-column:2; grid-row:2; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 13px; color:#102e49; border:1px solid #fff; border-radius:999px; background:#f2faff; font-weight:700; line-height:1.2; white-space:nowrap; }
+.phrase-preview svg { display:block; flex-shrink:0; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; }
+@media(min-width:901px) and (min-height:600px) { .hero-copy { padding-top:12px; padding-bottom:12px; } .phrase-preview { padding:10px 14px; margin-top:12px; } }
+@media(max-width:600px) { .phrase-preview { grid-template-columns:minmax(0,1fr); padding:12px; gap:10px; } .phrase-preview-action { grid-column:1; grid-row:auto; justify-self:start; } .hero-copy { padding-bottom:85px; } }
+@media(max-width:560px) { .topbar { gap:8px; padding-left:12px; padding-right:12px; } .brand-avatar { width:150px; } .language-actions { flex-shrink:0; gap:4px; padding-left:0; border-left:0; } .lang-button { flex-shrink:0; padding:5px; min-width:28px; } .lang-button img { flex-shrink:0; width:20px; } .hero { background-position:60% 20%; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .tool-card { transition:none; } }
+
+.hero[data-landscape="brasparts"] {
+  background-image:linear-gradient(90deg,rgba(226,244,251,.92),rgba(226,244,251,.55) 35%,transparent 68%),url('assets/menez-mikael-an-are.png');
+  background-position:center 72%;
+}
+@media(max-width:560px) {
+  .hero[data-landscape="brasparts"] { background-position:76% top; background-size:auto 150%; }
+  .hero[data-landscape="brasparts"] .hero-copy { padding-bottom:260px; }
+}
+</style>
 </head>
 <body>
   <div class="page">
@@ -737,11 +779,48 @@ img {
           <p class="hero-lead" data-i18n="heroText">Digital tools for Breton, Welsh and Cornish.</p>
           <p class="hero-detail" data-i18n="heroDetail">Explore voices, record speech, transcribe audio, create subtitles and practise Brittonic languages.</p>
           <span class="beta-sticker"><span aria-hidden="true"></span>We are in beta</span>
+          <section class="phrase-preview" hidden aria-label="Komz pronunciation preview">
+            <div class="phrase-preview-copy">
+              <p class="phrase-preview-label" data-i18n="phrasePreviewLabel">Try speaking · Practise your pronunciation</p>
+              <blockquote id="preview-phrase" lang="br"></blockquote>
+            </div>
+            <a class="phrase-preview-action" id="preview-speak" href="https://komz.keltiawave.com/lire" data-production-href="https://komz.keltiawave.com/lire">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
+              <span data-i18n="previewSpeak">Speak →</span>
+            </a>
+          </section>
         </div>
 
         <img class="hero-surfer" src="assets/avatar_Keltiawave_surfer_transparent.png" alt="" aria-hidden="true">
 
         <div class="location-card" aria-label="Photo location"><span aria-hidden="true">⌖</span><span><strong>Beg ar Dorchenn</strong><small>Penn ar Bed</small></span></div>
+        <script>
+          (() => {
+            const landscapes = [
+              { id: 'torche', name: 'Beg ar Dorchenn', region: 'Penn ar Bed' },
+              { id: 'brasparts', name: 'Menez Mikael an Are', region: 'Penn-ar-Bed' }
+            ];
+            const hero = document.querySelector('.hero');
+            function showNextLandscape() {
+              let chapel = Math.random() < 0.2;
+              try {
+                const key = 'keltiawave-landscape-visits';
+                const stored = Number(sessionStorage.getItem(key));
+                const count = (Number.isInteger(stored) && stored >= 0 ? stored % 5 : 0) + 1;
+                sessionStorage.setItem(key, String(count));
+                chapel = count === 5;
+              } catch { /* Without storage, keep a one-in-five probability. */ }
+              const landscape = landscapes[chapel ? 1 : 0];
+              hero.dataset.landscape = landscape.id;
+              hero.querySelector('.location-card strong').textContent = landscape.name;
+              hero.querySelector('.location-card small').textContent = landscape.region;
+            }
+            showNextLandscape();
+            window.addEventListener('pageshow', event => {
+              if (event.persisted) showNextLandscape();
+            });
+          })();
+        </script>
       </div>
     </section>
 
@@ -864,6 +943,7 @@ img {
       let selectedAppLanguage = "br";
       const translations = {
         en: {
+          phrasePreviewLabel: "Try speaking · Practise your pronunciation", previewSpeak: "Speak →",
           audioLanguages: "Explore by audio language", simple: "Simple and intuitive", devices: "On desktop and mobile", levels: "At your own pace",
           toolLiveText: "Follow Breton audio in real time", openLive: "Open Live →",
           brandSubtitle: "Tools for Brittonic languages",
@@ -912,6 +992,7 @@ img {
           badgeSoon: "Coming soon"
         },
         cy: {
+          phrasePreviewLabel: "Rhowch gynnig ar siarad · Ymarferwch eich ynganiad", previewSpeak: "Siarad →",
           audioLanguages: "Archwilio yn ôl iaith y sain", simple: "Syml a greddfol", devices: "Ar gyfrifiadur a ffôn", levels: "Ar eich cyflymder eich hun",
           toolLiveText: "Dilyn sain Llydaweg yn fyw", openLive: "Agor Live →",
           brandSubtitle: "Offer ar gyfer ieithoedd Brythonaidd",
@@ -960,6 +1041,7 @@ img {
           badgeSoon: "Yn dod yn fuan"
         },
         br: {
+          phrasePreviewLabel: "Klaskit komz · Pleustrit war ho distagadur", previewSpeak: "Komz →",
           audioLanguages: "Dibabit yezh an audio", simple: "Aes ha sklaer", devices: "War urzhiataer ha pellgomzer", levels: "Diouzh ho lusk",
           toolLiveText: "Heuliañ un enrolladenn vrezhonek war-eeun", openLive: "Digeriñ Live →",
           brandSubtitle: "Ostilhoù evit ar yezhoù predenek",
@@ -1086,6 +1168,63 @@ img {
         }
       }
 
+      const preview = document.querySelector('.phrase-preview');
+      const previewPhrase = document.querySelector('#preview-phrase');
+      const previewSpeak = document.querySelector('#preview-speak');
+      let previewRequest = 0;
+      const previewCache = new Map();
+      async function loadCorpusPreview(language) {
+        const request = ++previewRequest;
+        preview.hidden = true;
+        if (language === 'kw') return;
+        try {
+          let sample = previewCache.get(language);
+          if (!sample) {
+            const responses = await Promise.all([
+              fetch('/api/phrases/?langue=' + language), fetch('/api/audios/?status=approved')
+            ]);
+            if (responses.some(response => !response.ok)) return;
+            const [phrases, audios] = await Promise.all(responses.map(response => response.json()));
+            // Same reviewed-reference rules as Listen and Komz, newest reference first.
+            const references = new Map();
+            audios.sort((a,b) => b.created_at.localeCompare(a.created_at) || b.id-a.id);
+            for (const audio of audios) {
+              if (audio.status !== 'approved' || references.has(audio.phrase_id)) continue;
+              const review = (audio.validations || []).find(item =>
+                ['teacher','admin'].includes(item.validator_role) && ['approved','rejected'].includes(item.decision));
+              const reviewed = review ? review.decision === 'approved' : ['teacher','admin'].includes(audio.validator_role);
+              const ownerApproved = audio.phrase_source === 'common-voice' &&
+                (audio.validation_comment || '').startsWith('Approbation en lot demandée par le propriétaire');
+              if (reviewed || ownerApproved) references.set(audio.phrase_id, audio);
+            }
+            const candidates = phrases.filter(phrase => {
+              const words = (phrase.texte || '').trim().split(/\s+/).length;
+              return references.has(phrase.id) && words >= 10 && words <= 26;
+            });
+            if (!candidates.length) return;
+            const previousKey = 'keltiawave-preview-phrase-' + language;
+            let previousId;
+            try { previousId = sessionStorage.getItem(previousKey); } catch { /* Optional storage. */ }
+            const alternatives = candidates.filter(phrase => String(phrase.id) !== previousId);
+            const available = alternatives.length ? alternatives : candidates;
+            const advanced = available.filter(phrase => ['B1','B2','C1','C2'].includes(phrase.niveau));
+            const pool = advanced.length ? advanced : available;
+            const phrase = pool[Math.floor(Math.random() * pool.length)];
+            try { sessionStorage.setItem(previousKey, String(phrase.id)); } catch { /* Optional storage. */ }
+            sample = { phrase };
+            previewCache.set(language, sample);
+          }
+          if (request !== previewRequest) return;
+          previewPhrase.textContent = sample.phrase.texte;
+          previewPhrase.lang = language;
+          const practiceUrl = new URL(withLanguage(appHref(previewSpeak), document.documentElement.lang || 'en'));
+          practiceUrl.searchParams.set('phraseId', String(sample.phrase.id));
+          practiceUrl.searchParams.set('audioLang', language);
+          previewSpeak.href = practiceUrl.toString();
+          preview.hidden = false;
+        } catch { /* The tools remain available when the corpus is offline. */ }
+      }
+
       function previewAppLanguage(language) {
         const availableTools = availability[language] || availability.br;
         toolCards.forEach((card) => {
@@ -1103,6 +1242,7 @@ img {
           card.setAttribute("aria-pressed", String(selected));
         });
         previewAppLanguage(selectedAppLanguage);
+        loadCorpusPreview(selectedAppLanguage);
         links.forEach((link) => { link.href = withLanguage(appHref(link), document.documentElement.lang || "en"); });
       }
 

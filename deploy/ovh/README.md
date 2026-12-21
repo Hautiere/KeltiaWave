@@ -109,6 +109,28 @@ une base locale ou staging par-dessus la production.
 La [livraison du 6 novembre 2026](../../docs/deployment-2026-11-06.md) documente
 les contrôles et sauvegardes utilisés pour 650 phrases et audios supplémentaires.
 
+## Livraison du portail uniquement
+
+Pour une modification limitée à `apps/portal/` et `deploy/nginx-portal.conf`,
+construire une image depuis une archive d’une révision commise et poussée.
+Conserver cette source dans un répertoire de livraison distinct. Sauvegarder
+pour chaque slot la source du portail, sa configuration Compose, ses marqueurs,
+le routage Caddy et l’image précédente avec un tag de retour arrière.
+
+Valider l’image sur staging, puis promouvoir **la même image** en production.
+Utiliser la configuration et le fichier secret propres au slot ; un override
+Compose ne doit remplacer que l’image `portal`. Appliquer uniquement
+`up -d --no-deps --no-build portal` : ne pas redémarrer le backend ni les bases,
+ne pas cloner ou importer de données. Le proxy `/api/` du portail doit résoudre
+le backend de son propre réseau Compose et transmettre `Host $http_host`.
+
+Contrôler le healthcheck, le HTML, la photo, les API phrases/références et un
+média via l’origine du portail ; vérifier en navigateur le lien Komz, la langue,
+la rotation des paysages et la visibilité du footer. En cas d’échec, remettre
+l’ancienne image du seul portail. Les marqueurs `DEPLOYED_PORTAL_GIT_SHA`,
+`DEPLOYED_PORTAL_TAG` et `DEPLOYED_PORTAL_SOURCE_PATH` identifient cette livraison
+partielle ; les marqueurs globaux des autres services sont conservés.
+
 ## Préparer la production depuis le staging validé
 
 La production est une pile distincte : elle ne réutilise ni les conteneurs ni
