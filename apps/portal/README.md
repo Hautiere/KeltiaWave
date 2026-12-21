@@ -104,3 +104,8 @@ avance au chargement, au rafraîchissement et au retour via l’historique.
 Si le stockage de session est indisponible, la chapelle a une probabilité de 20 %.
 Pour ajouter des lieux du Finistère, compléter `landscapes` dans `index.html`
 et adapter la sélection et la règle CSS de fond correspondant à son identifiant.
+
+## Livraison OVH
+
+La [livraison du 21 décembre 2026](../../docs/deployment-2026-12-21-portal-komz.md)
+détaille le tag, les sauvegardes et les contrôles staging/production du portail.
