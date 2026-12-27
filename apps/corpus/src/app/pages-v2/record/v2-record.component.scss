@@ -371,3 +371,20 @@
  .record-fields label { font-size:11px; }
  .record-actions button { font-size:12px; min-height:44px; }
 }
+
+.transcript-card {
+  margin: 20px 0;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid #bdd4ec;
+  border-left: 4px solid #2563eb;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  border-radius: 16px;
+  background: #f2f7ff;
+  color: #172e4b;
+  header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; }
+  h3 { margin: 0; }
+  header span, small { color: #465e7a; font-size: .85rem; }
+  .transcript-text { margin: 16px 0; font-size: clamp(1.2rem, 2.5vw, 1.6rem); font-weight: 500; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+}

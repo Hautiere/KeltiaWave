@@ -1,3 +1,5 @@
+import { PracticeLiveTranscript } from './practice-live-transcript';
+import { PracticeTranscript } from './practice-transcript';
 import { MobileNavigationComponent } from '../../shared/mobile-navigation.component';
 import { initialCorpusLanguage, rememberCorpusLanguage, type CorpusLanguage } from '../../core/corpus-language';
 import { KomzExplorerComponent } from './explorer/komz-explorer.component';
@@ -101,7 +103,28 @@ export class V2RecordComponent implements OnInit, OnDestroy {
   rhythmAssessment: { rhythm: number; emphasis: number; pace: number; pauses: number } | null = null;
   hfSimilarity: number | null = null;
   overallScore: number | null = null;
-  recognizedText = '';
+  readonly transcript = new PracticeTranscript(
+    async (blob, language) => (await firstValueFrom(this.api.transcribePractice(blob, 'komz-recording.wav', language))).text,
+    () => this.zone.run(() => this.cdr.markForCheck()),
+  );
+  readonly liveTranscript = new PracticeLiveTranscript(() => this.zone.run(() => this.cdr.markForCheck()));
+  get displayedTranscript(): string { return this.recognizedText || this.liveTranscript.text; }
+
+  get recognizedText(): string { return this.transcript.text; }
+
+  get transcriptCopy() {
+    const labels = {
+      fr: { title: 'Ce que vous dites', ready: 'Votre transcription apparaîtra ici pendant l’enregistrement.', listening: 'Parlez : les mots reconnus apparaissent ici…', fallback: 'Le direct est indisponible. La transcription sera calculée à l’arrêt du micro.', engine: 'Reconnaissance Vosk', loading: 'Transcription en cours…', empty: 'Aucun mot reconnu. Réessayez dans un endroit calme.', error: 'La transcription est indisponible pour le moment.', retry: 'Réessayer la transcription', help: 'Le texte reconnu peut contenir des erreurs.' },
+      en: { title: 'What you are saying', ready: 'Your transcript will appear here while you record.', listening: 'Speak: recognized words appear here…', fallback: 'Live recognition is unavailable. Your recording will be transcribed when you stop.', engine: 'Vosk recognition', loading: 'Transcribing…', empty: 'No words recognized. Try again in a quiet place.', error: 'Transcription is currently unavailable.', retry: 'Retry transcription', help: 'The recognized text may contain errors.' },
+      br: { title: 'Ar pezh a lavarit', ready: 'An treuzskrivadur a vo diskouezet amañ e-pad an enrollañ.', listening: 'Komzit : ar gerioù anavezet a vo diskouezet amañ…', fallback: 'N’eo ket hegerz ar mod war-eeun. Treuzskrivet e vo goude an enrollañ.', engine: 'Anavezout gant Vosk', loading: 'O treuzskrivañ…', empty: 'Ger ebet anavezet. Klaskit en-dro en ul lec’h sioul.', error: 'N’eo ket hegerz an treuzskrivadur evit poent.', retry: 'Klask treuzskrivañ en-dro', help: 'Fazioù a c’hall bezañ en destenn anavezet.' },
+      cy: { title: 'Yr hyn rydych yn ei ddweud', ready: 'Bydd eich trawsgrifiad yn ymddangos yma wrth recordio.', listening: 'Siaradwch: bydd geiriau a adnabuwyd yn ymddangos yma…', fallback: 'Nid yw adnabod byw ar gael. Caiff y recordiad ei drawsgrifio ar ôl stopio.', engine: 'Adnabod Vosk', loading: 'Yn trawsgrifio…', empty: 'Ni adnabuwyd geiriau. Rhowch gynnig arall mewn lle tawel.', error: 'Nid yw trawsgrifio ar gael ar hyn o bryd.', retry: 'Ailgynnig trawsgrifio', help: 'Gall y testun a adnabuwyd gynnwys gwallau.' },
+    };
+    return labels[this.i18n.language()];
+  }
+
+  retryTranscription(): void {
+    if (this.lastBlob && !this.transcript.loading) void this.transcript.recognize(this.lastBlob, this.corpusLanguage);
+  }
   assessmentMessage = '';
   speakerRegion = '';
   speakerLevel = '';
@@ -133,6 +156,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
   private readonly completedPhraseIds = new Set<number>();
 
   private timer?: ReturnType<typeof setInterval>;
+  private recordingVersion = 0;
 
   constructor(
     readonly auth: AuthService,
@@ -153,6 +177,9 @@ export class V2RecordComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.recordingVersion += 1;
+    this.transcript.reset();
+    this.liveTranscript.reset();
     this.clearTimer();
     this.recorder.dispose();
     this.revokeBlobUrl();
@@ -343,6 +370,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
 
   async startRecording(): Promise<void> {
     if (!this.currentPhrase || this.submitting || this.assessing) return;
+    this.recordingVersion += 1;
     this.error = null;
     this.success = null;
     this.submittedRecording = false;
@@ -353,12 +381,14 @@ export class V2RecordComponent implements OnInit, OnDestroy {
     this.rhythmAssessment = null;
     this.hfSimilarity = null;
     this.overallScore = null;
-    this.recognizedText = '';
+    this.transcript.reset();
+    this.liveTranscript.reset();
     this.assessmentMessage = '';
 
     try {
       await this.recorder.init();
-      this.recorder.start();
+      this.liveTranscript.start(window.location.origin, this.recorder.sampleRate, this.corpusLanguage);
+      this.recorder.start(samples => this.liveTranscript.send(samples));
       this.clearTimer();
       this.timer = setInterval(() => {
         this.zone.run(() => {
@@ -372,9 +402,13 @@ export class V2RecordComponent implements OnInit, OnDestroy {
   }
 
   async stopRecording(): Promise<void> {
+    const phrase = this.currentPhrase;
+    const version = this.recordingVersion;
     try {
       const blob = await this.recorder.stop();
+      this.liveTranscript.finish();
       this.clearTimer();
+      if (this.currentPhrase !== phrase || version !== this.recordingVersion) return;
       if (!blob.size) {
         this.zone.run(() => { this.error = 'L’enregistrement est vide. Réessaie après avoir vérifié le micro.'; });
         return;
@@ -389,6 +423,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
           player.load();
         }
       });
+      void this.transcript.recognize(blob, this.corpusLanguage);
     } catch {
       this.clearTimer();
       this.zone.run(() => { this.error = 'Arrêt de l’enregistrement impossible.'; });
@@ -418,6 +453,8 @@ export class V2RecordComponent implements OnInit, OnDestroy {
     const reference = this.referenceAudio;
     const recording = this.lastBlob;
     if (!phrase || !reference || !recording || this.assessing) return;
+    const language = this.corpusLanguage;
+    const transcript = this.transcript.recognize(recording, language);
     this.assessing = true;
     this.score = null;
     this.rhythmAssessment = null;
@@ -429,6 +466,7 @@ export class V2RecordComponent implements OnInit, OnDestroy {
       if (!response.ok) throw new Error('Reference audio unavailable');
       const audio = await response.blob();
       const rhythmResult = await firstValueFrom(this.api.compareRhythm(recording, audio, reference.id));
+      if (this.lastBlob !== recording || this.currentPhrase !== phrase) return;
       this.rhythmAssessment = {
         rhythm: rhythmResult.comparison.rhythm_score,
         emphasis: rhythmResult.comparison.emphasis_score,
@@ -444,12 +482,17 @@ export class V2RecordComponent implements OnInit, OnDestroy {
         referenceText = result.text;
         this.referenceTranscripts.set(reference.id, referenceText);
       }
+      if (this.lastBlob !== recording || this.currentPhrase !== phrase) return;
       if (this.textSimilarity(phrase.texte, referenceText) < 0.6) {
         this.assessmentMessage = this.copy.referenceUncertain;
         return;
       }
-      const result = await firstValueFrom(this.api.transcribePractice(recording, `phrase-${phrase.id}.wav`, this.corpusLanguage));
-      this.recognizedText = result.text.trim();
+      const recognized = await transcript;
+      if (this.lastBlob !== recording || this.currentPhrase !== phrase) return;
+      if (recognized === null) {
+        this.assessmentMessage = this.copy.assessmentError;
+        return;
+      }
       if (!this.recognizedText) {
         this.assessmentMessage = this.copy.notRecognized;
         return;
@@ -459,9 +502,9 @@ export class V2RecordComponent implements OnInit, OnDestroy {
         this.overallScore = Math.round(0.4 * this.score + 0.3 * this.rhythmAssessment.rhythm + 0.3 * this.hfSimilarity);
       }
     } catch {
-      this.assessmentMessage = this.copy.assessmentError;
+      if (this.lastBlob === recording && this.currentPhrase === phrase) this.assessmentMessage = this.copy.assessmentError;
     } finally {
-      this.assessing = false;
+      if (this.lastBlob === recording && this.currentPhrase === phrase) this.assessing = false;
       this.cdr.markForCheck();
     }
   }
@@ -493,6 +536,8 @@ export class V2RecordComponent implements OnInit, OnDestroy {
   }
 
   resetRecording(): void {
+    this.recordingVersion += 1;
+    this.assessing = false;
     this.clearTimer();
     this.recorder.dispose();
     this.revokeBlobUrl();
@@ -505,7 +550,8 @@ export class V2RecordComponent implements OnInit, OnDestroy {
     this.rhythmAssessment = null;
     this.hfSimilarity = null;
     this.overallScore = null;
-    this.recognizedText = '';
+    this.transcript.reset();
+    this.liveTranscript.reset();
     this.assessmentMessage = '';
   }
 

@@ -23,7 +23,9 @@ export class WavRecorderService {
     await this.context.resume();
   }
 
-  start(): void {
+  get sampleRate(): number { return this.context?.sampleRate || 48000; }
+
+  start(onSamples?: (samples: Float32Array) => void): void {
     if (!this.stream || !this.context) throw new Error('Microphone not initialized');
     if (this.active) return;
     this.chunks = [];
@@ -35,6 +37,7 @@ export class WavRecorderService {
       const samples = new Float32Array(event.inputBuffer.getChannelData(0));
       this.chunks.push(samples);
       this.sampleCount += samples.length;
+      onSamples?.(samples);
       event.outputBuffer.getChannelData(0).fill(0);
     };
     this.source.connect(this.processor);

@@ -21,9 +21,12 @@
         <button type="button" [class.active]="mode === 'login'" (click)="mode = 'login'">
           {{ 'account.loginTab' | t }}
         </button>
-        <button type="button" [class.active]="mode === 'register'" (click)="mode = 'register'">
-          {{ 'account.registerTab' | t }}
-        </button>
+
+      </div>
+
+      <div class="message" role="status">
+        <p>{{ 'account.registrationPaused' | t }}</p>
+        <a href="https://keltiawave.com/feedback.html">{{ 'account.registrationFeedback' | t }}</a>
       </div>
 
       <section class="demo-panel" *ngIf="mode === 'login'">

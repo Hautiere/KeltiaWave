@@ -96,7 +96,10 @@
         <button class="btn primary" type="submit" [disabled]="busy">{{ busy ? ('account.loading' | t) : loginText(mode === 'login' ? 'Sign in' : 'Create account') }}</button>
         <button class="btn ghost" type="button" *ngIf="mode === 'login'" (click)="openPasswordRecovery()">{{ loginText('Forgot your password?') }}</button>
       </form>
-      <div class="auth-switch"><span>{{ loginText('or') }}</span><button class="btn ghost" type="button" (click)="mode === 'login' ? showRegister() : showLogin()">{{ loginText(mode === 'login' ? 'Create account' : 'Sign in') }}</button></div>
+      <div class="message" role="status">
+        <p>{{ 'account.registrationPaused' | t }}</p>
+        <a href="https://keltiawave.com/feedback.html">{{ 'account.registrationFeedback' | t }}</a>
+      </div>
     </section>
 
     <section class="profile-section recovery-section" *ngIf="forgotPasswordOpen">

@@ -16,8 +16,11 @@ pour Live. Le port 4700 reste réservé au mobile.
 
 Le partage utilise `getDisplayMedia` et nécessite HTTPS ou localhost. La prise
 en charge audio varie selon le navigateur, le système et la source. Un partage
-sans piste audio est refusé avec une explication. Il n’y a aucun repli vers le
-microphone. Cette version ne capture pas les autres applications d’un téléphone.
+sans piste audio est refusé avec une explication. Sur ordinateur, il n’y a aucun repli automatique vers le microphone : le choix
+d’onglet ou d’application est conservé. La vue mobile (largeur ≤ 700 px) propose
+un essai explicite au microphone, avec autorisation du navigateur. Elle écoute
+le son ambiant ou le haut-parleur ; elle ne capture pas directement le flux
+audio interne d’une autre application.
 Le navigateur exige aussi une piste vidéo : Live la garde ouverte pour maintenir
 la session, mais ne la lit et ne la transmet jamais.
 
@@ -103,3 +106,17 @@ d’interface sur ordinateur et mobile. La barre sous les panneaux propose Whisp
 le téléchargement du texte et l’email via le logiciel de messagerie. Le footer
 reprend celui de Record. La mise en page compacte vise un affichage complet sur
 ordinateur ; les messages d’erreur et les résultats longs peuvent demander du défilement.
+
+## Essai mobile au microphone (27 décembre 2026)
+
+- Ouvrir Live en HTTPS sur téléphone et choisir la langue de l’audio.
+- Démarrer l’écoute et autoriser le microphone ; aucun sélecteur d’écran n’est ouvert.
+- Pour commencer, garder Live au premier plan et diffuser un audio sur le
+  haut-parleur d’un autre appareil. Vérifier les mots provisoires et finalisés.
+- Tester ensuite une application du même téléphone, sans écouteurs : le système
+  peut suspendre le micro ou la page en arrière-plan. Ce cas n’est pas garanti.
+- Arrêter l’écoute et vérifier l’extinction de l’indicateur micro du téléphone.
+
+Les explications, les erreurs de permission et les limites sont disponibles en
+FR, EN, BR et CY. Internet reste requis : la reconnaissance tourne sur le serveur.
+Ce test web ne met pas à jour l’application Android native.

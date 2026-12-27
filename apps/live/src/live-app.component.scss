@@ -784,3 +784,5 @@ footer a {
   .audio-language-options .coming-soon>span { position:relative; }
   .audio-language-options .coming-soon small { display:inline; margin-left:4px; }
 }
+
+@media (max-width: 700px) { .desktop-support-note { display: none; } }

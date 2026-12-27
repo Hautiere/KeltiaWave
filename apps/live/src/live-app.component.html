@@ -13,7 +13,7 @@
   </div>
 
   @if (!audio.supported) {
-    <section class="alert" role="status"><strong>{{ mobileText('Le partage audio n’est pas disponible dans ce navigateur.') }}</strong><p>{{ mobileText('Utilisez un navigateur compatible sur ordinateur.') }}</p></section>
+    <section class="alert desktop-support-note" role="status"><strong>{{ mobileText('Live s’utilise sur ordinateur.') }}</strong><p>{{ mobileText('Live n’est pas disponible sur smartphone ou tablette. Ouvrez la version web sur ordinateur, dans un navigateur compatible avec le partage audio.') }}</p></section>
   }
   @if (available === false && !error) {
     <section class="alert" role="status">{{ mobileText('Modèle indisponible sur le serveur.') }} ({{engine}}) <button class="text-button" (click)="checkServer()">{{ mobileText('Réessayer') }}</button></section>
@@ -22,14 +22,21 @@
     <section class="alert error" role="alert">{{ mobileText(error) }} @if (!busy && available === false) { <button class="text-button" (click)="checkServer()">{{ mobileText('Réessayer') }}</button> }</section>
   }
 
+  <section class="alert kw-mobile-only" role="status">
+    <strong>{{ mobileText('Test mobile : écoute au microphone') }}</strong>
+    <p>{{ mobileText('Autorisez le micro, puis faites jouer le son sur haut-parleur, sans écouteurs. Le son d’un autre appareil est plus facile à capter.') }}</p>
+    <p>{{ mobileText('En changeant d’application ou en verrouillant le téléphone, le navigateur peut suspendre l’écoute. Gardez Live affiché pour un premier essai.') }}</p>
+    @if (!audio.microphoneSupported) { <p>{{ mobileText('Ce navigateur ne permet pas l’écoute au microphone. Essayez un navigateur compatible en HTTPS.') }}</p> }
+  </section>
+
   <div class="workspace">
     <section class="kw-mobile-only kw-mobile-live-capture">
-      <button class="kw-mobile-listen" type="button" [class.active]="state !== 'idle'" [disabled]="improving || state === 'starting' || state === 'stopping' || (state === 'idle' && (!audio.supported || !available))" (click)="state === 'idle' ? start() : stop()" [attr.aria-label]="mobileText(state === 'idle' ? 'Démarrer l’écoute' : 'Arrêter l’écoute')">
+      <button class="kw-mobile-listen" type="button" [class.active]="state !== 'idle'" [disabled]="improving || state === 'starting' || state === 'stopping' || (state === 'idle' && (!audio.microphoneSupported || !available))" (click)="state === 'idle' ? start('microphone') : stop()" [attr.aria-label]="mobileText(state === 'idle' ? 'Démarrer l’écoute' : 'Arrêter l’écoute')">
         @if (state === 'idle') { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg> } @else { <span aria-hidden="true">■</span> }
       </button>
       <div class="kw-mobile-listen-state"><span>{{ mobileText(status) }}</span><time>{{ elapsed }}</time></div>
       @if (state === 'listening' || state === 'paused') { <button class="kw-mobile-pause" type="button" (click)="pause()">{{ mobileText(state === 'paused' ? 'Reprendre' : 'Pause') }}</button> }
-      <small>{{ mobileText('Partage audio du navigateur · Internet requis') }}</small>
+      <small>{{ mobileText('Microphone · test mobile · Internet requis') }}</small>
     </section>
 
     <section class="listening-panel" aria-label="État de l’écoute">

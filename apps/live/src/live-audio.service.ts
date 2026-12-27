@@ -3,6 +3,7 @@ import { HttpClient, HttpEventType } from '@angular/common/http';
 import { firstValueFrom, timeout, filter, map, tap } from 'rxjs';
 
 export type LiveLanguage = 'br' | 'cy';
+export type LiveSource = 'display' | 'microphone';
 export interface LiveCapabilities {
   languages: { br: { live: boolean; whisper: boolean }; cy?: { live:boolean; whisper:boolean; engine?:string; block_seconds?:number } };
   max_session_seconds: number;
@@ -37,6 +38,7 @@ export class LiveAudioService {
 
   constructor(private readonly http: HttpClient) {}
   get supported(): boolean { return window.isSecureContext && !!navigator.mediaDevices?.getDisplayMedia && !!window.AudioWorkletNode; }
+  get microphoneSupported(): boolean { return window.isSecureContext && !!navigator.mediaDevices?.getUserMedia && !!window.AudioWorkletNode; }
   get whisperAudio(): File | null { return this.archivedAudio; }
   get whisperAudioMessage(): string { return this.archiveMessage; }
   async capabilities(): Promise<LiveCapabilities> {
@@ -71,7 +73,7 @@ export class LiveAudioService {
     ));
   }
 
-  async start(onEvent: (event: LiveEvent) => void, onLevel: (level: number) => void, onEnd: () => void, language:LiveLanguage = 'br'): Promise<void> {
+  async start(onEvent: (event: LiveEvent) => void, onLevel: (level: number) => void, onEnd: () => void, language:LiveLanguage = 'br', source:LiveSource = 'display'): Promise<void> {
     const generation = ++this.generation;
     this.cancelled = false;
     this.finishing = false;
@@ -85,9 +87,12 @@ export class LiveAudioService {
       const options: DisplayMediaStreamOptions & { systemAudio: 'include' } = {
         video: { displaySurface: 'monitor' }, audio: true, systemAudio: 'include',
       };
-      const stream = await navigator.mediaDevices.getDisplayMedia(options);
+      const stream = source === 'microphone'
+        ? await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false }, video: false })
+        : await navigator.mediaDevices.getDisplayMedia(options);
       if (this.cancelled || generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); return; }
       this.stream = stream;
+      if (!stream.getAudioTracks().length && source === 'microphone') throw new Error('Aucun microphone disponible.');
       if (!stream.getAudioTracks().length) throw new Error('Aucun son partagé. Activez le partage audio dans le sélecteur. Si le son système n’est pas proposé, choisissez l’onglet du podcast avec son audio.');
       stream.getTracks().forEach(track => track.addEventListener('ended', () => { void this.stop(); }, { once: true }));
       // Keep the video track alive for the browser sharing session, but never read or send video.
