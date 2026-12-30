@@ -3,7 +3,7 @@ import { LIVE_COPY } from './live-copy';
 import { mobileLabel, mobileLiveText } from '../../shared/mobile-tools';
 import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LiveAudioService, LiveEvent, LiveLanguage, LiveCapabilities } from './live-audio.service';
+import { LiveAudioService, LiveEvent, LiveLanguage, LiveCapabilities, LiveSource } from './live-audio.service';
 
 type State = 'idle' | 'starting' | 'listening' | 'paused' | 'stopping';
 
@@ -24,6 +24,7 @@ export class LiveAppComponent implements OnInit, OnDestroy {
 
   @ViewChild('transcript') transcript?: ElementRef<HTMLDivElement>;
   state: State = 'idle';
+  private captureSource: LiveSource = 'display';
   language:LiveLanguage='br';
   resultLanguage:LiveLanguage='br';
   private capabilities:LiveCapabilities|null=null;
@@ -90,14 +91,15 @@ export class LiveAppComponent implements OnInit, OnDestroy {
   get elapsed(): string { return `${Math.floor(this.seconds / 60).toString().padStart(2, '0')}:${(this.seconds % 60).toString().padStart(2, '0')}`; }
   get status(): string {
     if (this.improving) return 'Traitement Whisper…';
-    if (this.state === 'starting') return 'Choisissez la source audio…';
+    if (this.state === 'starting') return this.captureSource === 'microphone' ? 'Autorisez le microphone…' : 'Choisissez la source audio…';
     if (this.state === 'stopping') return 'Finalisation du texte…';
     if (this.state === 'paused') return 'En pause';
     if (this.state === 'listening') return this.silence ? 'Aucun son détecté' : 'En écoute';
     return this.text ? 'Écoute terminée' : 'Prêt à écouter';
   }
-  async start(): Promise<void> {
-    if (this.busy || !this.audio.supported || !this.available) return;
+  async start(source: LiveSource = 'display'): Promise<void> {
+    if (this.busy || !(source === 'microphone' ? this.audio.microphoneSupported : this.audio.supported) || !this.available) return;
+    this.captureSource = source;
     // Keep the previous transcript until the new capture has actually started.
     const sequence = ++this.startSequence;
     const language=this.language;
@@ -107,7 +109,7 @@ export class LiveAppComponent implements OnInit, OnDestroy {
         event => this.zone.run(() => this.receive(event)),
         level => this.zone.run(() => { this.level = level; if (level > .003) this.lastSound = Date.now(); }),
         () => this.zone.run(() => this.ended()),
-        language,
+        language, source,
       );
       if (sequence !== this.startSequence || this.state !== 'starting') return;
       this.segments = []; this.partial = ''; this.seconds = 0; this.follow = true;
@@ -121,7 +123,7 @@ export class LiveAppComponent implements OnInit, OnDestroy {
       if (sequence !== this.startSequence) return;
       this.state = 'idle';
       this.error = error instanceof DOMException && error.name === 'NotAllowedError'
-        ? 'Partage annulé ou refusé. Pour réessayer, autorisez le partage de l’onglet avec son audio.'
+        ? source === 'microphone' ? 'Accès au microphone refusé. Autorisez le microphone dans les réglages du navigateur.' : 'Partage annulé ou refusé. Pour réessayer, autorisez le partage de l’onglet avec son audio.'
         : error instanceof Error ? error.message : 'Le partage audio n’a pas pu démarrer.';
     }
   }

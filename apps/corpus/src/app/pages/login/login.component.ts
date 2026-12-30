@@ -87,25 +87,13 @@ export class LoginComponent {
   }
 
   save(): void {
+    if (this.mode === 'register') { this.error = this.i18n.translate('account.registrationPaused'); return; }
     if (this.busy) return;
     this.error = null;
     this.successKey = null;
-    if (this.mode === 'register' && this.password.length < 8) {
-      this.error = this.i18n.translate('account.passwordTooShort');
-      return;
-    }
     this.busy = true;
 
-    const request = this.mode === 'login'
-      ? this.auth.login({ email: this.profile.email, password: this.password })
-      : this.auth.register({
-          email: this.profile.email,
-          password: this.password,
-          display_name: this.profile.displayName || this.profile.email,
-          breton_level: this.profile.bretonLevel,
-          organization: this.profile.organization,
-          comments: this.profile.comments,
-        });
+    const request = this.auth.login({ email: this.profile.email, password: this.password });
 
     request.subscribe({
       next: () => {

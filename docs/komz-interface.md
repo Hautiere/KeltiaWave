@@ -135,3 +135,15 @@ original affiche `Cymraeg` pour ce corpus. La reconnaissance des mots utilise
 W2V en gallois ; le score demeure expérimental.
 
 Voir [les critères et la procédure d’import](komz-themes.md#lot-gallois-local--100-références-par-thème).
+
+## Transcription visible pendant l’enregistrement
+
+Komz affiche en permanence « Ce que vous dites » sous le bouton du micro.
+Le flux mono déjà capturé pour le WAV est envoyé au WebSocket `/api/live/stream`
+sur la même origine. Vosk (breton) ou Wav2Vec2 (gallois) renvoient les résultats
+provisoires et finalisés. Aucun second accès au microphone n’est ouvert.
+
+À l’arrêt, la reconnaissance du WAV complet précise le texte avant l’analyse ;
+cette requête est partagée avec l’analyse. Si le direct est occupé ou coupé,
+l’enregistrement continue et la transcription complète reste disponible à l’arrêt.
+Changer de prise ou quitter la page ferme la session de reconnaissance.

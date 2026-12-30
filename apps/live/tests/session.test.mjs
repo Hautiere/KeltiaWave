@@ -188,3 +188,40 @@ test('Welsh capture uses cy for the handshake, estimate and post-stop Whisper au
   assert.match(session.calls[0][0],/lang=cy/);
   assert.equal(session.calls[1][1].get('language'),'cy');
 });
+
+
+test('mobile microphone capture works without display capture and never opens a screen picker', async () => {
+  const session = makeSession(true);
+  let requested;
+  session.sandbox.navigator.mediaDevices.getDisplayMedia = undefined;
+  session.sandbox.navigator.mediaDevices.getUserMedia = async options => {
+    requested = options;
+    return {getTracks: () => [session.tracks[0]], getAudioTracks: () => [session.tracks[0]]};
+  };
+  assert.equal(session.service.supported, false);
+  assert.equal(session.service.microphoneSupported, true);
+  const pending = session.service.start(() => {}, () => {}, () => {}, 'br', 'microphone');
+  for (let i=0;i<10 && !session.sockets.length;i++) await Promise.resolve();
+  const socket=session.sockets[0];assert.ok(socket);
+  socket.open();socket.event({type:'ready'});await pending;
+  assert.equal(requested.video, false);
+  assert.equal(requested.audio.channelCount, 1);
+  assert.equal(requested.audio.echoCancellation, false);
+  assert.equal(JSON.parse(socket.sent[0]).language, 'br');
+  await session.service.stop();
+  assert.equal(session.tracks[0].stopped, true);
+  socket.event({type:'done'});
+  assert.equal(session.contexts[0].closed, true);
+  assert.equal(socket.readyState, 3);
+  assert.equal(session.intervals.size, 0);
+});
+
+test('microphone permission rejection does not fall back to screen sharing', async () => {
+  const session=makeSession();let screenRequests=0;
+  session.sandbox.navigator.mediaDevices.getDisplayMedia=async () => {screenRequests++;throw Error('wrong source');};
+  session.sandbox.navigator.mediaDevices.getUserMedia=async () => {throw Error('permission denied');};
+  await assert.rejects(session.service.start(() => {}, () => {}, () => {}, 'br', 'microphone'),/permission denied/);
+  assert.equal(screenRequests,0);
+  assert.equal(session.sockets.length,0);
+  assert.equal(session.timeouts.size,0);
+});

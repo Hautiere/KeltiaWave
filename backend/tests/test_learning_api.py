@@ -1,4 +1,5 @@
 import hashlib
+import pytest
 
 
 LESSON_PAYLOAD = {
@@ -34,6 +35,76 @@ LESSON_PAYLOAD = {
         }
     ],
 }
+
+
+# Pilot layout supplied by the requester; these are test data, not verified references.
+PILOT_COVER = {
+    "title_en": "The peat bog", "title_fr": "La tourbière", "source_type": "podcast",
+    "publisher": "ICI Breizh Izel", "programme": "Keleier", "publication_date": "2026-12-22",
+    "publication_time": "06:30", "author": "Test author", "reporter": "Test reporter",
+    "contributors": "Test contributor", "copyright_holder": "Internal test holder",
+    "rights_status": "unverified", "extract_start_seconds": 10.5, "extract_end_seconds": 45,
+}
+
+
+def test_pilot_cover_roundtrip_privacy_and_publication(client, auth_headers):
+    response = client.post('/api/learning/lessons', headers=auth_headers['admin'],
+                           json={**LESSON_PAYLOAD, 'title': 'An taouareg', 'level': 'B2', 'cover_metadata': PILOT_COVER})
+    assert response.status_code == 201, response.text
+    lesson = response.json()
+    lesson_id = lesson['id']
+    assert lesson['cover_metadata']['intro_duration_seconds'] == 5
+    assert lesson['cover_metadata']['intro_enabled'] is True
+    assert lesson['cover_metadata']['publication_time'] == '06:30:00'
+    upload_response = client.post(f'/api/learning/lessons/{lesson_id}/videos', headers=auth_headers['admin'],
+                                  files={'file': ('pilot.mp3', b'ID3\x04\x00\x00\x00\x00\x00\x00fake-pilot-audio', 'audio/mpeg')})
+    assert upload_response.status_code == 201, upload_response.text
+    uploaded = upload_response.json()
+    client.patch(f"/api/learning/videos/{uploaded['id']}", headers=auth_headers['admin'],
+                 json={'source_url': 'https://example.test/verified-by-admin', 'source_link_label': 'Original source'})
+    blocked = client.post(f'/api/learning/lessons/{lesson_id}/publish', headers=auth_headers['admin'])
+    assert blocked.status_code == 409
+    assert 'rights' in blocked.json()['detail']
+    updated = client.put(f'/api/learning/lessons/{lesson_id}', headers=auth_headers['admin'],
+                         json={'cover_metadata': {**PILOT_COVER, 'rights_status': 'cleared'}})
+    assert updated.status_code == 200
+    assert updated.json()['segments'] == lesson['segments']
+    assert client.post(f'/api/learning/lessons/{lesson_id}/publish', headers=auth_headers['admin']).status_code == 200
+    for public in (client.get(f'/api/learning/lessons/{lesson_id}').json(),
+                   client.get('/api/learning/lessons').json()[0],
+                   client.get(f'/api/learning/lessons/{lesson_id}', headers=auth_headers['learner']).json()):
+        assert public['cover_metadata']['publisher'] == 'ICI Breizh Izel'
+        assert 'rights_status' not in public['cover_metadata']
+        assert 'copyright_holder' not in public['cover_metadata']
+        assert 'Internal test holder' not in str(public)
+    admin = client.get(f'/api/learning/lessons/{lesson_id}', headers=auth_headers['admin']).json()
+    assert admin['cover_metadata']['rights_status'] == 'cleared'
+    assert admin['cover_metadata']['copyright_holder'] == 'Internal test holder'
+    changed = client.put(f'/api/learning/lessons/{lesson_id}', headers=auth_headers['admin'], json={'title': 'An taouareg'})
+    assert changed.json()['cover_metadata'] == admin['cover_metadata']
+
+
+@pytest.mark.parametrize('metadata', [
+    {'extract_start_seconds': 10, 'extract_end_seconds': 5},
+    {'intro_duration_seconds': -1}, {'intro_duration_seconds': 301},
+    {'publication_date': 'not-a-date'}, {'publication_time': '25:30'},
+    {'source_type': 'unknown'}, {'rights_status': 'assumed'},
+])
+def test_invalid_cover_metadata_is_rejected(client, auth_headers, metadata):
+    response = client.post('/api/learning/lessons', headers=auth_headers['admin'],
+                           json={**LESSON_PAYLOAD, 'cover_metadata': metadata})
+    assert response.status_code == 422
+
+
+def test_legacy_cover_stays_optional(client, auth_headers):
+    lesson = client.post('/api/learning/lessons', headers=auth_headers['admin'], json=LESSON_PAYLOAD).json()
+    assert lesson['cover_metadata'] is None
+    updated = client.put(f"/api/learning/lessons/{lesson['id']}", headers=auth_headers['admin'],
+                         json={'cover_metadata': {'intro_enabled': False, 'intro_duration_seconds': 0}})
+    assert updated.json()['cover_metadata']['intro_enabled'] is False
+    cleared = client.put(f"/api/learning/lessons/{lesson['id']}", headers=auth_headers['admin'],
+                         json={'cover_metadata': None})
+    assert cleared.json()['cover_metadata'] is None
 
 
 def test_lesson_writes_require_an_admin(client, auth_headers):

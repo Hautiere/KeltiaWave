@@ -346,3 +346,18 @@ l’origine frontend, pages Portal/Komz/Listen/Record, et refus 401 de
 `/api/audios/mine` sans session. Vérifier les comptes et les volumes avant/après.
 La réception d’un audio approuvé doit le conserver dans le compte personnel et
 l’inclure dans le corpus approuvé.
+
+## Essai Live mobile au microphone
+
+La vue mobile de Live propose un mode expérimental utilisant `getUserMedia`
+(microphone), avec autorisation du navigateur. La vue ordinateur conserve
+`getDisplayMedia` pour choisir un onglet ou une application et partager son son.
+Les deux modes utilisent le même serveur Live et le même protocole audio.
+
+Test sur téléphone : ouvrir Live en HTTPS, choisir la langue du son, autoriser
+le micro, puis parler ou diffuser un audio sur haut-parleur. Commencer avec un
+autre appareil comme source sonore, en gardant Live affiché. Tester ensuite une
+application du même téléphone : le navigateur ou le système peut suspendre le
+micro en arrière-plan, donc ce fonctionnement reste à vérifier par appareil.
+Arrêter Live et vérifier que l’indicateur microphone du téléphone s’éteint.
+Le micro n’est jamais renvoyé vers le haut-parleur par Live.

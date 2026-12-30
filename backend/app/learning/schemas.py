@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime, time
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_serializer, model_validator
 
 from .models import LearningLessonStatus
 
@@ -158,11 +159,40 @@ class LearningGrammarRead(LearningGrammarWrite):
     id: int
 
 
+class LearningCoverMetadata(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    title_en: str | None = Field(default=None, max_length=200)
+    title_fr: str | None = Field(default=None, max_length=200)
+    source_type: Literal["podcast", "radio", "video", "documentary", "interview_extract", "original_content"] | None = None
+    publisher: str | None = Field(default=None, max_length=200)
+    programme: str | None = Field(default=None, max_length=200)
+    publication_date: date | None = None
+    publication_time: time | None = None
+    author: str | None = Field(default=None, max_length=200)
+    reporter: str | None = Field(default=None, max_length=200)
+    contributors: str | None = Field(default=None, max_length=1000)
+    extract_start_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    extract_end_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    copyright_holder: str | None = Field(default=None, max_length=200)
+    rights_status: Literal["unverified", "cleared", "restricted"] | None = None
+    intro_enabled: bool = True
+    intro_duration_seconds: int = Field(default=5, ge=0, le=300)
+
+    @model_validator(mode="after")
+    def validate_extract(self):
+        if (self.extract_start_seconds is not None and self.extract_end_seconds is not None
+                and self.extract_end_seconds <= self.extract_start_seconds):
+            raise ValueError("extract_end_seconds must be after extract_start_seconds")
+        return self
+
+
 class LearningLessonBase(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     level: str = Field(min_length=1, max_length=20)
     domain: str = Field(min_length=1, max_length=100)
     description: str = Field(default="", max_length=5000)
+    cover_metadata: LearningCoverMetadata | None = None
 
     @field_validator("title", "level", "domain")
     @classmethod
@@ -189,6 +219,7 @@ class LearningLessonUpdate(BaseModel):
     level: str | None = Field(default=None, min_length=1, max_length=20)
     domain: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = Field(default=None, max_length=5000)
+    cover_metadata: LearningCoverMetadata | None = None
     segments: list[LearningSegmentWrite] | None = None
     vocabulary: list[LearningVocabularyWrite] | None = None
     grammar: list[LearningGrammarWrite] | None = None
@@ -211,6 +242,7 @@ class LearningLessonUpdate(BaseModel):
 
 class LearningLessonRead(LearningLessonBase):
     model_config = ConfigDict(from_attributes=True)
+    _hide_internal_credits: bool = PrivateAttr(default=False)
 
     id: int
     status: LearningLessonStatus
@@ -223,6 +255,14 @@ class LearningLessonRead(LearningLessonBase):
     segments: list[LearningSegmentRead] = Field(default_factory=list)
     vocabulary: list[LearningVocabularyRead] = Field(default_factory=list)
     grammar: list[LearningGrammarRead] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def serialize_credits(self, handler):
+        data = handler(self)
+        if self._hide_internal_credits and data.get("cover_metadata"):
+            data["cover_metadata"].pop("copyright_holder", None)
+            data["cover_metadata"].pop("rights_status", None)
+        return data
 
 
 class LearningProgressWrite(BaseModel):

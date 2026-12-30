@@ -21,6 +21,7 @@ class LearningLesson(Base):
     level = Column(String(20), nullable=False)
     domain = Column(String(100), nullable=False)
     description = Column(Text, nullable=False, default="")
+    cover_metadata = Column(JSON, nullable=True)
     status = Column(
         Enum(LearningLessonStatus, native_enum=False),
         nullable=False,

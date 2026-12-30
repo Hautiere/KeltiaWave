@@ -135,3 +135,54 @@ exercices ont été retirés. La recherche du catalogue dispose d’une barre d�
 alignée à droite sur ordinateur et pleine largeur sur mobile. Ces ajustements
 concernent la présentation ; ils n’ajoutent pas le corpus gallois à Play. Le lot
 de références galloises appartient à Speak/Listen, dans `apps/corpus`.
+
+## Couverture dynamique Play
+
+La couverture et les crédits pendant la leçon utilisent le composant responsive
+`lesson-cover.component.*`, avec la jaquette et le titre existants. L’URL et le
+libellé de la source restent ceux du média (`LearningVideo`) ; ils ne sont pas
+dupliqués dans les crédits. EN/FR sont des titres de traduction facultatifs,
+distincts des traductions des segments pédagogiques.
+
+Le style commun des jaquettes suit la référence visuelle fournie : image large
+aux angles arrondis, panneau central vert sombre translucide, texte centré,
+traduction française plus petite en gris italique et bouton de démarrage vert
+en pilule. Pendant l’introduction, la jaquette occupe toute la largeur ; le
+lecteur reste monté mais masqué, puis retrouve sa disposition habituelle dès
+le démarrage. Sur mobile, le panneau grandit avec son contenu sans le couper.
+
+La section repliable **Source et crédits** de l’administration enregistre les
+références, participants, temps d’extrait et paramètres d’introduction dans
+`LearningLesson.cover_metadata`. Les temps d’extrait décrivent l’original ; ils
+ne modifient ni la lecture du fichier préparé, ni les sous-titres ou les trous.
+L’introduction dure 5 secondes par défaut, peut être désactivée ou réglée de
+0 à 300 secondes, et propose démarrage immédiat, pause et reprise. Ouvrir la
+source met la progression automatique et le média en pause ; changer d’onglet
+suspend aussi le compte à rebours. Les navigateurs peuvent demander une action
+manuelle pour lancer le son après le décompte.
+
+Migration additive : `20261230_07`, après `20260822_06`, ajoute une colonne JSON
+nullable, sans transformer les anciennes leçons. Appliquer `alembic upgrade head`
+depuis `backend` avec l’environnement habituel avant de démarrer la nouvelle
+version du backend. Le downgrade retire uniquement ces nouvelles métadonnées.
+Aucune nouvelle dépendance n’est nécessaire.
+
+Le titulaire des droits et leur statut sont internes : les lectures publiques
+et apprenant les masquent, les lectures admin les conservent. La publication
+d’une source tierce explicitement déclarée exige un éditeur, une URL source et
+le statut « Droits vérifiés ». Ce statut doit être renseigné après vérification
+humaine ; une date, un lien ou une transcription ne constituent pas une autorisation.
+Les leçons anciennes sans ces métadonnées restent compatibles.
+
+Pilote : **An taouareg**, B2, « The peat bog / La tourbière ». Les références
+ICI Breizh Izel / Keleier / 22.12.2026 / 06:30 de la spécification sont utilisées
+comme données de test, pas injectées dans le catalogue. Le pilote n’a pas été
+retrouvé dans le catalogue public local consulté. Confirmer l’extrait exact,
+les références, les participants et les droits avant toute publication.
+
+Tests ciblés :
+
+```bash
+backend/.venv/bin/python -m pytest backend/tests/test_learning_api.py backend/tests/test_learning_cover_migration.py -q
+npm run build:learning
+```

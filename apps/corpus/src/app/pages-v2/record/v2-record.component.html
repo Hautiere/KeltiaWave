@@ -91,11 +91,26 @@
           <div class="panel-heading"><span class="panel-mark green">●</span><h2>{{ copy.record }}</h2></div>
           <button class="record-orb" type="button" [class.recording]="isRecording" [disabled]="submitting || assessing" (click)="isRecording ? stopRecording() : startRecording()" [attr.aria-label]="isRecording ? ('record.stop' | t) : ('record.button' | t)"><span *ngIf="isRecording" aria-hidden="true">■</span><img *ngIf="!isRecording" src="/assets/brand/brezhoneg-fanch-triskell-transparent.png" alt="" aria-hidden="true"></button>
           <strong class="record-time">{{ mmss(durationSec) }} / 02:00</strong><small class="record-hint">{{ isRecording ? ('record.stop' | t) : ('record.button' | t) }}</small>
+        <section class="transcript-card" aria-labelledby="transcript-title" [attr.aria-busy]="transcript.loading">
+          <header><h3 id="transcript-title">{{ transcriptCopy.title }}</h3><span>{{ corpusLanguage === 'br' ? transcriptCopy.engine : 'Wav2Vec2' }}</span></header>
+          <div aria-live="polite" aria-atomic="true">
+            <p class="transcript-status" *ngIf="!blobUrl && !isRecording">{{ transcriptCopy.ready }}</p>
+            <p class="transcript-status" *ngIf="isRecording && !displayedTranscript && !liveTranscript.failed">{{ transcriptCopy.listening }}</p>
+            <p class="transcript-status" *ngIf="isRecording && liveTranscript.failed">{{ transcriptCopy.fallback }}</p>
+            <p class="transcript-status" *ngIf="transcript.loading">{{ transcriptCopy.loading }}</p>
+            <p class="transcript-text" *ngIf="displayedTranscript" [attr.lang]="corpusLanguage">{{ displayedTranscript }}</p>
+            <p class="transcript-status" *ngIf="blobUrl && !transcript.loading && !displayedTranscript && !transcript.failed">{{ transcriptCopy.empty }}</p>
+            <p class="transcript-status" *ngIf="transcript.failed">{{ transcriptCopy.error }}</p>
+          </div>
+          <button type="button" class="btn ghost" *ngIf="transcript.failed" (click)="retryTranscription()" [disabled]="assessing || submitting">{{ transcriptCopy.retry }}</button>
+          <small *ngIf="displayedTranscript">{{ transcriptCopy.help }}</small>
+        </section>
         </section>
       </div>
       <section class="compare-card" *ngIf="blobUrl">
         <h2>{{ copy.compare }}</h2>
         <div class="compare-row"><button class="compare-play own-voice" type="button" (click)="playRecorded()" [attr.aria-label]="copy.record">▶</button><audio #recordedPreview [src]="blobUrl" controls preload="metadata" (error)="onRecordedAudioError()"></audio><strong>{{ auth.user()?.display_name?.trim() || 'Inconnu' }}</strong></div>
+
         <p class="panel-note" *ngIf="referenceAudio && !rhythmAssessment">{{ copy.referenceAfterScore }}</p>
         <p class="panel-note" *ngIf="!referenceAudio">{{ copy.noAudio }}</p>
         <div class="assessment-actions" *ngIf="referenceAudio"><button type="button" (click)="assessPronunciation()" [disabled]="assessing || submitting">{{ assessing ? copy.assessing : copy.assess }}</button><p>{{ copy.scoreHelp }}</p></div>
@@ -107,7 +122,6 @@
             <div class="score-item"><span>{{ copy.hfLabel }} <small>30 %</small></span><strong>{{ hfSimilarity === null ? '—' : hfSimilarity }}<small *ngIf="hfSimilarity !== null"> / 100</small></strong></div>
           </div>
           <p class="score-details">{{ copy.paceLabel }} : {{ rhythm.pace }} / 100 · {{ copy.pauseLabel }} : {{ rhythm.pauses }} / 100 · {{ copy.emphasisLabel }} : {{ rhythm.emphasis }} / 100</p>
-          <p class="score-details" *ngIf="score !== null">{{ copy.recognized }} : « {{ recognizedText }} »</p>
           <p class="score-details">{{ copy.hfHelp }}</p>
           <p class="score-details">{{ copy.rhythmHelp }}</p>
         </section>

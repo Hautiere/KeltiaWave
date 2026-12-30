@@ -67,12 +67,32 @@ export interface LearningVideoDto {
   position: number;
 }
 
+export interface LessonCoverMetadata {
+  title_en?: string | null;
+  title_fr?: string | null;
+  source_type?: 'podcast' | 'radio' | 'video' | 'documentary' | 'interview_extract' | 'original_content' | null;
+  publisher?: string | null;
+  programme?: string | null;
+  publication_date?: string | null;
+  publication_time?: string | null;
+  author?: string | null;
+  reporter?: string | null;
+  contributors?: string | null;
+  extract_start_seconds?: number | null;
+  extract_end_seconds?: number | null;
+  copyright_holder?: string | null;
+  rights_status?: 'unverified' | 'cleared' | 'restricted' | null;
+  intro_enabled?: boolean;
+  intro_duration_seconds?: number;
+}
+
 export interface LearningLessonDto {
   id: number;
   title: string;
   level: string;
   domain: string;
   description: string;
+  cover_metadata?: LessonCoverMetadata | null;
   status: 'draft' | 'published' | 'archived';
   created_by_id: number;
   published_at: string | null;
@@ -88,6 +108,7 @@ export interface LearningLessonWrite {
   level: string;
   domain: string;
   description: string;
+  cover_metadata?: LessonCoverMetadata | null;
   segments: LearningSegmentPayload[];
   vocabulary: LearningVocabularyPayload[];
   grammar: LearningGrammarPayload[];

@@ -101,7 +101,7 @@
     <li [class.current]="screen === 'result'"><b>4</b><span>{{ t('result') }}</span></li>
   </ol>
 
-  <section class="workspace" *ngIf="screen !== 'catalog' && screen !== 'progression' && screen !== 'profiles'" [class.player-layout]="screen === 'exercise' || screen === 'correction'" [class.result-layout]="screen === 'result'">
+  <section class="workspace" *ngIf="screen !== 'catalog' && screen !== 'progression' && screen !== 'profiles'" [class.intro-layout]="screen === 'intro'" [class.player-layout]="screen === 'exercise' || screen === 'correction'" [class.result-layout]="screen === 'result'">
     <article #mediaCard class="media-card">
       <div #videoShell class="video-shell" [class.empty]="!videoUrl" [class.audio-shell]="activeMediaIsAudio" [style.background-image]="activeMediaIsAudio && activeCoverUrl ? 'url(' + activeCoverUrl + ')' : null">
         <video *ngIf="!activeMediaIsAudio" #lessonVideo controls preload="metadata" [src]="videoUrl || null" (play)="handleVideoPlay()" (timeupdate)="syncExercisePageWithVideo($event)" (loadedmetadata)="videoMetadataLoaded()"></video>
@@ -125,16 +125,12 @@
       </div>
       <div class="media-actions">
         <div class="subtitle-language-buttons" *ngIf="screen === 'result' && videoUrl"><button class="file-button subtitle-toggle" type="button" [class.active]="subtitleLanguage === 'br'" (click)="toggleSubtitles('br')">{{ t('gameSubtitles') }} BR</button><button class="file-button subtitle-toggle" type="button" *ngIf="hasFrenchSubtitles" [class.active]="subtitleLanguage === 'fr'" (click)="toggleSubtitles('fr')">{{ t('gameSubtitles') }} FR</button></div>
-        <a class="original-link" *ngIf="activeSourceUrl" [href]="activeSourceUrl" target="_blank" rel="noopener noreferrer">↗ {{ activeSourceLinkLabel || t('sourceOriginal') }}</a>
+        <app-lesson-cover [creditsOnly]="true" [metadata]="activeLesson.cover_metadata ?? null" [sourceUrl]="activeSourceUrl" [sourceLabel]="activeSourceLinkLabel" [language]="uiLanguage" (sourceOpened)="pauseForSource()"></app-lesson-cover>
       </div>
       <small class="file-name" *ngIf="videoName">{{ videoName }}</small>
     </article>
 
-    <article class="lesson-card" *ngIf="screen === 'intro'">
-      <span class="level">{{ t('gameLevel') }} {{ activeLesson.level }}</span><h2>{{ activeLesson.title }}</h2><p>{{ activeLesson.description }}</p>
-      <dl><div><dt>{{ t('duration') }}</dt><dd>{{ activeLesson.duration }}</dd></div><div><dt>{{ t('theme') }}</dt><dd>{{ activeLesson.theme }}</dd></div><div><dt>{{ t('questions') }}</dt><dd>{{ blanks.length }} {{ t('words') }}</dd></div></dl>
-      <button class="primary" type="button" (click)="startLesson()">{{ t('start') }}</button>
-    </article>
+    <app-lesson-cover #introCover *ngIf="screen === 'intro'" [title]="activeLesson.title" [level]="activeLesson.level" [description]="activeLesson.description" [image]="activeCoverUrl" [metadata]="activeLesson.cover_metadata ?? null" [sourceUrl]="activeSourceUrl" [sourceLabel]="activeSourceLinkLabel" [language]="uiLanguage" (start)="startLesson()" (sourceOpened)="pauseForSource()"></app-lesson-cover>
 
     <article class="exercise-card" *ngIf="screen === 'exercise' || screen === 'correction'" [style.height.px]="playerPanelHeight || null">
       <div class="card-title"><div><span class="level">{{ activeLesson.level }}</span><h2>{{ activeLesson.title }}</h2></div><span *ngIf="exercisePageCount > 1">{{ t('gamePage') }} {{ exercisePage + 1 }} / {{ exercisePageCount }}</span></div>
@@ -204,8 +200,19 @@
         <label class="field"><span>{{ adminT('title') }}</span><input [(ngModel)]="adminTitle"></label>
         <div class="field-row"><label class="field"><span>{{ adminT('level') }}</span><select [(ngModel)]="adminLevel"><option *ngFor="let level of levels" [value]="level">{{ level }}</option></select></label><label class="field"><span>{{ adminT('theme') }}</span><input [(ngModel)]="adminTheme"></label></div>
         <label class="field"><span>{{ adminT('description') }}</span><textarea rows="3" [(ngModel)]="adminDescription"></textarea></label>
-        <div class="field-row media-metadata-row"><label class="field"><span>{{ adminT('mediaDuration') }}</span><input [(ngModel)]="adminDuration" placeholder="Ex. 2:15 ou 135"><small>{{ adminT('durationHelp') }}</small></label><label class="field"><span>{{ adminT('sourceUrl') }}</span><input type="url" [(ngModel)]="adminSourceUrl" placeholder="https://…"><small>{{ adminT('sourceHelp') }}</small></label></div>
-        <label class="field"><span>{{ adminT('sourceLabel') }}</span><input [(ngModel)]="adminSourceLinkLabel" [placeholder]="t('sourceOriginal')" maxlength="120"><small>{{ adminT('sourceLabelHelp') }}</small></label>
+        <label class="field"><span>{{ adminT('mediaDuration') }}</span><input [(ngModel)]="adminDuration" placeholder="Ex. 2:15 ou 135"><small>{{ adminT('durationHelp') }}</small></label>
+        <details class="source-credits-admin">
+          <summary>{{ coverLabel('section') }}</summary>
+          <p>{{ coverLabel('help') }}</p>
+          <label class="field"><span>{{ coverLabel('source_type') }}</span><select [(ngModel)]="adminCover.source_type"><option [ngValue]="null">—</option><option *ngFor="let kind of sourceTypes" [ngValue]="kind">{{ coverLabel(kind) }}</option></select></label>
+          <div class="field-row"><label class="field" *ngFor="let field of coverFields"><span>{{ coverLabel(field.key) }}</span><input [type]="field.type" [(ngModel)]="adminCover[field.key]" [attr.maxlength]="field.key === 'contributors' ? 1000 : 200"></label></div>
+          <label class="field"><span>{{ adminT('sourceUrl') }}</span><input type="url" [(ngModel)]="adminSourceUrl" placeholder="https://…"></label>
+          <label class="field"><span>{{ adminT('sourceLabel') }}</span><input [(ngModel)]="adminSourceLinkLabel" [placeholder]="t('sourceOriginal')" maxlength="120"></label>
+          <div class="field-row"><label class="field"><span>{{ coverLabel('extract_start') }}</span><input type="number" min="0" step="0.1" [(ngModel)]="adminCover.extract_start_seconds"></label><label class="field"><span>{{ coverLabel('extract_end') }}</span><input type="number" min="0" step="0.1" [(ngModel)]="adminCover.extract_end_seconds"></label></div>
+          <label class="field"><span>{{ coverLabel('rights_status') }}</span><select [(ngModel)]="adminCover.rights_status"><option [ngValue]="null">—</option><option *ngFor="let status of ['unverified', 'cleared', 'restricted']" [ngValue]="status">{{ coverLabel(status) }}</option></select></label>
+          <label><input type="checkbox" [(ngModel)]="adminCover.intro_enabled"> {{ coverLabel('intro_enabled') }}</label>
+          <label class="field"><span>{{ coverLabel('intro_duration') }}</span><input type="number" min="0" max="300" step="1" [(ngModel)]="adminCover.intro_duration_seconds"></label>
+        </details>
         <div class="media-upload-grid">
           <label class="upload-zone"><input type="file" accept="video/mp4,video/webm,video/quicktime,audio/mpeg,.mp3" (change)="selectVideo($event)"><b>{{ videoName || adminT('chooseMedia') }}</b><small>MP4, WebM, MOV ou MP3</small></label>
           <label class="upload-zone cover-upload"><input type="file" accept="image/jpeg,image/png,image/webp" (change)="selectCover($event)"><span class="cover-preview" *ngIf="coverPreviewUrl" [style.background-image]="'url(' + coverPreviewUrl + ')'" aria-hidden="true"></span><b>{{ coverFile?.name || uploadedCoverName || adminT('chooseCover') }}</b><small>JPG, PNG ou WebP · 8 Mo maximum</small></label>

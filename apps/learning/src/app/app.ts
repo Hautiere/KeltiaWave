@@ -1,11 +1,12 @@
 import { mobileLabel } from '../../../shared/mobile-tools';
 import { MobileNavigationComponent } from './mobile-navigation.component';
 import { GAME_COPY } from './game-copy';
+import { LessonCoverComponent } from './lesson-cover.component';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { LearningApiService, LearningLessonDto, LearningLessonWrite, LearningProgressDto } from './learning-api.service';
+import { LearningApiService, LearningLessonDto, LearningLessonWrite, LearningProgressDto, LessonCoverMetadata } from './learning-api.service';
 
 type AppMode = 'learn' | 'admin';
 type Screen = 'catalog' | 'intro' | 'exercise' | 'correction' | 'result' | 'progression' | 'profiles';
@@ -18,7 +19,7 @@ interface PlayerPart { text?: string; blank?: Blank; }
 interface LessonSegment { id: number; start: number; end: number; parts: PlayerPart[]; translation?: string; }
 interface VocabularyItem { word: string; translation: string; example: string; }
 interface GrammarItem { title: string; explanation: string; example: string; translation: string; }
-interface Lesson { title: string; level: string; duration: string; theme: string; description: string; segments: LessonSegment[]; vocabulary: VocabularyItem[]; grammar: GrammarItem[]; }
+interface Lesson { title: string; level: string; duration: string; theme: string; description: string; cover_metadata?: LessonCoverMetadata | null; segments: LessonSegment[]; vocabulary: VocabularyItem[]; grammar: GrammarItem[]; }
 interface AdminToken { id: string; text: string; kind: TokenKind; selected: boolean; acceptedVariants: string; acceptMutations: boolean; }
 interface AdminSegment { id: number; start: number; end: number; tokens: AdminToken[]; translation: string; }
 interface CatalogLesson { id?: number; title: string; level: string; theme: string; duration: string; durationSeconds: number | null; questions: number; status: string; progress: number; visual: string; thumbnail?: string; source?: LearningLessonDto; }
@@ -27,7 +28,7 @@ interface StoredProgress { lessonId: number; status: 'started' | 'completed'; be
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, MobileNavigationComponent],
+  imports: [CommonModule, FormsModule, MobileNavigationComponent, LessonCoverComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -40,6 +41,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     ? 'https://staging.keltiawave.com/'
     : 'https://keltiawave.com/';
   @ViewChild('lessonVideo') private lessonVideo?: ElementRef<HTMLMediaElement>;
+  @ViewChild('introCover') private introCover?: LessonCoverComponent;
   @ViewChild('videoShell') private videoShell?: ElementRef<HTMLElement>;
   @ViewChild('mediaCard') private mediaCard?: ElementRef<HTMLElement>;
   @ViewChild('transcriptScroll') private transcriptScroll?: ElementRef<HTMLElement>;
@@ -129,6 +131,31 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
   adminDuration = '';
   adminSourceUrl = '';
   adminSourceLinkLabel = '';
+  adminCover: LessonCoverMetadata = { intro_enabled: true, intro_duration_seconds: 5 };
+  readonly sourceTypes = ['podcast', 'radio', 'video', 'documentary', 'interview_extract', 'original_content'] as const;
+  readonly coverFields: { key: keyof LessonCoverMetadata; type: string }[] = [
+    { key: 'title_en', type: 'text' }, { key: 'title_fr', type: 'text' },
+    { key: 'publisher', type: 'text' }, { key: 'programme', type: 'text' },
+    { key: 'publication_date', type: 'date' }, { key: 'publication_time', type: 'time' },
+    { key: 'author', type: 'text' }, { key: 'reporter', type: 'text' },
+    { key: 'contributors', type: 'text' }, { key: 'copyright_holder', type: 'text' },
+  ];
+  coverLabel(key: string): string {
+    const labels: Record<string, [string, string, string]> = {
+      section: ['Source et crédits', 'Mammenn ha kreditoù', 'Source & Credits'],
+      title_en: ['Titre anglais', 'Titl saoznek', 'English title'], title_fr: ['Titre français', 'Titl gallek', 'French title'],
+      source_type: ['Type de source', 'Doare mammenn', 'Source type'], publisher: ['Éditeur / diffuseur', 'Embanner / skigner', 'Publisher'], programme: ['Émission', 'Abadenn', 'Programme'],
+      publication_date: ['Date de publication', 'Deiziad embann', 'Publication date'], publication_time: ['Heure de publication', 'Eur embann', 'Publication time'],
+      author: ['Auteur', 'Aozer', 'Author'], reporter: ['Journaliste', 'Kazetenner', 'Reporter'], contributors: ['Contributions', 'Kenlabourerien', 'Contributors'],
+      copyright_holder: ['Titulaire des droits (interne)', 'Perc’henn ar gwirioù (diabarzh)', 'Copyright holder (internal)'], rights_status: ['Droits d’utilisation (interne)', 'Gwirioù implij (diabarzh)', 'Usage rights (internal)'],
+      unverified: ['À vérifier', 'Da wiriañ', 'Unverified'], cleared: ['Droits vérifiés', 'Gwirioù gwiriekaet', 'Rights verified'], restricted: ['Utilisation restreinte', 'Implij strishaet', 'Restricted use'],
+      extract_start: ['Début dans la source (secondes)', 'Deroù er vammenn (eilennoù)', 'Extract start in source (seconds)'], extract_end: ['Fin dans la source (secondes)', 'Fin er vammenn (eilennoù)', 'Extract end in source (seconds)'],
+      intro_enabled: ['Introduction activée', 'Digoradur gweredekaet', 'Intro enabled'], intro_duration: ['Durée de l’introduction (secondes)', 'Padelezh an digoradur (eilennoù)', 'Intro duration (seconds)'],
+      help: ['Références facultatives : ne rien inventer. Vérifier la source et les droits avant publication. Les temps d’extrait décrivent la source et ne recalent pas le média.', 'Mammennoù diret : na ijinit netra. Gwiriañ ar vammenn hag ar gwirioù a-raok embann. Ne gemm ket an amzerioù al lenner.', 'Optional references: never invent them. Verify source and rights before publication. Extract times describe the source and do not retime the media.'],
+      podcast: ['Podcast', 'Podkast', 'Podcast'], radio: ['Radio', 'Radio', 'Radio'], video: ['Vidéo', 'Video', 'Video'], documentary: ['Documentaire', 'Teulfilm', 'Documentary'], interview_extract: ['Extrait d’entretien', 'Tamm atersadenn', 'Interview extract'], original_content: ['Contenu original', 'Endalc’had orin', 'Original content'],
+    };
+    return labels[key]?.[{ fr: 0, br: 1, en: 2 }[this.uiLanguage]] ?? key;
+  }
   transcriptText = '';
   transcriptFileName = '';
   adminSegments: AdminSegment[] = [];
@@ -407,8 +434,10 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
 
   startLesson(): void {
     if (!this.beginLesson()) return;
-    void this.lessonVideo?.nativeElement.play();
+    void this.lessonVideo?.nativeElement.play()?.catch(() => { /* Browser may require manual playback. */ });
   }
+
+  pauseForSource(): void { this.introCover?.pause(); this.lessonVideo?.nativeElement.pause(); }
 
   handleVideoPlay(): void {
     if (this.screen === 'intro') this.beginLesson();
@@ -552,6 +581,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminDuration = lesson.videos[0]?.duration_seconds === null || lesson.videos[0]?.duration_seconds === undefined ? '' : this.formatTime(lesson.videos[0].duration_seconds);
     this.adminSourceUrl = lesson.videos[0]?.source_url ?? '';
     this.adminSourceLinkLabel = lesson.videos[0]?.source_link_label ?? '';
+    this.adminCover = { intro_enabled: true, intro_duration_seconds: 5, ...lesson.cover_metadata };
     this.adminSegments = lesson.segments.map((segment, index) => {
       const tokens = this.tokenize(segment.text, index);
       const blanksByPosition = new Map(segment.blanks.map((blank) => [blank.position, blank]));
@@ -616,6 +646,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminDuration = '';
     this.adminSourceUrl = '';
     this.adminSourceLinkLabel = '';
+    this.adminCover = { intro_enabled: true, intro_duration_seconds: 5 };
     this.transcriptText = '';
     this.transcriptFileName = '';
     this.adminSegments = [];
@@ -759,6 +790,8 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     if (!this.adminSegments.length) { this.adminError = 'Analyse d’abord une transcription.'; return; }
     if (!this.selectedAdminTokens.length) { this.adminError = 'Sélectionne au moins un mot à masquer.'; return; }
     this.activeLesson = this.lessonFromAdmin();
+    this.activeSourceUrl = this.adminSourceUrl.trim();
+    this.activeSourceLinkLabel = this.adminSourceLinkLabel.trim();
     this.resetAnswers(); this.mode = 'learn'; this.screen = 'intro';
     window.history.pushState({}, '', '/');
     this.schedulePlayerHeightSync();
@@ -768,7 +801,8 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminError = '';
     if (!this.adminSegments.length || !this.selectedAdminTokens.length) { this.adminError = 'Il faut une transcription et au moins un trou avant l’export.'; return; }
     const lesson = this.lessonFromAdmin();
-    const payload = { version: 1, video: this.videoName || null, ...lesson, segments: lesson.segments.map((segment) => ({ id: segment.id, start: segment.start, end: segment.end, translation: segment.translation, parts: segment.parts.map((part) => part.blank ? { blank: { answer: part.blank.answer, accepted: part.blank.accepted } } : { text: part.text }) })) };
+    const { copyright_holder, rights_status, ...publicCredits } = lesson.cover_metadata ?? {};
+    const payload = { version: 1, video: this.videoName || null, ...lesson, cover_metadata: publicCredits, segments: lesson.segments.map((segment) => ({ id: segment.id, start: segment.start, end: segment.end, translation: segment.translation, parts: segment.parts.map((part) => part.blank ? { blank: { answer: part.blank.answer, accepted: part.blank.accepted } } : { text: part.text }) })) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = `${this.slugify(this.adminTitle || 'lecon')}.json`; anchor.click();
     URL.revokeObjectURL(url); this.adminMessage = 'Le fichier JSON a été exporté.';
@@ -815,6 +849,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     return {
       title: this.adminTitle.trim() || 'Leçon sans titre', level: this.adminLevel, duration: this.videoName ? 'Vidéo locale' : 'Durée inconnue',
       theme: this.adminTheme.trim() || 'Non classé', description: this.adminDescription.trim(),
+      cover_metadata: this.coverPayload(),
       segments: this.adminSegments.map((segment) => ({ id: segment.id, start: segment.start, end: segment.end, translation: segment.translation.trim(), parts: segment.tokens.map((token) => token.selected ? { blank: this.blank(`segment-${segment.id}-${token.id}`, token.text, [], segment.start, segment.end) } : { text: token.text }) })),
       vocabulary: this.adminVocabulary.filter((item) => item.word.trim() && item.translation.trim()).map((item) => ({ word: item.word.trim(), translation: item.translation.trim(), example: item.example.trim() })),
       grammar: this.adminGrammar.title.trim() ? [{ title: this.adminGrammar.title.trim(), explanation: this.adminGrammar.explanation.trim(), example: this.adminGrammar.example.trim(), translation: this.adminGrammar.translation.trim() }] : [],
@@ -843,6 +878,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
       level: this.adminLevel,
       domain: this.adminTheme.trim() || 'Non classé',
       description: this.adminDescription.trim(),
+      cover_metadata: this.coverPayload(),
       segments: this.adminSegments.map((segment, segmentIndex) => {
         let offset = 0;
         const blanks = segment.tokens.flatMap((token) => {
@@ -877,6 +913,12 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     };
   }
 
+  private coverPayload(): LessonCoverMetadata {
+    return Object.fromEntries(Object.entries(this.adminCover)
+      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+      .filter(([, value]) => value !== '' && value !== null && value !== undefined));
+  }
+
   private lessonFromApi(source: LearningLessonDto): Lesson {
     const duration = source.videos[0]?.duration_seconds;
     return {
@@ -884,6 +926,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
       level: source.level,
       theme: source.domain,
       description: source.description,
+      cover_metadata: source.cover_metadata,
       duration: duration === null || duration === undefined ? 'Durée inconnue' : this.formatTime(duration),
       segments: source.segments.map((segment) => {
         const parts: PlayerPart[] = [];

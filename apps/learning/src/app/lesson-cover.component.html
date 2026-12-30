@@ -1,0 +1,24 @@
+<ng-template #credits>
+  <p class="source-kind" *ngIf="sourceType">{{ sourceType }}</p>
+  <p class="source-publisher" *ngIf="metadata?.publisher || metadata?.programme"><span *ngIf="metadata?.publisher">{{ metadata?.publisher }}</span><span *ngIf="metadata?.publisher && metadata?.programme"> · </span>{{ metadata?.programme }}</p>
+  <p class="published" *ngIf="metadata?.publication_date || metadata?.publication_time"><span *ngIf="metadata?.publication_date">{{ metadata?.publication_date | date:'dd.MM.yyyy' }}</span><span *ngIf="metadata?.publication_date && metadata?.publication_time"> · </span>{{ metadata?.publication_time?.slice(0, 5) }}</p>
+  <p *ngIf="metadata?.author">{{ copy.author }} : {{ metadata?.author }}</p>
+  <p *ngIf="metadata?.reporter">{{ copy.reporter }} : {{ metadata?.reporter }}</p>
+  <p *ngIf="metadata?.contributors">{{ copy.contributors }} : {{ metadata?.contributors }}</p>
+  <p class="adapted">{{ copy.adapted }}</p>
+  <a *ngIf="safeSourceUrl" [href]="safeSourceUrl" target="_blank" rel="noopener noreferrer" (click)="openSource()">{{ sourceLabel || copy.source }} ↗</a>
+</ng-template>
+
+<details class="credits" *ngIf="creditsOnly && hasCredits"><summary>{{ copy.credits }}</summary><div><ng-container *ngTemplateOutlet="credits"></ng-container></div></details>
+
+<article *ngIf="!creditsOnly" class="cover" [class.has-image]="!!image" [style.background-image]="image ? 'url(' + image + ')' : null">
+  <div class="cover-content">
+    <p class="eyebrow">KELTIAWAVE PLAY<span *ngIf="level"> · {{ level }}</span></p>
+    <h2>{{ title }}</h2>
+    <p class="translations" *ngIf="metadata?.title_en || metadata?.title_fr"><span lang="en" *ngIf="metadata?.title_en">{{ metadata?.title_en }}</span><span *ngIf="metadata?.title_en && metadata?.title_fr"> – </span><em lang="fr" *ngIf="metadata?.title_fr">{{ metadata?.title_fr }}</em></p>
+    <p class="description" *ngIf="description">{{ description }}</p>
+    <section class="cover-credits" [attr.aria-label]="copy.credits"><ng-container *ngTemplateOutlet="credits"></ng-container></section>
+    <div class="controls"><button type="button" class="start" (click)="startNow()"><span class="start-icon" aria-hidden="true">▶</span> {{ copy.start }}</button><button class="pause" type="button" (click)="togglePause()" [attr.aria-pressed]="paused">{{ paused ? copy.resume : copy.pause }}</button></div>
+    <small class="countdown" aria-live="polite">{{ paused ? copy.pause : copy.countdown + ' ' + remaining + ' s' }}</small>
+  </div>
+</article>

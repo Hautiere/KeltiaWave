@@ -248,7 +248,8 @@ export class V2AccountComponent implements OnInit {
   }
 
   showRegister(): void {
-    this.mode = 'register';
+    this.error = this.i18n.translate('account.registrationPaused');
+    this.mode = 'login';
     this.showAuthForm = true;
   }
 
@@ -406,6 +407,7 @@ export class V2AccountComponent implements OnInit {
   }
 
   submit(event?: Event): void {
+    if (this.mode === 'register') { this.error = this.i18n.translate('account.registrationPaused'); return; }
     if (this.busy) return;
     this.error = null;
     this.success = null;
@@ -419,54 +421,7 @@ export class V2AccountComponent implements OnInit {
       return;
     }
 
-    if (this.mode === 'register' && this.password.length < 8) {
-      this.error = 'Le mot de passe doit contenir au moins 8 caracteres.';
-      return;
-    }
-
-    if (this.mode === 'login') {
-      this.loginWithCredentials(email, password);
-      return;
-    }
-
-    this.busy = true;
-    this.auth.register({
-          email,
-          password,
-          display_name: this.profileDraft.displayName || email,
-          breton_level: this.profileDraft.bretonLevel === 'undefined' || this.profileDraft.bretonLevel === 'A1' || this.profileDraft.bretonLevel === 'A2' || this.profileDraft.bretonLevel === 'B1' || this.profileDraft.bretonLevel === 'B2' || this.profileDraft.bretonLevel === 'C1' || this.profileDraft.bretonLevel === 'C2' || this.profileDraft.bretonLevel === 'native'
-            ? this.profileDraft.bretonLevel
-            : 'undefined',
-          organization: this.profileDraft.organization,
-          comments: this.profileDraft.comments,
-        }).subscribe({
-      next: () => {
-        this.profileService.update({
-          displayName: this.profileDraft.displayName || email,
-          bretonLevel: this.profileDraft.bretonLevel === 'undefined' || this.profileDraft.bretonLevel === 'A1' || this.profileDraft.bretonLevel === 'A2' || this.profileDraft.bretonLevel === 'B1' || this.profileDraft.bretonLevel === 'B2' || this.profileDraft.bretonLevel === 'C1' || this.profileDraft.bretonLevel === 'C2' || this.profileDraft.bretonLevel === 'native'
-            ? this.profileDraft.bretonLevel
-            : 'undefined',
-          organization: this.profileDraft.organization,
-          comments: this.profileDraft.comments,
-          avatar: this.profileDraft.avatar || this.avatarChoices[0],
-        });
-        this.resetProfileDraft();
-        this.password = '';
-        this.busy = false;
-        this.success = 'Compte cree.';
-        void this.router.navigate(['/']);
-      },
-      error: (err) => {
-        const detail = err?.error?.detail;
-        if (detail === 'Email already registered') {
-          this.error = 'Cet email existe deja. Essayez de vous connecter.';
-          this.mode = 'login';
-        } else {
-          this.error = detail || err?.message || 'Creation impossible.';
-        }
-        this.busy = false;
-      },
-    });
+    this.loginWithCredentials(email, password);
   }
 
   continueAsVisitor(): void {

@@ -86,27 +86,12 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
 
 @router.post("/register", response_model=TokenResponse, status_code=201)
 def register(payload: UserRegister, db: Session = Depends(get_db)):
-    email = payload.email.lower()
-    existing = db.query(User).filter(User.email == email).first()
-    if existing:
-        raise HTTPException(status_code=409, detail="Email already registered")
-    if payload.breton_level not in ALLOWED_BRETON_LEVELS:
-        raise HTTPException(status_code=400, detail="Invalid Breton level")
-
-    user = User(
-        email=email,
-        password_hash=hash_password(payload.password),
-        display_name=payload.display_name.strip(),
-        profile_type="contributor",
-        role="contributor",
-        breton_level=payload.breton_level,
-        organization=payload.organization or None,
-        notes=payload.comments or None,
+    # Public registration is paused while account features are under construction.
+    raise HTTPException(
+        status_code=403,
+        detail="Les inscriptions sont temporairement suspendues : le site est en construction. "
+               "Vous pouvez envoyer vos suggestions sur https://keltiawave.com/feedback.html",
     )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return {"access_token": create_access_token(user), "user": user_to_payload(user)}
 
 
 @router.post("/login", response_model=TokenResponse)

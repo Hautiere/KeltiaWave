@@ -115,6 +115,14 @@ def _replace_content(lesson: LearningLesson, payload: dict) -> None:
         ]
 
 
+def _lesson_view(lesson: LearningLesson, can_manage: bool):
+    if can_manage:
+        return lesson
+    data = LearningLessonRead.model_validate(lesson)
+    data._hide_internal_credits = True
+    return data
+
+
 @router.get("/lessons", response_model=list[LearningLessonRead])
 def list_lessons(
     include_unpublished: bool = False,
@@ -127,7 +135,8 @@ def list_lessons(
             raise HTTPException(status_code=403, detail="Admin role required")
     else:
         query = query.filter(LearningLesson.status == LearningLessonStatus.published)
-    return query.order_by(LearningLesson.created_at.desc(), LearningLesson.id.desc()).all()
+    return [_lesson_view(lesson, _can_manage(user)) for lesson in
+            query.order_by(LearningLesson.created_at.desc(), LearningLesson.id.desc()).all()]
 
 
 @router.post("/lessons", response_model=LearningLessonRead, status_code=status.HTTP_201_CREATED)
@@ -136,7 +145,7 @@ def create_lesson(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    values = payload.model_dump(exclude={"segments", "vocabulary", "grammar"})
+    values = payload.model_dump(mode="json", exclude={"segments", "vocabulary", "grammar"})
     lesson = LearningLesson(**values, created_by_id=admin.id)
     content = {
         "segments": payload.segments,
@@ -159,7 +168,7 @@ def get_lesson(
     lesson = _lesson_or_404(db, lesson_id)
     if lesson.status != LearningLessonStatus.published and not _can_manage(user):
         raise HTTPException(status_code=404, detail="Learning lesson not found")
-    return lesson
+    return _lesson_view(lesson, _can_manage(user))
 
 
 @router.put("/lessons/{lesson_id}", response_model=LearningLessonRead)
@@ -171,6 +180,7 @@ def update_lesson(
 ):
     lesson = _lesson_or_404(db, lesson_id)
     values = payload.model_dump(
+        mode="json",
         exclude_unset=True,
         exclude={"segments", "vocabulary", "grammar"},
     )
@@ -190,6 +200,12 @@ def update_lesson(
 
 def _change_status(db: Session, lesson_id: int, lesson_status: LearningLessonStatus) -> LearningLesson:
     lesson = _lesson_or_404(db, lesson_id)
+    credits = lesson.cover_metadata or {}
+    if (lesson_status == LearningLessonStatus.published and credits.get("source_type")
+            and credits["source_type"] != "original_content"):
+        if (credits.get("rights_status") != "cleared" or not credits.get("publisher")
+                or not any(video.source_url for video in lesson.videos)):
+            raise HTTPException(status_code=409, detail="Verify source, publisher and usage rights before publication")
     if lesson_status == LearningLessonStatus.published and not lesson.videos:
         raise HTTPException(status_code=409, detail="A lesson needs at least one video before publication")
     if lesson_status == LearningLessonStatus.published and not lesson.segments:
