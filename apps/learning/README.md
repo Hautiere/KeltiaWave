@@ -154,7 +154,9 @@ entière. L’encart a été réduit de 30 %, puis de 20 % supplémentaires ; sa
 maximale est de 16,8 rem. Les crédits longs défilent dans le panneau, avec le bouton
 toujours accessible. Ses libellés sont en anglais : « Source » remplace « Auteur »,
 les lignes journaliste, contributeurs et « Adapté par KeltiaWave » sont masquées.
-Les valeurs restent conservées en administration. Les bornes renseignées de
+Les valeurs restent conservées en administration. La description pédagogique
+reste enregistrée dans la leçon mais n’est pas affichée sur la jaquette.
+Les bornes renseignées de
 l’extrait s’affichent sous la forme « Extract · start 00:00 – end 02:05 » ; aucune
 borne manquante n’est inventée.
 

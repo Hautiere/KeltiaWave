@@ -8,7 +8,6 @@ p { margin: 0 0 5px; line-height: 1.4; }
 h2 { font-size: clamp(1.2rem, 1.96vw, 1.52rem); margin: 11px 0 9px; line-height: 1.15; }
 .translations { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .25em; font-size: clamp(.8rem, 1vw, .85rem); }
 .translations em { font-size: .9em; color: #c5ceca; }
-.description { margin-top: 11px; }
 .cover-credits { margin-top: 17px; font-size: clamp(.75rem, .9vw, .8rem); }
 .cover-credits .source-kind, .cover-credits .published, .cover-credits .extract-range { color: #c9d2ce; }
 .cover-credits .source-publisher { font-weight: 700; }
