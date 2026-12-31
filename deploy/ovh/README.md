@@ -407,3 +407,12 @@ backend/.venv/bin/python -m pytest backend/tests/test_learning_api.py backend/te
 npm run build:learning
 git diff --check
 ```
+
+
+## Copie de production vers le local
+
+Une copie isolée complète des données de production a été restaurée sur le Mac
+le 31 décembre 2026. L’ancien environnement local est sauvegardé et conservé.
+Voir [les contrôles, chemins et commandes de bascule](../../docs/ovh-local-data-copy.md).
+Le `.env` du projet reste inchangé ; utiliser le Compose privé de la copie pour
+la démarrer. Cette copie ponctuelle n’installe aucune synchronisation automatique.
