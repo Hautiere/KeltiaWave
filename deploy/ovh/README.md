@@ -361,3 +361,49 @@ application du même téléphone : le navigateur ou le système peut suspendre l
 micro en arrière-plan, donc ce fonctionnement reste à vérifier par appareil.
 Arrêter Live et vérifier que l’indicateur microphone du téléphone s’éteint.
 Le micro n’est jamais renvoyé vers le haut-parleur par Live.
+
+
+## Play — jaquettes et mise à jour des leçons
+
+La livraison Play du 31 décembre 2026 est une mise à jour de code sur les volumes
+existants, selon la procédure « production existante » ci-dessus. Ne pas utiliser
+le clonage staging → production, `--with-local-data`, les seeds de démonstration
+ou `down --volumes` pour livrer cette jaquette. Le pilote local n’est pas synchronisé
+automatiquement : les leçons restent celles de la base OVH.
+
+Avant livraison, sauvegarder PostgreSQL et les médias (MinIO et données backend),
+conserver les identifiants de volumes et les secrets production, puis relever la
+révision Alembic, les IDs et statuts des leçons, leurs médias et les progressions.
+Valider d’abord sur staging la révision Git exacte à livrer, sans remplacer la
+base production. Appliquer `production-preserve-users.yml` lors de la mise à jour
+en place. Le conteneur backend lance `alembic upgrade head` au démarrage ; vérifier
+sa réussite et la révision effective avant de déclarer la livraison terminée.
+La migration `20261230_07` ajoute seulement `cover_metadata` JSON nullable : elle
+ne supprime ni ne recrée les leçons, segments, médias ou progressions.
+
+Pour enrichir une leçon existante sur OVH, la rouvrir dans l’administration et
+modifier « Source et crédits », puis sauvegarder sous le même ID. Ne pas recréer
+la leçon et ne pas réimporter la transcription pour changer sa jaquette. L’API
+`PUT /api/learning/lessons/{id}` accepte une mise à jour ciblée : envoyer uniquement
+`cover_metadata` conserve les segments, traductions, trous, variantes, vocabulaire,
+grammaire et médias. Lire les métadonnées via un compte admin avant modification :
+ce champ JSON est remplacé en entier, il faut préserver ses valeurs existantes,
+notamment les droits internes. Un ancien client qui omet ce champ le conserve.
+Les temps d’extrait sont informatifs et ne recalent pas le fichier préparé.
+
+Après livraison, vérifier les IDs/statuts et progressions relevés, les empreintes
+des contenus non modifiés et la lecture/seek des médias. Tester une ancienne leçon
+sans métadonnées et une leçon enrichie, sur mobile et ordinateur : attente du clic
+« Start », crédits, source externe, sous-titres, trous et résultat. Une modification
+volontaire de la transcription remplace ses segments : la vérifier séparément.
+En cas de régression de présentation, revenir aux images de la révision précédente
+en gardant base et volumes ; ne pas rétrograder la colonne de métadonnées ni
+restaurer une ancienne base par-dessus les nouveaux travaux des utilisateurs.
+
+Vérifications locales de non-régression :
+
+```bash
+backend/.venv/bin/python -m pytest backend/tests/test_learning_api.py backend/tests/test_learning_cover_migration.py -q
+npm run build:learning
+git diff --check
+```

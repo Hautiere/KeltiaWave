@@ -149,17 +149,22 @@ aux angles arrondis, panneau central vert sombre translucide, texte centré,
 traduction française plus petite en gris italique et bouton de démarrage vert
 en pilule. Pendant l’introduction, la jaquette occupe toute la largeur ; le
 lecteur reste monté mais masqué, puis retrouve sa disposition habituelle dès
-le démarrage. Sur mobile, le panneau grandit avec son contenu sans le couper.
+le démarrage. Le cadre reste borné à la largeur disponible et affiche l’image
+entière. L’encart a été réduit de 30 %, puis de 20 % supplémentaires ; sa largeur
+maximale est de 16,8 rem. Les crédits longs défilent dans le panneau, avec le bouton
+toujours accessible. Ses libellés sont en anglais : « Source » remplace « Auteur »,
+les lignes journaliste, contributeurs et « Adapté par KeltiaWave » sont masquées.
+Les valeurs restent conservées en administration. Les bornes renseignées de
+l’extrait s’affichent sous la forme « Extract · start 00:00 – end 02:05 » ; aucune
+borne manquante n’est inventée.
 
 La section repliable **Source et crédits** de l’administration enregistre les
-références, participants, temps d’extrait et paramètres d’introduction dans
+références, participants et temps d’extrait dans
 `LearningLesson.cover_metadata`. Les temps d’extrait décrivent l’original ; ils
 ne modifient ni la lecture du fichier préparé, ni les sous-titres ou les trous.
-L’introduction dure 5 secondes par défaut, peut être désactivée ou réglée de
-0 à 300 secondes, et propose démarrage immédiat, pause et reprise. Ouvrir la
-source met la progression automatique et le média en pause ; changer d’onglet
-suspend aussi le compte à rebours. Les navigateurs peuvent demander une action
-manuelle pour lancer le son après le décompte.
+L’introduction attend une pression sur « Start » : aucun décompte
+ni démarrage automatique. Les anciens paramètres d’introduction restent compatibles
+en stockage mais ne déclenchent plus la leçon. Ouvrir la source met le média en pause.
 
 Migration additive : `20261230_07`, après `20260822_06`, ajoute une colonne JSON
 nullable, sans transformer les anciennes leçons. Appliquer `alembic upgrade head`
@@ -176,8 +181,7 @@ Les leçons anciennes sans ces métadonnées restent compatibles.
 
 Pilote : **An taouareg**, B2, « The peat bog / La tourbière ». Les références
 ICI Breizh Izel / Keleier / 22.12.2026 / 06:30 de la spécification sont utilisées
-comme données de test, pas injectées dans le catalogue. Le pilote n’a pas été
-retrouvé dans le catalogue public local consulté. Confirmer l’extrait exact,
+comme données de test, pas injectées dans le catalogue. La présence et les valeurs du pilote dans la base OVH ne sont pas vérifiées. Confirmer l’extrait exact,
 les références, les participants et les droits avant toute publication.
 
 Tests ciblés :

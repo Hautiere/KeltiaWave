@@ -1,6 +1,19 @@
 # Point de reprise — KeltiaWave Learn
 
-Date : 23 août 2026
+Date : 31 décembre 2026
+
+## Mise à jour Play
+
+- Jaquette dynamique compacte, démarrage manuel via « Start », image entière
+  et bouton accessible sur mobile et ordinateur.
+- Libellés de jaquette en anglais ; source et bornes d’extrait `mm:ss` ; lignes
+  journaliste, contributeurs et adaptation masquées, données admin conservées.
+- Métadonnées facultatives : migration additive `20261230_07`, compatible avec
+  les anciennes leçons ; aucun import ou remplacement du catalogue au déploiement.
+- Pour OVH et les mises à jour ciblées, suivre [le guide OVH](../../deploy/ovh/README.md#play--jaquettes-et-mise-à-jour-des-leçons).
+- Cette révision ne constitue pas un déploiement OVH. Les sections historiques
+  ci-dessous décrivent le socle d’août ; les commandes actuelles sont dans le README.
+
 
 ## État stable
 

@@ -41,7 +41,6 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     ? 'https://staging.keltiawave.com/'
     : 'https://keltiawave.com/';
   @ViewChild('lessonVideo') private lessonVideo?: ElementRef<HTMLMediaElement>;
-  @ViewChild('introCover') private introCover?: LessonCoverComponent;
   @ViewChild('videoShell') private videoShell?: ElementRef<HTMLElement>;
   @ViewChild('mediaCard') private mediaCard?: ElementRef<HTMLElement>;
   @ViewChild('transcriptScroll') private transcriptScroll?: ElementRef<HTMLElement>;
@@ -131,7 +130,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
   adminDuration = '';
   adminSourceUrl = '';
   adminSourceLinkLabel = '';
-  adminCover: LessonCoverMetadata = { intro_enabled: true, intro_duration_seconds: 5 };
+  adminCover: LessonCoverMetadata = {};
   readonly sourceTypes = ['podcast', 'radio', 'video', 'documentary', 'interview_extract', 'original_content'] as const;
   readonly coverFields: { key: keyof LessonCoverMetadata; type: string }[] = [
     { key: 'title_en', type: 'text' }, { key: 'title_fr', type: 'text' },
@@ -150,7 +149,6 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
       copyright_holder: ['Titulaire des droits (interne)', 'Perc’henn ar gwirioù (diabarzh)', 'Copyright holder (internal)'], rights_status: ['Droits d’utilisation (interne)', 'Gwirioù implij (diabarzh)', 'Usage rights (internal)'],
       unverified: ['À vérifier', 'Da wiriañ', 'Unverified'], cleared: ['Droits vérifiés', 'Gwirioù gwiriekaet', 'Rights verified'], restricted: ['Utilisation restreinte', 'Implij strishaet', 'Restricted use'],
       extract_start: ['Début dans la source (secondes)', 'Deroù er vammenn (eilennoù)', 'Extract start in source (seconds)'], extract_end: ['Fin dans la source (secondes)', 'Fin er vammenn (eilennoù)', 'Extract end in source (seconds)'],
-      intro_enabled: ['Introduction activée', 'Digoradur gweredekaet', 'Intro enabled'], intro_duration: ['Durée de l’introduction (secondes)', 'Padelezh an digoradur (eilennoù)', 'Intro duration (seconds)'],
       help: ['Références facultatives : ne rien inventer. Vérifier la source et les droits avant publication. Les temps d’extrait décrivent la source et ne recalent pas le média.', 'Mammennoù diret : na ijinit netra. Gwiriañ ar vammenn hag ar gwirioù a-raok embann. Ne gemm ket an amzerioù al lenner.', 'Optional references: never invent them. Verify source and rights before publication. Extract times describe the source and do not retime the media.'],
       podcast: ['Podcast', 'Podkast', 'Podcast'], radio: ['Radio', 'Radio', 'Radio'], video: ['Vidéo', 'Video', 'Video'], documentary: ['Documentaire', 'Teulfilm', 'Documentary'], interview_extract: ['Extrait d’entretien', 'Tamm atersadenn', 'Interview extract'], original_content: ['Contenu original', 'Endalc’had orin', 'Original content'],
     };
@@ -437,10 +435,10 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     void this.lessonVideo?.nativeElement.play()?.catch(() => { /* Browser may require manual playback. */ });
   }
 
-  pauseForSource(): void { this.introCover?.pause(); this.lessonVideo?.nativeElement.pause(); }
+  pauseForSource(): void { this.lessonVideo?.nativeElement.pause(); }
 
   handleVideoPlay(): void {
-    if (this.screen === 'intro') this.beginLesson();
+    if (this.screen === 'intro') this.lessonVideo?.nativeElement.pause();
   }
 
   selectVideo(event: Event): void {
@@ -581,7 +579,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminDuration = lesson.videos[0]?.duration_seconds === null || lesson.videos[0]?.duration_seconds === undefined ? '' : this.formatTime(lesson.videos[0].duration_seconds);
     this.adminSourceUrl = lesson.videos[0]?.source_url ?? '';
     this.adminSourceLinkLabel = lesson.videos[0]?.source_link_label ?? '';
-    this.adminCover = { intro_enabled: true, intro_duration_seconds: 5, ...lesson.cover_metadata };
+    this.adminCover = { ...lesson.cover_metadata };
     this.adminSegments = lesson.segments.map((segment, index) => {
       const tokens = this.tokenize(segment.text, index);
       const blanksByPosition = new Map(segment.blanks.map((blank) => [blank.position, blank]));
@@ -646,7 +644,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminDuration = '';
     this.adminSourceUrl = '';
     this.adminSourceLinkLabel = '';
-    this.adminCover = { intro_enabled: true, intro_duration_seconds: 5 };
+    this.adminCover = {};
     this.transcriptText = '';
     this.transcriptFileName = '';
     this.adminSegments = [];

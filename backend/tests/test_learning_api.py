@@ -386,3 +386,41 @@ def test_progress_is_optional_and_synced_for_authenticated_learner(client, auth_
     progress = client.get("/api/learning/progress", headers=auth_headers["learner"])
     assert progress.status_code == 200
     assert progress.json()[0]["lesson_id"] == lesson["id"]
+
+
+def test_cover_update_preserves_catalog_content_media_and_progress(client, auth_headers):
+    admin = auth_headers['admin']
+    lessons = []
+    for title in ('Existing lesson', 'Other lesson'):
+        created = client.post('/api/learning/lessons', headers=admin,
+                              json={**LESSON_PAYLOAD, 'title': title})
+        assert created.status_code == 201
+        lesson_id = created.json()['id']
+        media = client.post(f'/api/learning/lessons/{lesson_id}/videos', headers=admin,
+                            files={'file': ('lesson.mp3', b'ID3-preservation-test', 'audio/mpeg')})
+        assert media.status_code == 201
+        assert client.post(f'/api/learning/lessons/{lesson_id}/publish', headers=admin).status_code == 200
+        lessons.append(client.get(f'/api/learning/lessons/{lesson_id}', headers=admin).json())
+    target, other = lessons
+    progress = client.put(f"/api/learning/lessons/{target['id']}/progress",
+                          headers=auth_headers['learner'],
+                          json={'status': 'completed', 'score': 1, 'total_questions': 1})
+    assert progress.status_code == 200
+    before_progress = client.get('/api/learning/progress', headers=auth_headers['learner']).json()
+    changed = client.put(f"/api/learning/lessons/{target['id']}", headers=admin,
+                         json={'cover_metadata': PILOT_COVER})
+    assert changed.status_code == 200
+    for key in ('id', 'title', 'status', 'segments', 'vocabulary', 'grammar', 'videos', 'thumbnail_url'):
+        assert changed.json()[key] == target[key]
+    assert client.get(f"/api/learning/lessons/{other['id']}", headers=admin).json() == other
+    assert client.get('/api/learning/progress', headers=auth_headers['learner']).json() == before_progress
+    for lesson in lessons:
+        video = lesson['videos'][0]
+        downloaded = client.get(f"/api/learning/videos/{video['id']}/file")
+        assert downloaded.status_code == 200
+        assert downloaded.content == b'ID3-preservation-test'
+    # Older clients omit the optional field: their updates must retain it.
+    legacy_update = client.put(f"/api/learning/lessons/{target['id']}", headers=admin,
+                               json={'description': 'Updated description'})
+    assert legacy_update.status_code == 200
+    assert legacy_update.json()['cover_metadata'] == changed.json()['cover_metadata']
