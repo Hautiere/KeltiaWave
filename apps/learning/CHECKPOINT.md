@@ -11,8 +11,10 @@ Date : 31 décembre 2026
 - Métadonnées facultatives : migration additive `20261230_07`, compatible avec
   les anciennes leçons ; aucun import ou remplacement du catalogue au déploiement.
 - Pour OVH et les mises à jour ciblées, suivre [le guide OVH](../../deploy/ovh/README.md#play--jaquettes-et-mise-à-jour-des-leçons).
-- Cette révision ne constitue pas un déploiement OVH. Les sections historiques
-  ci-dessous décrivent le socle d’août ; les commandes actuelles sont dans le README.
+- Livraison OVH effectuée sur staging puis production :
+  [compte rendu du 31 décembre](../../docs/deployment-2026-12-31-play.md).
+  Les sections historiques ci-dessous décrivent le socle d’août ; les commandes
+  actuelles sont dans le README.
 
 
 ## État stable

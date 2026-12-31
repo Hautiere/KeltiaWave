@@ -181,7 +181,8 @@ Les leçons anciennes sans ces métadonnées restent compatibles.
 
 Pilote : **An taouareg**, B2, « The peat bog / La tourbière ». Les références
 ICI Breizh Izel / Keleier / 22.12.2026 / 06:30 de la spécification sont utilisées
-comme données de test, pas injectées dans le catalogue. La présence et les valeurs du pilote dans la base OVH ne sont pas vérifiées. Confirmer l’extrait exact,
+comme données de test, pas injectées dans le catalogue. La leçon « An taouareg » existe sur OVH au niveau B1 ; ses valeurs ont été
+conservées lors de la [livraison du 31 décembre](../../docs/deployment-2026-12-31-play.md). Confirmer l’extrait exact,
 les références, les participants et les droits avant toute publication.
 
 Tests ciblés :
