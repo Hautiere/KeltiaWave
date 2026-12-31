@@ -4,6 +4,10 @@ Date : 31 décembre 2026
 
 ## Mise à jour Play
 
+- Dépublication réversible disponible en administration : une leçon publiée
+  repasse en brouillon sans suppression de contenu, média ou progression.
+  [Livraison OVH et contrôles](../../docs/deployment-2026-12-31-play-unpublish.md).
+
 - Jaquette dynamique compacte, démarrage manuel via « Start », image entière
   et bouton accessible sur mobile et ordinateur.
 - Libellés de jaquette en anglais ; source et bornes d’extrait `mm:ss` ; lignes
