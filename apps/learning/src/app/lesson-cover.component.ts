@@ -19,6 +19,7 @@ export class LessonCoverComponent {
   @Input() sourceLabel = '';
   @Input() language: 'fr' | 'br' | 'en' = 'fr';
   @Input() creditsOnly = false;
+  @Input() previewOnly = false;
   @Output() start = new EventEmitter<void>();
   @Output() sourceOpened = new EventEmitter<void>();
 
@@ -40,6 +41,12 @@ export class LessonCoverComponent {
   }
   get extractStart(): string { return this.formatTimestamp(this.metadata?.extract_start_seconds); }
   get extractEnd(): string { return this.formatTimestamp(this.metadata?.extract_end_seconds); }
+  get panelOpacity(): number { return this.bounded(this.metadata?.panel_opacity, .88, .2, 1); }
+  get panelScale(): number { return this.bounded(this.metadata?.panel_scale, 100, 70, 150) / 100; }
+  get panelWidth(): string { return `min(${80 * this.panelScale}%, ${16.8 * this.panelScale}rem)`; }
+  private bounded(value: number | null | undefined, fallback: number, min: number, max: number): number {
+    return typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  }
   get safeSourceUrl(): string { return /^https?:\/\//i.test(this.sourceUrl) ? this.sourceUrl : ''; }
   get hasCredits(): boolean {
     const m = this.metadata;

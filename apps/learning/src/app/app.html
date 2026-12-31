@@ -201,6 +201,14 @@
         <div class="field-row"><label class="field"><span>{{ adminT('level') }}</span><select [(ngModel)]="adminLevel"><option *ngFor="let level of levels" [value]="level">{{ level }}</option></select></label><label class="field"><span>{{ adminT('theme') }}</span><input [(ngModel)]="adminTheme"></label></div>
         <label class="field"><span>{{ adminT('description') }}</span><textarea rows="3" [(ngModel)]="adminDescription"></textarea></label>
         <label class="field"><span>{{ adminT('mediaDuration') }}</span><input [(ngModel)]="adminDuration" placeholder="Ex. 2:15 ou 135"><small>{{ adminT('durationHelp') }}</small></label>
+        <details class="source-credits-admin cover-appearance-admin">
+          <summary>{{ coverLabel('appearance') }}</summary>
+          <p>{{ coverLabel('appearanceHelp') }}</p>
+          <label class="field"><span>{{ coverLabel('transparency') }} · {{ adminPanelTransparency }} %</span><input type="range" min="0" max="80" step="1" [(ngModel)]="adminPanelTransparency"></label>
+          <label class="field"><span>{{ coverLabel('size') }} · {{ adminCover.panel_scale ?? 100 }} %</span><input type="range" min="70" max="150" step="1" [ngModel]="adminCover.panel_scale ?? 100" (ngModelChange)="adminCover.panel_scale = $event"></label>
+          <button type="button" class="secondary" (click)="resetCoverAppearance()">{{ coverLabel('resetAppearance') }}</button>
+          <app-lesson-cover class="appearance-preview" [previewOnly]="true" [title]="adminTitle" [level]="adminLevel" [metadata]="adminCover" [image]="coverPreviewUrl" [sourceUrl]="adminSourceUrl" [sourceLabel]="adminSourceLinkLabel" [language]="uiLanguage"></app-lesson-cover>
+        </details>
         <details class="source-credits-admin">
           <summary>{{ coverLabel('section') }}</summary>
           <p>{{ coverLabel('help') }}</p>

@@ -483,3 +483,43 @@ def test_unpublish_requires_admin(client, auth_headers, role, expected):
 
 def test_unpublish_missing_lesson_is_not_found(client, auth_headers):
     assert client.post('/api/learning/lessons/99999/unpublish', headers=auth_headers['admin']).status_code == 404
+
+
+@pytest.mark.parametrize('appearance', [
+    {'panel_opacity': 0.19}, {'panel_opacity': 1.01},
+    {'panel_scale': 69}, {'panel_scale': 151}, {'panel_scale': 100.5},
+])
+def test_cover_appearance_rejects_out_of_range_values(client, auth_headers, appearance):
+    response = client.post('/api/learning/lessons', headers=auth_headers['admin'],
+                           json={**LESSON_PAYLOAD, 'cover_metadata': appearance})
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize('opacity, scale', [(0.2, 70), (0.65, 120), (1, 150)])
+def test_cover_appearance_roundtrip_and_reset_preserve_lesson(client, auth_headers, opacity, scale):
+    admin = auth_headers['admin']
+    metadata = {'title_fr': 'La tourbière', 'panel_opacity': opacity, 'panel_scale': scale}
+    created = client.post('/api/learning/lessons', headers=admin,
+                          json={**LESSON_PAYLOAD, 'cover_metadata': metadata})
+    assert created.status_code == 201
+    lesson = created.json()
+    lesson_id = lesson['id']
+    uploaded = client.post(f'/api/learning/lessons/{lesson_id}/videos', headers=admin,
+                           files={'file': ('appearance.mp3', b'ID3-appearance-test', 'audio/mpeg')})
+    assert uploaded.status_code == 201
+    assert client.post(f'/api/learning/lessons/{lesson_id}/publish', headers=admin).status_code == 200
+    public = client.get(f'/api/learning/lessons/{lesson_id}').json()
+    assert public['cover_metadata']['panel_opacity'] == opacity
+    assert public['cover_metadata']['panel_scale'] == scale
+    unchanged = client.put(f'/api/learning/lessons/{lesson_id}', headers=admin, json={'description': 'Edited'})
+    assert unchanged.status_code == 200
+    assert unchanged.json()['cover_metadata'] == lesson['cover_metadata']
+    reset = client.put(f'/api/learning/lessons/{lesson_id}', headers=admin,
+                       json={'cover_metadata': {'title_fr': 'La tourbière'}})
+    assert reset.status_code == 200
+    assert reset.json()['cover_metadata']['panel_opacity'] is None
+    assert reset.json()['cover_metadata']['panel_scale'] is None
+    assert reset.json()['cover_metadata']['title_fr'] == 'La tourbière'
+    for key in ('segments', 'vocabulary', 'grammar', 'videos'):
+        assert reset.json()[key] == public[key]
+    assert reset.json()['status'] == 'published'

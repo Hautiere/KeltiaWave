@@ -164,7 +164,7 @@ en pilule. Pendant l’introduction, la jaquette occupe toute la largeur ; le
 lecteur reste monté mais masqué, puis retrouve sa disposition habituelle dès
 le démarrage. Le cadre reste borné à la largeur disponible et affiche l’image
 entière. L’encart a été réduit de 30 %, puis de 20 % supplémentaires ; sa largeur
-maximale est de 16,8 rem. Les crédits longs défilent dans le panneau, avec le bouton
+maximale par défaut est de 16,8 rem. Les crédits longs défilent dans le panneau, avec le bouton
 toujours accessible. Ses libellés sont en anglais : « Source » remplace « Auteur »,
 les lignes journaliste, contributeurs et « Adapté par KeltiaWave » sont masquées.
 Les valeurs restent conservées en administration. La description pédagogique
@@ -172,6 +172,16 @@ reste enregistrée dans la leçon mais n’est pas affichée sur la jaquette.
 Les bornes renseignées de
 l’extrait s’affichent sous la forme « Extract · start 00:00 – end 02:05 » ; aucune
 borne manquante n’est inventée.
+
+Dans l’administration, **Apparence de l’encart** propose deux curseurs avec aperçu
+immédiat : transparence du fond de 0 à 80 % (12 % par défaut) et taille de 70 à
+150 % (100 % par défaut). Le texte reste opaque, les polices restent lisibles et
+la largeur est bornée à l’écran. Le bouton de l’aperçu est désactivé : il ne lance
+pas la leçon. **Rétablir les réglages par défaut** ne touche pas aux crédits.
+Enregistrer la leçon conserve les valeurs pour cette seule leçon. Ces champs
+facultatifs `panel_opacity` et `panel_scale` utilisent le JSON existant, sans
+migration ; leur absence conserve l’apparence précédente. Les contrôles sont
+enregistrés par environnement : la copie locale et OVH conservent leurs propres valeurs.
 
 La section repliable **Source et crédits** de l’administration enregistre les
 références, participants et temps d’extrait dans

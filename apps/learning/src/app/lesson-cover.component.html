@@ -10,14 +10,14 @@
 
 <details class="credits" *ngIf="creditsOnly && hasCredits"><summary>{{ copy.credits }}</summary><div><ng-container *ngTemplateOutlet="credits"></ng-container></div></details>
 
-<article *ngIf="!creditsOnly" class="cover" [class.has-image]="!!image" [style.background-image]="image ? 'url(' + image + ')' : null">
-  <div class="cover-content">
+<article *ngIf="!creditsOnly" class="cover" [class.preview-mode]="previewOnly" [class.has-image]="!!image" [style.background-image]="image ? 'url(' + image + ')' : null">
+  <div class="cover-content" [style.width]="panelWidth" [style.--panel-scale]="panelScale" [style.background-color]="'rgba(14, 38, 33, ' + panelOpacity + ')'">
     <p class="eyebrow">KELTIAWAVE PLAY<span *ngIf="level"> · {{ level }}</span></p>
     <div class="cover-details" tabindex="0" role="region" [attr.aria-label]="title">
     <h2>{{ title }}</h2>
     <p class="translations" *ngIf="metadata?.title_en || metadata?.title_fr"><span lang="en" *ngIf="metadata?.title_en">{{ metadata?.title_en }}</span><span *ngIf="metadata?.title_en && metadata?.title_fr"> – </span><em lang="fr" *ngIf="metadata?.title_fr">{{ metadata?.title_fr }}</em></p>
     <section class="cover-credits" [attr.aria-label]="copy.credits"><ng-container *ngTemplateOutlet="credits"></ng-container></section>
     </div>
-    <div class="controls"><button type="button" class="start" (click)="startNow()"><span class="start-icon" aria-hidden="true">▶</span> {{ copy.start }}</button></div>
+    <div class="controls"><button type="button" class="start" (click)="startNow()" [disabled]="previewOnly"><span class="start-icon" aria-hidden="true">▶</span> {{ copy.start }}</button></div>
   </div>
 </article>

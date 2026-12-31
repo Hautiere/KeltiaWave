@@ -84,6 +84,8 @@ export interface LessonCoverMetadata {
   rights_status?: 'unverified' | 'cleared' | 'restricted' | null;
   intro_enabled?: boolean;
   intro_duration_seconds?: number;
+  panel_opacity?: number | null;
+  panel_scale?: number | null;
 }
 
 export interface LearningLessonDto {

@@ -178,6 +178,8 @@ class LearningCoverMetadata(BaseModel):
     rights_status: Literal["unverified", "cleared", "restricted"] | None = None
     intro_enabled: bool = True
     intro_duration_seconds: int = Field(default=5, ge=0, le=300)
+    panel_opacity: float | None = Field(default=None, ge=0.2, le=1, allow_inf_nan=False)
+    panel_scale: int | None = Field(default=None, ge=70, le=150)
 
     @model_validator(mode="after")
     def validate_extract(self):

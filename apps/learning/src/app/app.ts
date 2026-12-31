@@ -131,6 +131,12 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
   adminSourceUrl = '';
   adminSourceLinkLabel = '';
   adminCover: LessonCoverMetadata = {};
+  get adminPanelTransparency(): number { return Math.round((1 - (this.adminCover.panel_opacity ?? .88)) * 100); }
+  set adminPanelTransparency(value: number) { this.adminCover.panel_opacity = Math.round(100 - value) / 100; }
+  resetCoverAppearance(): void {
+    delete this.adminCover.panel_opacity;
+    delete this.adminCover.panel_scale;
+  }
   readonly sourceTypes = ['podcast', 'radio', 'video', 'documentary', 'interview_extract', 'original_content'] as const;
   readonly coverFields: { key: keyof LessonCoverMetadata; type: string }[] = [
     { key: 'title_en', type: 'text' }, { key: 'title_fr', type: 'text' },
@@ -142,6 +148,10 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
   coverLabel(key: string): string {
     const labels: Record<string, [string, string, string]> = {
       section: ['Source et crédits', 'Mammenn ha kreditoù', 'Source & Credits'],
+      appearance: ['Apparence de l’encart', 'Neuz ar c’harter', 'Info panel appearance'],
+      transparency: ['Transparence', 'Treuzwelusted', 'Transparency'], size: ['Taille', 'Ment', 'Size'],
+      resetAppearance: ['Rétablir les réglages par défaut', 'Distreiñ d’ar reolioù dre ziouer', 'Reset appearance'],
+      appearanceHelp: ['Aperçu immédiat. Enregistre la leçon pour conserver ces réglages.', 'Rakwelet diouzhtu. Enrollit ar gentel evit mirout ar reolioù-mañ.', 'Live preview. Save the lesson to keep these settings.'],
       title_en: ['Titre anglais', 'Titl saoznek', 'English title'], title_fr: ['Titre français', 'Titl gallek', 'French title'],
       source_type: ['Type de source', 'Doare mammenn', 'Source type'], publisher: ['Éditeur / diffuseur', 'Embanner / skigner', 'Publisher'], programme: ['Émission', 'Abadenn', 'Programme'],
       publication_date: ['Date de publication', 'Deiziad embann', 'Publication date'], publication_time: ['Heure de publication', 'Eur embann', 'Publication time'],
