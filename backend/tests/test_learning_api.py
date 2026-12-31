@@ -424,3 +424,62 @@ def test_cover_update_preserves_catalog_content_media_and_progress(client, auth_
                                json={'description': 'Updated description'})
     assert legacy_update.status_code == 200
     assert legacy_update.json()['cover_metadata'] == changed.json()['cover_metadata']
+
+
+def test_unpublish_preserves_lesson_media_and_progress_and_allows_republishing(client, auth_headers):
+    admin = auth_headers['admin']
+    created = client.post('/api/learning/lessons', headers=admin, json=LESSON_PAYLOAD)
+    assert created.status_code == 201
+    lesson_id = created.json()['id']
+    audio = b'ID3-preserved-on-unpublish'
+    uploaded = client.post(f'/api/learning/lessons/{lesson_id}/videos', headers=admin,
+                           files={'file': ('lesson.mp3', audio, 'audio/mpeg')})
+    assert uploaded.status_code == 201
+    media_id = uploaded.json()['id']
+    thumbnail_bytes = b'\x89PNG\r\n\x1a\ncover-unpublish-test'
+    thumbnail = client.post(f'/api/learning/lessons/{lesson_id}/thumbnail', headers=admin,
+                            files={'file': ('cover.png', thumbnail_bytes, 'image/png')})
+    assert thumbnail.status_code == 200
+    before = client.post(f'/api/learning/lessons/{lesson_id}/publish', headers=admin).json()
+    progress = client.put(f'/api/learning/lessons/{lesson_id}/progress', headers=auth_headers['learner'],
+                          json={'status': 'completed', 'score': 1, 'total_questions': 1})
+    assert progress.status_code == 200
+    before_progress = client.get('/api/learning/progress', headers=auth_headers['learner']).json()
+    other = client.post('/api/learning/lessons', headers=admin,
+                        json={**LESSON_PAYLOAD, 'title': 'Other draft'}).json()
+
+    unpublished = client.post(f'/api/learning/lessons/{lesson_id}/unpublish', headers=admin)
+    assert unpublished.status_code == 200
+    assert unpublished.json()['status'] == 'draft'
+    assert unpublished.json()['published_at'] is None
+    for key in ('id', 'title', 'description', 'cover_metadata', 'segments', 'vocabulary', 'grammar', 'videos', 'thumbnail_url'):
+        assert unpublished.json()[key] == before[key]
+    assert client.get('/api/learning/lessons').json() == []
+    for path in (f'/api/learning/lessons/{lesson_id}', f'/api/learning/videos/{media_id}/file',
+                 f'/api/learning/lessons/{lesson_id}/thumbnail'):
+        assert client.get(path).status_code == 404
+        assert client.get(path, headers=auth_headers['learner']).status_code == 404
+        assert client.get(path, headers=admin).status_code == 200
+    assert client.get('/api/learning/progress', headers=auth_headers['learner']).json() == before_progress
+    assert client.get(f"/api/learning/lessons/{other['id']}", headers=admin).json() == other
+    drafts = client.get('/api/learning/lessons?include_unpublished=true', headers=admin).json()
+    assert {lesson['id'] for lesson in drafts} == {lesson_id, other['id']}
+    assert client.post(f'/api/learning/lessons/{lesson_id}/unpublish', headers=admin).status_code == 200
+    republished = client.post(f'/api/learning/lessons/{lesson_id}/publish', headers=admin)
+    assert republished.status_code == 200
+    assert republished.json()['status'] == 'published'
+    assert client.get(f'/api/learning/videos/{media_id}/file').content == audio
+    assert client.get(f'/api/learning/lessons/{lesson_id}/thumbnail').content == thumbnail_bytes
+    assert client.get('/api/learning/progress', headers=auth_headers['learner']).json() == before_progress
+
+
+@pytest.mark.parametrize('role, expected', [(None, 401), ('learner', 403)])
+def test_unpublish_requires_admin(client, auth_headers, role, expected):
+    created = client.post('/api/learning/lessons', headers=auth_headers['admin'], json=LESSON_PAYLOAD).json()
+    response = client.post(f"/api/learning/lessons/{created['id']}/unpublish",
+                           headers=auth_headers[role] if role else {})
+    assert response.status_code == expected
+
+
+def test_unpublish_missing_lesson_is_not_found(client, auth_headers):
+    assert client.post('/api/learning/lessons/99999/unpublish', headers=auth_headers['admin']).status_code == 404

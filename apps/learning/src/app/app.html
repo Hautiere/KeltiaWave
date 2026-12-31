@@ -183,7 +183,7 @@
     </section>
 
     <section class="admin-panel saved-lessons" *ngIf="api.user()?.role === 'admin'">
-      <header><span>↺</span><div><h2>{{ adminT('saved') }}</h2><p>{{ adminT('savedHelp') }}</p></div><button class="secondary" type="button" (click)="newAdminLesson()">+ {{ adminT('newLesson') }}</button></header>
+      <header><span>↺</span><div><h2>{{ adminT('saved') }}</h2><p>{{ adminT('savedHelp') }}</p></div><button class="secondary" type="button" *ngIf="canUnpublishAdminLesson" (click)="unpublishAdminLesson()" [disabled]="adminBusy">{{ adminT('unpublish') }}</button><button class="secondary" type="button" (click)="newAdminLesson()">+ {{ adminT('newLesson') }}</button></header>
       <div class="saved-lesson-list" *ngIf="adminLessons.length; else noSavedLessons">
         <button type="button" *ngFor="let lesson of adminLessons" [class.active]="currentLessonId === lesson.id" (click)="editAdminLesson(lesson)">
           <span><b>{{ lesson.title }}</b><small>{{ lesson.level }} · {{ lesson.domain }}</small></span>

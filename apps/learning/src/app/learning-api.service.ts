@@ -216,6 +216,10 @@ export class LearningApiService {
     return this.http.post<LearningLessonDto>(`${API_BASE}/learning/lessons/${id}/publish`, {}, { headers: this.headers });
   }
 
+  unpublishLesson(id: number) {
+    return this.http.post<LearningLessonDto>(`${API_BASE}/learning/lessons/${id}/unpublish`, {}, { headers: this.headers });
+  }
+
   mediaUrl(videoId: number): string {
     return `${API_BASE}/learning/videos/${videoId}/file`;
   }

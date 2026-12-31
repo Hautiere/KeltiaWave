@@ -332,6 +332,8 @@ dd { margin: 0; font-weight: 800; }
 .auth-panel.connected div { display: grid; gap: 3px; }
 .auth-panel.connected small { color: var(--muted); }
 .saved-lessons { margin-bottom: 20px; }
+.saved-lessons > header { flex-wrap: wrap; }
+.saved-lessons > header > div { flex: 1 1 180px; }
 .saved-lessons > header > button { margin-left: auto; }
 .saved-lesson-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .saved-lesson-list > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--navy); background: #f8fbfb; text-align: left; }

@@ -229,6 +229,15 @@ def publish_lesson(
     return _change_status(db, lesson_id, LearningLessonStatus.published)
 
 
+@router.post("/lessons/{lesson_id}/unpublish", response_model=LearningLessonRead)
+def unpublish_lesson(
+    lesson_id: int,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return _change_status(db, lesson_id, LearningLessonStatus.draft)
+
+
 @router.post("/lessons/{lesson_id}/archive", response_model=LearningLessonRead)
 def archive_lesson(
     lesson_id: int,

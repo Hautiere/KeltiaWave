@@ -113,6 +113,19 @@ média. Pour chaque mot masqué, l’administrateur peut ajouter des variantes
 séparées par des virgules et activer la tolérance des mutations. L’aperçu
 d’administration suit les timestamps de la transcription.
 
+Pour retirer une leçon inachevée du catalogue sans la supprimer, ouvrir
+**Administration → Leçons enregistrées**, sélectionner une leçon publiée, puis
+cliquer sur **Dépublier**. Elle passe en **Brouillon** et reste modifiable par un
+administrateur ; contenus, jaquette, médias et progressions sont conservés.
+Le bouton est accessible même si la transcription n’a aucun mot masqué. Cette
+action change uniquement le statut : les modifications du formulaire restent à
+enregistrer séparément. **Publier** permet ensuite de remettre la même leçon en
+ligne. L’API admin `POST /api/learning/lessons/{id}/unpublish` réutilise le statut
+existant, sans migration. Les apprenants n’ont plus accès à la leçon ni à ses médias.
+
+La dépublication agit uniquement sur la base de l’environnement utilisé :
+la copie locale et OVH conservent leurs statuts indépendants.
+
 ## Vérifications
 
 ```bash
