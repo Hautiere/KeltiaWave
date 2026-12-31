@@ -81,3 +81,23 @@ Pour revenir au code précédent, reprendre les fichiers Compose actifs du slot
 `up -d --no-deps --no-build --wait backend learning`.
 Conserver les volumes et la colonne nullable de métadonnées : aucune restauration
 SQL ni downgrade Alembic n’est nécessaire pour ce retour arrière de code.
+
+## Correctif : description masquée sur la jaquette
+
+Révision `be13e0df0c626a20b8cc56ebe7c658b4a13ea0f4`, tag
+`play-cover-hide-description-2026-12-31`, livrée ensuite sur staging et production.
+Seul le front Learning est recréé : backend, schéma et données restent inchangés.
+L’audit des 16 tables, révision Alembic comprise, ne trouve aucune ligne altérée
+ou supprimée. Le navigateur public confirme que la description d’« An taouareg »
+reste dans l’API mais ne figure plus dans la jaquette ; le bouton « Start » demeure.
+Build Learning et contrôle de diff réussis.
+
+Image identique dans les deux slots :
+`sha256:bf39c8875e5ff2f5015720da0acefbeb075ec2fb1ceaca00d80b8177117053ba`.
+Bundle `main-F7N32DAL.js`, SHA-256
+`2aa27d5f26a584228f3ddca54fd462cf361bfe24cf8ca6cde22654ff8cb6f418`.
+Les inspections, audits, rapports et surcharges d’images sont conservés dans
+`shared/backups/play-cover-hide-description-2026-12-31/` sur le VPS ; les sauvegardes
+complètes de la livraison précédente sont conservées. Pour revenir au front
+précédent, ajouter le `rollback-images.yml` de ce correctif aux fichiers Compose
+actifs puis `up -d --no-deps --no-build --wait learning`, sans toucher à la base.
