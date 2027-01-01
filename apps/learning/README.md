@@ -180,8 +180,8 @@ la largeur est bornée à l’écran. Le bouton de l’aperçu est désactivé :
 pas la leçon. **Rétablir les réglages par défaut** ne touche pas aux crédits.
 Enregistrer la leçon conserve les valeurs pour cette seule leçon. Ces champs
 facultatifs `panel_opacity` et `panel_scale` utilisent le JSON existant, sans
-migration ; leur absence conserve l’apparence précédente. Les contrôles sont
-enregistrés par environnement : la copie locale et OVH conservent leurs propres valeurs.
+migration ; leur absence conserve l’apparence précédente. Ces réglages restent
+propres à l’environnement : la copie locale et OVH conservent leurs propres valeurs.
 
 La section repliable **Source et crédits** de l’administration enregistre les
 références, participants et temps d’extrait dans

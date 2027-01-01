@@ -1,8 +1,11 @@
 # Point de reprise — KeltiaWave Learn
 
-Date : 31 décembre 2026
+Date : 1er janvier 2027
 
 ## Mise à jour Play
+
+- Transparence et taille de l’encart réglables par leçon, avec aperçu immédiat
+  et reset ; [livraison OVH du 1er janvier](../../docs/deployment-2027-01-01-play-cover-appearance.md).
 
 - Dépublication réversible disponible en administration : une leçon publiée
   repasse en brouillon sans suppression de contenu, média ou progression.
