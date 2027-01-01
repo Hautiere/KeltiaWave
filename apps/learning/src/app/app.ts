@@ -1,8 +1,12 @@
+import { mobileLabel } from '../../../shared/mobile-tools';
+import { MobileNavigationComponent } from './mobile-navigation.component';
+import { GAME_COPY } from './game-copy';
+import { LessonCoverComponent } from './lesson-cover.component';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { LearningApiService, LearningLessonDto, LearningLessonWrite, LearningProgressDto } from './learning-api.service';
+import { LearningApiService, LearningLessonDto, LearningLessonWrite, LearningProgressDto, LessonCoverMetadata } from './learning-api.service';
 
 type AppMode = 'learn' | 'admin';
 type Screen = 'catalog' | 'intro' | 'exercise' | 'correction' | 'result' | 'progression' | 'profiles';
@@ -15,7 +19,7 @@ interface PlayerPart { text?: string; blank?: Blank; }
 interface LessonSegment { id: number; start: number; end: number; parts: PlayerPart[]; translation?: string; }
 interface VocabularyItem { word: string; translation: string; example: string; }
 interface GrammarItem { title: string; explanation: string; example: string; translation: string; }
-interface Lesson { title: string; level: string; duration: string; theme: string; description: string; segments: LessonSegment[]; vocabulary: VocabularyItem[]; grammar: GrammarItem[]; }
+interface Lesson { title: string; level: string; duration: string; theme: string; description: string; cover_metadata?: LessonCoverMetadata | null; segments: LessonSegment[]; vocabulary: VocabularyItem[]; grammar: GrammarItem[]; }
 interface AdminToken { id: string; text: string; kind: TokenKind; selected: boolean; acceptedVariants: string; acceptMutations: boolean; }
 interface AdminSegment { id: number; start: number; end: number; tokens: AdminToken[]; translation: string; }
 interface CatalogLesson { id?: number; title: string; level: string; theme: string; duration: string; durationSeconds: number | null; questions: number; status: string; progress: number; visual: string; thumbnail?: string; source?: LearningLessonDto; }
@@ -24,13 +28,16 @@ interface StoredProgress { lessonId: number; status: 'started' | 'completed'; be
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MobileNavigationComponent, LessonCoverComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
+
   readonly api = inject(LearningApiService);
-  readonly portalUrl = window.location.hostname.endsWith('.staging.keltiawave.com')
+  readonly portalUrl = ['127.0.0.1', 'localhost'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:4100/`
+    : window.location.hostname.endsWith('.staging.keltiawave.com')
     ? 'https://staging.keltiawave.com/'
     : 'https://keltiawave.com/';
   @ViewChild('lessonVideo') private lessonVideo?: ElementRef<HTMLMediaElement>;
@@ -123,6 +130,40 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
   adminDuration = '';
   adminSourceUrl = '';
   adminSourceLinkLabel = '';
+  adminCover: LessonCoverMetadata = {};
+  get adminPanelTransparency(): number { return Math.round((1 - (this.adminCover.panel_opacity ?? .88)) * 100); }
+  set adminPanelTransparency(value: number) { this.adminCover.panel_opacity = Math.round(100 - value) / 100; }
+  resetCoverAppearance(): void {
+    delete this.adminCover.panel_opacity;
+    delete this.adminCover.panel_scale;
+  }
+  readonly sourceTypes = ['podcast', 'radio', 'video', 'documentary', 'interview_extract', 'original_content'] as const;
+  readonly coverFields: { key: keyof LessonCoverMetadata; type: string }[] = [
+    { key: 'title_en', type: 'text' }, { key: 'title_fr', type: 'text' },
+    { key: 'publisher', type: 'text' }, { key: 'programme', type: 'text' },
+    { key: 'publication_date', type: 'date' }, { key: 'publication_time', type: 'time' },
+    { key: 'author', type: 'text' }, { key: 'reporter', type: 'text' },
+    { key: 'contributors', type: 'text' }, { key: 'copyright_holder', type: 'text' },
+  ];
+  coverLabel(key: string): string {
+    const labels: Record<string, [string, string, string]> = {
+      section: ['Source et crédits', 'Mammenn ha kreditoù', 'Source & Credits'],
+      appearance: ['Apparence de l’encart', 'Neuz ar c’harter', 'Info panel appearance'],
+      transparency: ['Transparence', 'Treuzwelusted', 'Transparency'], size: ['Taille', 'Ment', 'Size'],
+      resetAppearance: ['Rétablir les réglages par défaut', 'Distreiñ d’ar reolioù dre ziouer', 'Reset appearance'],
+      appearanceHelp: ['Aperçu immédiat. Enregistre la leçon pour conserver ces réglages.', 'Rakwelet diouzhtu. Enrollit ar gentel evit mirout ar reolioù-mañ.', 'Live preview. Save the lesson to keep these settings.'],
+      title_en: ['Titre anglais', 'Titl saoznek', 'English title'], title_fr: ['Titre français', 'Titl gallek', 'French title'],
+      source_type: ['Type de source', 'Doare mammenn', 'Source type'], publisher: ['Éditeur / diffuseur', 'Embanner / skigner', 'Publisher'], programme: ['Émission', 'Abadenn', 'Programme'],
+      publication_date: ['Date de publication', 'Deiziad embann', 'Publication date'], publication_time: ['Heure de publication', 'Eur embann', 'Publication time'],
+      author: ['Auteur', 'Aozer', 'Author'], reporter: ['Journaliste', 'Kazetenner', 'Reporter'], contributors: ['Contributions', 'Kenlabourerien', 'Contributors'],
+      copyright_holder: ['Titulaire des droits (interne)', 'Perc’henn ar gwirioù (diabarzh)', 'Copyright holder (internal)'], rights_status: ['Droits d’utilisation (interne)', 'Gwirioù implij (diabarzh)', 'Usage rights (internal)'],
+      unverified: ['À vérifier', 'Da wiriañ', 'Unverified'], cleared: ['Droits vérifiés', 'Gwirioù gwiriekaet', 'Rights verified'], restricted: ['Utilisation restreinte', 'Implij strishaet', 'Restricted use'],
+      extract_start: ['Début dans la source (secondes)', 'Deroù er vammenn (eilennoù)', 'Extract start in source (seconds)'], extract_end: ['Fin dans la source (secondes)', 'Fin er vammenn (eilennoù)', 'Extract end in source (seconds)'],
+      help: ['Références facultatives : ne rien inventer. Vérifier la source et les droits avant publication. Les temps d’extrait décrivent la source et ne recalent pas le média.', 'Mammennoù diret : na ijinit netra. Gwiriañ ar vammenn hag ar gwirioù a-raok embann. Ne gemm ket an amzerioù al lenner.', 'Optional references: never invent them. Verify source and rights before publication. Extract times describe the source and do not retime the media.'],
+      podcast: ['Podcast', 'Podkast', 'Podcast'], radio: ['Radio', 'Radio', 'Radio'], video: ['Vidéo', 'Video', 'Video'], documentary: ['Documentaire', 'Teulfilm', 'Documentary'], interview_extract: ['Extrait d’entretien', 'Tamm atersadenn', 'Interview extract'], original_content: ['Contenu original', 'Endalc’had orin', 'Original content'],
+    };
+    return labels[key]?.[{ fr: 0, br: 1, en: 2 }[this.uiLanguage]] ?? key;
+  }
   transcriptText = '';
   transcriptFileName = '';
   adminSegments: AdminSegment[] = [];
@@ -150,7 +191,9 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
   get displayedScore(): number { return this.historicalProgress?.bestScore ?? this.score; }
   get displayedTotalQuestions(): number { return this.historicalProgress?.totalQuestions || this.blanks.length; }
   get displayedScorePercent(): number { return this.historicalProgress ? this.progressScore(this.historicalProgress) : this.scorePercent; }
-  t(key: string): string {
+  t(key: string, values: Record<string, string | number> = {}): string {
+    if (GAME_COPY[key]) return GAME_COPY[key][this.uiLanguage].replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));
+    if (key === 'playSubtitle') return ({ fr: 'Écoutez et complétez les mots manquants.', br: 'Selaouit ha klokait ar gerioù a vank.', en: 'Listen and fill in the missing words.' })[this.uiLanguage];
     if (key === 'heroTitle') return ({ fr: 'Regarder. Écouter. Play.', br: 'Sellit. Selaouit. C’hoariit.', en: 'Watch. Listen. Play.' })[this.uiLanguage];
     if (key === 'sourceOriginal') return ({ fr: 'Aller sur l’original', br: 'Mont d’an orin', en: 'Go to the original' })[this.uiLanguage];
     const extra: Record<string, Record<UiLanguage, string>> = {
@@ -167,12 +210,16 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     if (extra[key]) return extra[key][this.uiLanguage];
     return this.uiText[this.uiLanguage][key] ?? key;
   }
+  catalogStatusLabel(status: string): string {
+    const keys: Record<string, string> = { Nouveau: 'gameNew', 'En cours': 'gameInProgress', 'Terminé': 'gameCompleted' };
+    return status.replace(/^(Nouveau|En cours|Terminé)/, label => this.t(keys[label]));
+  }
   adminT(key: string): string {
     if (key === 'transcriptionHelp') return ({ fr: 'Importe un fichier TXT, SRT ou VTT, puis corrige chaque bloc avec la vidéo.', br: 'Enporzh ur restr TXT, SRT pe VTT, ha reizhañ pep bloc’h gant ar video.', en: 'Import a TXT, SRT or VTT file, then edit each block alongside the video.' })[this.uiLanguage];
     const copy: Record<UiLanguage, Record<string, string>> = {
-      fr: { heading: 'Nouvel exercice', intro: 'Prépare, enregistre et publie une leçon sur le serveur KeltiaWave.', saved: 'Leçons enregistrées', savedHelp: 'Rouvre un brouillon ou une leçon publiée pour la corriger.', newLesson: 'Nouvelle leçon', noSaved: 'Aucune leçon enregistrée.', media: 'Média et leçon', editLesson: 'Modifier la leçon', editHelp: 'Les changements seront enregistrés dans la leçon existante.', uploadHelp: 'Le média sera envoyé au stockage lors de la sauvegarde.', title: 'Titre', level: 'Niveau', theme: 'Thème', description: 'Description', mediaDuration: 'Durée du média', durationHelp: 'Détectée automatiquement, mais modifiable.', sourceUrl: 'URL de la source originale', sourceHelp: 'Lien facultatif affiché près du lecteur.', sourceLabel: 'Texte du lien vers l’original', sourceLabelHelp: 'Facultatif. Si ce champ est vide, le texte est traduit automatiquement.', chooseMedia: 'Choisir une vidéo ou un fichier audio', chooseCover: 'Choisir une jaquette', transcription: 'Transcription', transcriptionHelp: 'Importe TXT, SRT ou VTT, ou colle directement le texte.', importTranscript: 'Importer une transcription', textSubtitles: 'Texte ou sous-titres', adjustText: 'Réajuster le texte', createGaps: 'Créer les trous', createGapsHelp: 'Clique sur un mot pour le masquer. La ponctuation reste affichée.', preview: 'Aperçu de l’exercice', translations: 'Traductions', vocabulary: 'Vocabulaire', grammar: 'Grammaire', export: 'Exporter le JSON', playerPreview: 'Aperçu joueur', saveDraft: 'Enregistrer le brouillon', publish: 'Publier', sending: 'Envoi…', signout: 'Se déconnecter' },
-      br: { heading: 'Poelladenn nevez', intro: 'Prientiñ, enrollañ hag embann ur gentel war servijer KeltiaWave.', saved: 'Kentelioù enrollet', savedHelp: 'Digor ur brouilhed pe ur gentel embannet evit reizhañ anezhi.', newLesson: 'Kentel nevez', noSaved: 'Kentel enrollet ebet.', media: 'Media ha kentel', editLesson: 'Kemmañ ar gentel', editHelp: 'Enrollet e vo ar c’hemmoù er gentel-mañ.', uploadHelp: 'Kaset e vo ar media d’ar stokañ pa vo enrollet.', title: 'Titl', level: 'Live', theme: 'Dodenn', description: 'Deskrivadur', mediaDuration: 'Padelezh ar media', durationHelp: 'Dinoet ent emgefre, met kemmus.', sourceUrl: 'URL ar vammenn orin', sourceHelp: 'Liamm diret diskouezet e-kichen al lenner.', sourceLabel: 'Testenn al liamm d’an orin', sourceLabelHelp: 'Diret. Ma vez goullo e vo troet ent emgefre.', chooseMedia: 'Dibab ur video pe ur restr audio', chooseCover: 'Dibab ur golo', transcription: 'Treuzskrivadur', transcriptionHelp: 'Enporzh TXT, SRT pe VTT, pe pegañ an destenn.', importTranscript: 'Enporzh un treuzskrivadur', textSubtitles: 'Testenn pe istitloù', adjustText: 'Adkempenn an destenn', createGaps: 'Krouiñ ar c’hlokaennoù', createGapsHelp: 'Klikit war ur ger evit kuzhat anezhañ. Diskouezet e chom ar poentadur.', preview: 'Rakwelet ar boelladenn', translations: 'Troidigezhioù', vocabulary: 'Geriaoueg', grammar: 'Yezhadur', export: 'Ezporzhiañ JSON', playerPreview: 'Rakwelet evel c’hoarier', saveDraft: 'Enrollañ ar brouilhed', publish: 'Embann', sending: 'O kas…', signout: 'Digevreañ' },
-      en: { heading: 'New exercise', intro: 'Prepare, save and publish a lesson on the KeltiaWave server.', saved: 'Saved lessons', savedHelp: 'Reopen a draft or published lesson to edit it.', newLesson: 'New lesson', noSaved: 'No saved lessons.', media: 'Media and lesson', editLesson: 'Edit lesson', editHelp: 'Changes will be saved to the existing lesson.', uploadHelp: 'The media will be uploaded to storage when you save.', title: 'Title', level: 'Level', theme: 'Topic', description: 'Description', mediaDuration: 'Media duration', durationHelp: 'Detected automatically, but editable.', sourceUrl: 'Original source URL', sourceHelp: 'Optional link displayed next to the player.', sourceLabel: 'Original link text', sourceLabelHelp: 'Optional. When empty, the text is translated automatically.', chooseMedia: 'Choose a video or audio file', chooseCover: 'Choose a cover image', transcription: 'Transcript', transcriptionHelp: 'Import TXT, SRT or VTT, or paste the text directly.', importTranscript: 'Import a transcript', textSubtitles: 'Text or subtitles', adjustText: 'Readjust text', createGaps: 'Create blanks', createGapsHelp: 'Click a word to hide it. Punctuation remains visible.', preview: 'Exercise preview', translations: 'Translations', vocabulary: 'Vocabulary', grammar: 'Grammar', export: 'Export JSON', playerPreview: 'Learner preview', saveDraft: 'Save draft', publish: 'Publish', sending: 'Sending…', signout: 'Sign out' },
+      fr: { heading: 'Nouvel exercice', intro: 'Prépare, enregistre et publie une leçon sur le serveur KeltiaWave.', saved: 'Leçons enregistrées', savedHelp: 'Rouvre un brouillon ou une leçon publiée pour la corriger.', newLesson: 'Nouvelle leçon', noSaved: 'Aucune leçon enregistrée.', media: 'Média et leçon', editLesson: 'Modifier la leçon', editHelp: 'Les changements seront enregistrés dans la leçon existante.', uploadHelp: 'Le média sera envoyé au stockage lors de la sauvegarde.', title: 'Titre', level: 'Niveau', theme: 'Thème', description: 'Description', mediaDuration: 'Durée du média', durationHelp: 'Détectée automatiquement, mais modifiable.', sourceUrl: 'URL de la source originale', sourceHelp: 'Lien facultatif affiché près du lecteur.', sourceLabel: 'Texte du lien vers l’original', sourceLabelHelp: 'Facultatif. Si ce champ est vide, le texte est traduit automatiquement.', chooseMedia: 'Choisir une vidéo ou un fichier audio', chooseCover: 'Choisir une jaquette', transcription: 'Transcription', transcriptionHelp: 'Importe TXT, SRT ou VTT, ou colle directement le texte.', importTranscript: 'Importer une transcription', textSubtitles: 'Texte ou sous-titres', adjustText: 'Réajuster le texte', createGaps: 'Créer les trous', createGapsHelp: 'Clique sur un mot pour le masquer. La ponctuation reste affichée.', preview: 'Aperçu de l’exercice', translations: 'Traductions', vocabulary: 'Vocabulaire', grammar: 'Grammaire', export: 'Exporter le JSON', playerPreview: 'Aperçu joueur', saveDraft: 'Enregistrer le brouillon', publish: 'Publier', unpublish: 'Dépublier', unpublished: 'Leçon dépubliée : conservée en brouillon, avec son contenu et ses médias. Les modifications non enregistrées restent à sauvegarder.', unpublishError: 'Impossible de dépublier la leçon.', sending: 'Envoi…', signout: 'Se déconnecter' },
+      br: { heading: 'Poelladenn nevez', intro: 'Prientiñ, enrollañ hag embann ur gentel war servijer KeltiaWave.', saved: 'Kentelioù enrollet', savedHelp: 'Digor ur brouilhed pe ur gentel embannet evit reizhañ anezhi.', newLesson: 'Kentel nevez', noSaved: 'Kentel enrollet ebet.', media: 'Media ha kentel', editLesson: 'Kemmañ ar gentel', editHelp: 'Enrollet e vo ar c’hemmoù er gentel-mañ.', uploadHelp: 'Kaset e vo ar media d’ar stokañ pa vo enrollet.', title: 'Titl', level: 'Live', theme: 'Dodenn', description: 'Deskrivadur', mediaDuration: 'Padelezh ar media', durationHelp: 'Dinoet ent emgefre, met kemmus.', sourceUrl: 'URL ar vammenn orin', sourceHelp: 'Liamm diret diskouezet e-kichen al lenner.', sourceLabel: 'Testenn al liamm d’an orin', sourceLabelHelp: 'Diret. Ma vez goullo e vo troet ent emgefre.', chooseMedia: 'Dibab ur video pe ur restr audio', chooseCover: 'Dibab ur golo', transcription: 'Treuzskrivadur', transcriptionHelp: 'Enporzh TXT, SRT pe VTT, pe pegañ an destenn.', importTranscript: 'Enporzh un treuzskrivadur', textSubtitles: 'Testenn pe istitloù', adjustText: 'Adkempenn an destenn', createGaps: 'Krouiñ ar c’hlokaennoù', createGapsHelp: 'Klikit war ur ger evit kuzhat anezhañ. Diskouezet e chom ar poentadur.', preview: 'Rakwelet ar boelladenn', translations: 'Troidigezhioù', vocabulary: 'Geriaoueg', grammar: 'Yezhadur', export: 'Ezporzhiañ JSON', playerPreview: 'Rakwelet evel c’hoarier', saveDraft: 'Enrollañ ar brouilhed', publish: 'Embann', unpublish: 'Diembann', unpublished: 'Kentel diembannet ha miret evel brouilhed gant he media hag hec’h endalc’had. Enrollit ar c’hemmoù n’int ket enrollet c’hoazh.', unpublishError: 'N’haller ket diembann ar gentel.', sending: 'O kas…', signout: 'Digevreañ' },
+      en: { heading: 'New exercise', intro: 'Prepare, save and publish a lesson on the KeltiaWave server.', saved: 'Saved lessons', savedHelp: 'Reopen a draft or published lesson to edit it.', newLesson: 'New lesson', noSaved: 'No saved lessons.', media: 'Media and lesson', editLesson: 'Edit lesson', editHelp: 'Changes will be saved to the existing lesson.', uploadHelp: 'The media will be uploaded to storage when you save.', title: 'Title', level: 'Level', theme: 'Topic', description: 'Description', mediaDuration: 'Media duration', durationHelp: 'Detected automatically, but editable.', sourceUrl: 'Original source URL', sourceHelp: 'Optional link displayed next to the player.', sourceLabel: 'Original link text', sourceLabelHelp: 'Optional. When empty, the text is translated automatically.', chooseMedia: 'Choose a video or audio file', chooseCover: 'Choose a cover image', transcription: 'Transcript', transcriptionHelp: 'Import TXT, SRT or VTT, or paste the text directly.', importTranscript: 'Import a transcript', textSubtitles: 'Text or subtitles', adjustText: 'Readjust text', createGaps: 'Create blanks', createGapsHelp: 'Click a word to hide it. Punctuation remains visible.', preview: 'Exercise preview', translations: 'Translations', vocabulary: 'Vocabulary', grammar: 'Grammar', export: 'Export JSON', playerPreview: 'Learner preview', saveDraft: 'Save draft', publish: 'Publish', unpublish: 'Unpublish', unpublished: 'Lesson unpublished and kept as a draft with its content and media. Unsaved edits still need to be saved.', unpublishError: 'Could not unpublish the lesson.', sending: 'Sending…', signout: 'Sign out' },
     };
     return copy[this.uiLanguage][key] ?? this.t(key);
   }
@@ -185,6 +232,12 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     };
     return messages[this.uiLanguage];
   }
+  get mobileAccountLabel(): string { return mobileLabel('account', this.uiLanguage); }
+
+  changeMobileInterfaceLanguage(language: string): void {
+    if (language === 'fr' || language === 'en' || language === 'br') this.changeLanguage(language);
+  }
+
   changeLanguage(language: UiLanguage): void { this.uiLanguage = language; localStorage.setItem('keltiaLearn.language', language); }
   get completedProgressCount(): number { return this.progressRecords.filter((record) => record.status === 'completed').length; }
   get scorePercent(): number { return this.blanks.length ? Math.round((this.score / this.blanks.length) * 100) : 0; }
@@ -389,11 +442,13 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
 
   startLesson(): void {
     if (!this.beginLesson()) return;
-    void this.lessonVideo?.nativeElement.play();
+    void this.lessonVideo?.nativeElement.play()?.catch(() => { /* Browser may require manual playback. */ });
   }
 
+  pauseForSource(): void { this.lessonVideo?.nativeElement.pause(); }
+
   handleVideoPlay(): void {
-    if (this.screen === 'intro') this.beginLesson();
+    if (this.screen === 'intro') this.lessonVideo?.nativeElement.pause();
   }
 
   selectVideo(event: Event): void {
@@ -485,6 +540,25 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     }
   }
 
+  get canUnpublishAdminLesson(): boolean {
+    return this.adminLessons.some(lesson => lesson.id === this.currentLessonId && lesson.status === 'published');
+  }
+
+  async unpublishAdminLesson(): Promise<void> {
+    if (this.adminBusy || this.currentLessonId === null || !this.canUnpublishAdminLesson || this.api.user()?.role !== 'admin') return;
+    this.adminError = ''; this.adminMessage = ''; this.adminBusy = true;
+    try {
+      const lesson = await firstValueFrom(this.api.unpublishLesson(this.currentLessonId));
+      this.adminLessons = this.adminLessons.map(item => item.id === lesson.id ? lesson : item);
+      this.loadCatalog();
+      this.adminMessage = this.adminT('unpublished');
+    } catch (error) {
+      this.adminError = this.apiError(error, this.adminT('unpublishError'));
+    } finally {
+      this.adminBusy = false;
+    }
+  }
+
   async saveAdminLesson(publish: boolean): Promise<void> {
     this.adminError = ''; this.adminMessage = '';
     if (this.api.user()?.role !== 'admin') { this.adminError = 'Connecte-toi avec un compte administrateur.'; return; }
@@ -534,6 +608,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminDuration = lesson.videos[0]?.duration_seconds === null || lesson.videos[0]?.duration_seconds === undefined ? '' : this.formatTime(lesson.videos[0].duration_seconds);
     this.adminSourceUrl = lesson.videos[0]?.source_url ?? '';
     this.adminSourceLinkLabel = lesson.videos[0]?.source_link_label ?? '';
+    this.adminCover = { ...lesson.cover_metadata };
     this.adminSegments = lesson.segments.map((segment, index) => {
       const tokens = this.tokenize(segment.text, index);
       const blanksByPosition = new Map(segment.blanks.map((blank) => [blank.position, blank]));
@@ -598,6 +673,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminDuration = '';
     this.adminSourceUrl = '';
     this.adminSourceLinkLabel = '';
+    this.adminCover = {};
     this.transcriptText = '';
     this.transcriptFileName = '';
     this.adminSegments = [];
@@ -741,6 +817,8 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     if (!this.adminSegments.length) { this.adminError = 'Analyse d’abord une transcription.'; return; }
     if (!this.selectedAdminTokens.length) { this.adminError = 'Sélectionne au moins un mot à masquer.'; return; }
     this.activeLesson = this.lessonFromAdmin();
+    this.activeSourceUrl = this.adminSourceUrl.trim();
+    this.activeSourceLinkLabel = this.adminSourceLinkLabel.trim();
     this.resetAnswers(); this.mode = 'learn'; this.screen = 'intro';
     window.history.pushState({}, '', '/');
     this.schedulePlayerHeightSync();
@@ -750,7 +828,8 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     this.adminError = '';
     if (!this.adminSegments.length || !this.selectedAdminTokens.length) { this.adminError = 'Il faut une transcription et au moins un trou avant l’export.'; return; }
     const lesson = this.lessonFromAdmin();
-    const payload = { version: 1, video: this.videoName || null, ...lesson, segments: lesson.segments.map((segment) => ({ id: segment.id, start: segment.start, end: segment.end, translation: segment.translation, parts: segment.parts.map((part) => part.blank ? { blank: { answer: part.blank.answer, accepted: part.blank.accepted } } : { text: part.text }) })) };
+    const { copyright_holder, rights_status, ...publicCredits } = lesson.cover_metadata ?? {};
+    const payload = { version: 1, video: this.videoName || null, ...lesson, cover_metadata: publicCredits, segments: lesson.segments.map((segment) => ({ id: segment.id, start: segment.start, end: segment.end, translation: segment.translation, parts: segment.parts.map((part) => part.blank ? { blank: { answer: part.blank.answer, accepted: part.blank.accepted } } : { text: part.text }) })) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = `${this.slugify(this.adminTitle || 'lecon')}.json`; anchor.click();
     URL.revokeObjectURL(url); this.adminMessage = 'Le fichier JSON a été exporté.';
@@ -797,6 +876,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     return {
       title: this.adminTitle.trim() || 'Leçon sans titre', level: this.adminLevel, duration: this.videoName ? 'Vidéo locale' : 'Durée inconnue',
       theme: this.adminTheme.trim() || 'Non classé', description: this.adminDescription.trim(),
+      cover_metadata: this.coverPayload(),
       segments: this.adminSegments.map((segment) => ({ id: segment.id, start: segment.start, end: segment.end, translation: segment.translation.trim(), parts: segment.tokens.map((token) => token.selected ? { blank: this.blank(`segment-${segment.id}-${token.id}`, token.text, [], segment.start, segment.end) } : { text: token.text }) })),
       vocabulary: this.adminVocabulary.filter((item) => item.word.trim() && item.translation.trim()).map((item) => ({ word: item.word.trim(), translation: item.translation.trim(), example: item.example.trim() })),
       grammar: this.adminGrammar.title.trim() ? [{ title: this.adminGrammar.title.trim(), explanation: this.adminGrammar.explanation.trim(), example: this.adminGrammar.example.trim(), translation: this.adminGrammar.translation.trim() }] : [],
@@ -825,6 +905,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
       level: this.adminLevel,
       domain: this.adminTheme.trim() || 'Non classé',
       description: this.adminDescription.trim(),
+      cover_metadata: this.coverPayload(),
       segments: this.adminSegments.map((segment, segmentIndex) => {
         let offset = 0;
         const blanks = segment.tokens.flatMap((token) => {
@@ -859,6 +940,12 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
     };
   }
 
+  private coverPayload(): LessonCoverMetadata {
+    return Object.fromEntries(Object.entries(this.adminCover)
+      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+      .filter(([, value]) => value !== '' && value !== null && value !== undefined));
+  }
+
   private lessonFromApi(source: LearningLessonDto): Lesson {
     const duration = source.videos[0]?.duration_seconds;
     return {
@@ -866,6 +953,7 @@ export class AppComponent implements AfterViewInit, OnDestroy, OnInit {
       level: source.level,
       theme: source.domain,
       description: source.description,
+      cover_metadata: source.cover_metadata,
       duration: duration === null || duration === undefined ? 'Durée inconnue' : this.formatTime(duration),
       segments: source.segments.map((segment) => {
         const parts: PlayerPart[] = [];

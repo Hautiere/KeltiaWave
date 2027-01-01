@@ -1,0 +1,39 @@
+<header class="mobile-header">
+  <a class="identity" [href]="links.portal" aria-label="KeltiaWave Portal" [attr.aria-disabled]="busy" (click)="busy ? $event.preventDefault() : null">
+    <img [src]="assetBase + 'keltiawave-wave-icon.svg'" alt="" width="34" height="34">
+    <span><span class="brand-name">KeltiaWave</span><strong role="heading" aria-level="1">{{ title }}</strong></span>
+  </a>
+  <div class="header-actions">
+    <ng-content select="[mobile-account]"/>
+    <a *ngIf="showAccount" class="account" [href]="links.account" [attr.aria-label]="label('account')" [attr.aria-disabled]="busy" (click)="busy ? $event.preventDefault() : null"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></a>
+    <button class="tools-button" type="button" (click)="openMenu()" aria-haspopup="dialog" [attr.aria-controls]="dialogId" [attr.aria-expanded]="menuOpen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/></svg>{{ copy.tools }}
+    </button>
+  </div>
+</header>
+<div class="audio-toolbar" *ngIf="showAudioLanguage">
+  <span class="audio-label">{{ label('audio') }}</span>
+  <label class="audio-choice"><img [src]="assetBase + (language === 'cy' ? 'flag-wales.svg' : 'flag-brittany.png')" alt=""><select [attr.aria-label]="label('audio')" [value]="language" [disabled]="busy" (change)="languageChange.emit($any($event.target).value)"><option value="br">Brezhoneg</option><option value="cy">Cymraeg</option></select></label>
+</div>
+
+<dialog #menu [id]="dialogId" [attr.aria-labelledby]="dialogId+'-title'" [attr.aria-describedby]="dialogId+'-description'" (close)="menuOpen=false" (click)="dismissBackdrop($event)">
+  <div class="menu-heading"><div><span class="eyebrow">KELTIAWAVE</span><h2 [id]="dialogId+'-title'">{{ copy.title }}</h2></div><button class="close-button" type="button" (click)="closeMenu()" [attr.aria-label]="label('close')" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <p class="tools-description" [id]="dialogId+'-description'">{{ copy.intro }}</p>
+  <nav aria-label="KeltiaWave">
+    <section *ngFor="let group of groups" [attr.aria-labelledby]="'group-'+group.key">
+      <h3 [id]="'group-'+group.key">{{ copy[group.key] }}</h3>
+      <div class="tool-list">
+        <a *ngFor="let tool of group.items" [href]="links[tool.link]" [class.current]="tool.key === this.tool" [attr.aria-current]="tool.key === this.tool ? 'page' : null" [attr.aria-disabled]="busy" (click)="follow($event)">
+          <span class="tool-icon" [attr.data-tool]="tool.key"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="tool.icon"/></svg></span>
+          <span class="tool-copy"><strong>{{ tool.name }}</strong><small>{{ copy[tool.key] }}</small></span>
+          <span class="current-dot" *ngIf="tool.key === this.tool" [attr.aria-label]="copy.current"></span>
+          <svg *ngIf="tool.key !== this.tool" class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+  </nav>
+  <footer class="menu-footer">
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>{{ label('interface') }}</span><select [value]="interfaceLanguage" (change)="interfaceLanguageChange.emit($any($event.target).value)"><option *ngFor="let locale of interfaceLanguages" [value]="locale">{{ languageNames[locale] }}</option></select></label>
+    <a [href]="links.portal" [attr.aria-disabled]="busy" (click)="follow($event)">{{ copy.portal }} <span aria-hidden="true">↗</span></a>
+  </footer>
+</dialog>

@@ -113,14 +113,106 @@ média. Pour chaque mot masqué, l’administrateur peut ajouter des variantes
 séparées par des virgules et activer la tolérance des mutations. L’aperçu
 d’administration suit les timestamps de la transcription.
 
+Pour retirer une leçon inachevée du catalogue sans la supprimer, ouvrir
+**Administration → Leçons enregistrées**, sélectionner une leçon publiée, puis
+cliquer sur **Dépublier**. Elle passe en **Brouillon** et reste modifiable par un
+administrateur ; contenus, jaquette, médias et progressions sont conservés.
+Le bouton est accessible même si la transcription n’a aucun mot masqué. Cette
+action change uniquement le statut : les modifications du formulaire restent à
+enregistrer séparément. **Publier** permet ensuite de remettre la même leçon en
+ligne. L’API admin `POST /api/learning/lessons/{id}/unpublish` réutilise le statut
+existant, sans migration. Les apprenants n’ont plus accès à la leçon ni à ses médias.
+
+La dépublication agit uniquement sur la base de l’environnement utilisé :
+la copie locale et OVH conservent leurs statuts indépendants.
+
 ## Vérifications
 
 ```bash
 backend/.venv/bin/python -m pytest -q backend/tests
-learning-frontend/node_modules/.bin/tsc -p learning-frontend/tsconfig.app.json --noEmit
+npm run build:learning
 git diff --check
 ```
 
 Voir aussi [`CHECKPOINT.md`](./CHECKPOINT.md) et
 [`ROADMAP.md`](./ROADMAP.md), ainsi que le
 [`GUIDE_PRATIQUE.md`](./GUIDE_PRATIQUE.md) illustré.
+
+Les libellés du jeu, de la correction et des résultats sont regroupés dans `src/app/game-copy.ts` pour les interfaces FR, BR et EN.
+
+## Présentation Play : ajustements locaux de décembre 2026
+
+L’introduction « Écoutez et complétez les mots manquants » est placée dans
+l’identité de l’en-tête. Les blocs d’introduction au-dessus du catalogue et des
+exercices ont été retirés. La recherche du catalogue dispose d’une barre dédiée,
+alignée à droite sur ordinateur et pleine largeur sur mobile. Ces ajustements
+concernent la présentation ; ils n’ajoutent pas le corpus gallois à Play. Le lot
+de références galloises appartient à Speak/Listen, dans `apps/corpus`.
+
+## Couverture dynamique Play
+
+La couverture et les crédits pendant la leçon utilisent le composant responsive
+`lesson-cover.component.*`, avec la jaquette et le titre existants. L’URL et le
+libellé de la source restent ceux du média (`LearningVideo`) ; ils ne sont pas
+dupliqués dans les crédits. EN/FR sont des titres de traduction facultatifs,
+distincts des traductions des segments pédagogiques.
+
+Le style commun des jaquettes suit la référence visuelle fournie : image large
+aux angles arrondis, panneau central vert sombre translucide, texte centré,
+traduction française plus petite en gris italique et bouton de démarrage vert
+en pilule. Pendant l’introduction, la jaquette occupe toute la largeur ; le
+lecteur reste monté mais masqué, puis retrouve sa disposition habituelle dès
+le démarrage. Le cadre reste borné à la largeur disponible et affiche l’image
+entière. L’encart a été réduit de 30 %, puis de 20 % supplémentaires ; sa largeur
+maximale par défaut est de 16,8 rem. Les crédits longs défilent dans le panneau, avec le bouton
+toujours accessible. Ses libellés sont en anglais : « Source » remplace « Auteur »,
+les lignes journaliste, contributeurs et « Adapté par KeltiaWave » sont masquées.
+Les valeurs restent conservées en administration. La description pédagogique
+reste enregistrée dans la leçon mais n’est pas affichée sur la jaquette.
+Les bornes renseignées de
+l’extrait s’affichent sous la forme « Extract · start 00:00 – end 02:05 » ; aucune
+borne manquante n’est inventée.
+
+Dans l’administration, **Apparence de l’encart** propose deux curseurs avec aperçu
+immédiat : transparence du fond de 0 à 80 % (12 % par défaut) et taille de 70 à
+150 % (100 % par défaut). Le texte reste opaque, les polices restent lisibles et
+la largeur est bornée à l’écran. Le bouton de l’aperçu est désactivé : il ne lance
+pas la leçon. **Rétablir les réglages par défaut** ne touche pas aux crédits.
+Enregistrer la leçon conserve les valeurs pour cette seule leçon. Ces champs
+facultatifs `panel_opacity` et `panel_scale` utilisent le JSON existant, sans
+migration ; leur absence conserve l’apparence précédente. Ces réglages restent
+propres à l’environnement : la copie locale et OVH conservent leurs propres valeurs.
+
+La section repliable **Source et crédits** de l’administration enregistre les
+références, participants et temps d’extrait dans
+`LearningLesson.cover_metadata`. Les temps d’extrait décrivent l’original ; ils
+ne modifient ni la lecture du fichier préparé, ni les sous-titres ou les trous.
+L’introduction attend une pression sur « Start » : aucun décompte
+ni démarrage automatique. Les anciens paramètres d’introduction restent compatibles
+en stockage mais ne déclenchent plus la leçon. Ouvrir la source met le média en pause.
+
+Migration additive : `20261230_07`, après `20260822_06`, ajoute une colonne JSON
+nullable, sans transformer les anciennes leçons. Appliquer `alembic upgrade head`
+depuis `backend` avec l’environnement habituel avant de démarrer la nouvelle
+version du backend. Le downgrade retire uniquement ces nouvelles métadonnées.
+Aucune nouvelle dépendance n’est nécessaire.
+
+Le titulaire des droits et leur statut sont internes : les lectures publiques
+et apprenant les masquent, les lectures admin les conservent. La publication
+d’une source tierce explicitement déclarée exige un éditeur, une URL source et
+le statut « Droits vérifiés ». Ce statut doit être renseigné après vérification
+humaine ; une date, un lien ou une transcription ne constituent pas une autorisation.
+Les leçons anciennes sans ces métadonnées restent compatibles.
+
+Pilote : **An taouareg**, B2, « The peat bog / La tourbière ». Les références
+ICI Breizh Izel / Keleier / 22.12.2026 / 06:30 de la spécification sont utilisées
+comme données de test, pas injectées dans le catalogue. La leçon « An taouareg » existe sur OVH au niveau B1 ; ses valeurs ont été
+conservées lors de la [livraison du 31 décembre](../../docs/deployment-2026-12-31-play.md). Confirmer l’extrait exact,
+les références, les participants et les droits avant toute publication.
+
+Tests ciblés :
+
+```bash
+backend/.venv/bin/python -m pytest backend/tests/test_learning_api.py backend/tests/test_learning_cover_migration.py -q
+npm run build:learning
+```

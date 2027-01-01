@@ -1,6 +1,28 @@
 # Point de reprise — KeltiaWave Learn
 
-Date : 23 août 2026
+Date : 1er janvier 2027
+
+## Mise à jour Play
+
+- Transparence et taille de l’encart réglables par leçon, avec aperçu immédiat
+  et reset ; [livraison OVH du 1er janvier](../../docs/deployment-2027-01-01-play-cover-appearance.md).
+
+- Dépublication réversible disponible en administration : une leçon publiée
+  repasse en brouillon sans suppression de contenu, média ou progression.
+  [Livraison OVH et contrôles](../../docs/deployment-2026-12-31-play-unpublish.md).
+
+- Jaquette dynamique compacte, démarrage manuel via « Start », image entière
+  et bouton accessible sur mobile et ordinateur.
+- Libellés de jaquette en anglais ; source et bornes d’extrait `mm:ss` ; lignes
+  journaliste, contributeurs et adaptation masquées, données admin conservées.
+- Métadonnées facultatives : migration additive `20261230_07`, compatible avec
+  les anciennes leçons ; aucun import ou remplacement du catalogue au déploiement.
+- Pour OVH et les mises à jour ciblées, suivre [le guide OVH](../../deploy/ovh/README.md#play--jaquettes-et-mise-à-jour-des-leçons).
+- Livraison OVH effectuée sur staging puis production :
+  [compte rendu du 31 décembre](../../docs/deployment-2026-12-31-play.md).
+  Les sections historiques ci-dessous décrivent le socle d’août ; les commandes
+  actuelles sont dans le README.
+
 
 ## État stable
 

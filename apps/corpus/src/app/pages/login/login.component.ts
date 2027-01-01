@@ -49,7 +49,6 @@ export class LoginComponent {
   successKey: string | null = null;
   mode: 'login' | 'register' = 'login';
   password = '';
-  currentPassword = '';
   newPassword = '';
   confirmPassword = '';
   error: string | null = null;
@@ -88,25 +87,13 @@ export class LoginComponent {
   }
 
   save(): void {
+    if (this.mode === 'register') { this.error = this.i18n.translate('account.registrationPaused'); return; }
     if (this.busy) return;
     this.error = null;
     this.successKey = null;
-    if (this.mode === 'register' && this.password.length < 8) {
-      this.error = this.i18n.translate('account.passwordTooShort');
-      return;
-    }
     this.busy = true;
 
-    const request = this.mode === 'login'
-      ? this.auth.login({ email: this.profile.email, password: this.password })
-      : this.auth.register({
-          email: this.profile.email,
-          password: this.password,
-          display_name: this.profile.displayName || this.profile.email,
-          breton_level: this.profile.bretonLevel,
-          organization: this.profile.organization,
-          comments: this.profile.comments,
-        });
+    const request = this.auth.login({ email: this.profile.email, password: this.password });
 
     request.subscribe({
       next: () => {
@@ -156,11 +143,9 @@ export class LoginComponent {
 
     this.changingPassword = true;
     this.auth.changePassword({
-      current_password: this.currentPassword,
       new_password: this.newPassword,
     }).subscribe({
       next: () => {
-        this.currentPassword = '';
         this.newPassword = '';
         this.confirmPassword = '';
         this.successKey = 'account.passwordChanged';
@@ -207,7 +192,6 @@ export class LoginComponent {
   logout(): void {
     this.auth.logout();
     this.password = '';
-    this.currentPassword = '';
     this.newPassword = '';
     this.confirmPassword = '';
     this.successKey = null;

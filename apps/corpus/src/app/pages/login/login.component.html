@@ -21,9 +21,12 @@
         <button type="button" [class.active]="mode === 'login'" (click)="mode = 'login'">
           {{ 'account.loginTab' | t }}
         </button>
-        <button type="button" [class.active]="mode === 'register'" (click)="mode = 'register'">
-          {{ 'account.registerTab' | t }}
-        </button>
+
+      </div>
+
+      <div class="message" role="status">
+        <p>{{ 'account.registrationPaused' | t }}</p>
+        <a href="https://keltiawave.com/feedback.html">{{ 'account.registrationFeedback' | t }}</a>
       </div>
 
       <section class="demo-panel" *ngIf="mode === 'login'">
@@ -119,13 +122,7 @@
           <p>{{ (auth.user()?.must_change_password ? 'account.passwordRequiredHelp' : 'account.passwordHelp') | t }}</p>
         </div>
         <div class="password-form">
-          <label>
-            {{ 'account.currentPassword' | t }}
-            <input type="password"
-                   [(ngModel)]="currentPassword"
-                   name="currentPassword"
-                   autocomplete="current-password">
-          </label>
+
           <label>
             {{ 'account.newPassword' | t }}
             <input type="password"
@@ -146,7 +143,7 @@
           <button class="btn btn-primary"
                   type="button"
                   (click)="changePassword()"
-                  [disabled]="changingPassword || !currentPassword || !newPassword || !confirmPassword">
+                  [disabled]="changingPassword || !newPassword || !confirmPassword">
             {{ changingPassword ? ('account.sending' | t) : ('account.changePassword' | t) }}
           </button>
         </div>

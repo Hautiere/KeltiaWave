@@ -1,0 +1,23 @@
+<ng-template #credits>
+  <p class="source-kind" *ngIf="sourceType">{{ sourceType }}</p>
+  <p class="extract-range" *ngIf="extractStart || extractEnd">{{ copy.extract }} · <span *ngIf="extractStart">{{ copy.from }} {{ extractStart }}</span><span *ngIf="extractStart && extractEnd"> – </span><span *ngIf="extractEnd">{{ copy.to }} {{ extractEnd }}</span></p>
+  <p class="source-publisher" *ngIf="metadata?.publisher || metadata?.programme"><span *ngIf="metadata?.publisher">{{ metadata?.publisher }}</span><span *ngIf="metadata?.publisher && metadata?.programme"> · </span>{{ metadata?.programme }}</p>
+  <p class="published" *ngIf="metadata?.publication_date || metadata?.publication_time"><span *ngIf="metadata?.publication_date">{{ metadata?.publication_date | date:'dd.MM.yyyy' }}</span><span *ngIf="metadata?.publication_date && metadata?.publication_time"> · </span>{{ metadata?.publication_time?.slice(0, 5) }}</p>
+  <p *ngIf="metadata?.author">{{ copy.author }} : {{ metadata?.author }}</p>
+
+  <a *ngIf="safeSourceUrl" [href]="safeSourceUrl" target="_blank" rel="noopener noreferrer" (click)="openSource()">{{ sourceLabel || copy.source }} ↗</a>
+</ng-template>
+
+<details class="credits" *ngIf="creditsOnly && hasCredits"><summary>{{ copy.credits }}</summary><div><ng-container *ngTemplateOutlet="credits"></ng-container></div></details>
+
+<article *ngIf="!creditsOnly" class="cover" [class.preview-mode]="previewOnly" [class.has-image]="!!image" [style.background-image]="image ? 'url(' + image + ')' : null">
+  <div class="cover-content" [style.width]="panelWidth" [style.--panel-scale]="panelScale" [style.background-color]="'rgba(14, 38, 33, ' + panelOpacity + ')'">
+    <p class="eyebrow">KELTIAWAVE PLAY<span *ngIf="level"> · {{ level }}</span></p>
+    <div class="cover-details" tabindex="0" role="region" [attr.aria-label]="title">
+    <h2>{{ title }}</h2>
+    <p class="translations" *ngIf="metadata?.title_en || metadata?.title_fr"><span lang="en" *ngIf="metadata?.title_en">{{ metadata?.title_en }}</span><span *ngIf="metadata?.title_en && metadata?.title_fr"> – </span><em lang="fr" *ngIf="metadata?.title_fr">{{ metadata?.title_fr }}</em></p>
+    <section class="cover-credits" [attr.aria-label]="copy.credits"><ng-container *ngTemplateOutlet="credits"></ng-container></section>
+    </div>
+    <div class="controls"><button type="button" class="start" (click)="startNow()" [disabled]="previewOnly"><span class="start-icon" aria-hidden="true">▶</span> {{ copy.start }}</button></div>
+  </div>
+</article>

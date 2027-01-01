@@ -1,4 +1,5 @@
 .DS_Store
+/scripts/download/
 .env
 .venv/
 **/.venv/
@@ -19,3 +20,7 @@ backend/*.db.*
 backend/*.sqlite
 backend/*.sqlite3
 backend/backups/
+
+# Local environments and generated outputs
+scripts/.venv-music/
+output/

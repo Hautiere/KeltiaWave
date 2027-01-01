@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Proposition locale · Navigation mobile KeltiaWave</title>
+  <style>
+    :root{--phone-width:384px;font-family:Inter,system-ui,sans-serif;color:#172c4e;background:#edf1f7}
+    *{box-sizing:border-box}body{margin:0;padding:40px 24px}main{max-width:1000px;margin:auto}.eyebrow{font-size:11px;font-weight:750;letter-spacing:.13em;color:#72829b;text-transform:uppercase}h1{margin:10px 0;font-size:30px;letter-spacing:-1px}p{color:#697a94;font-size:14px;line-height:1.6;margin:0;max-width:650px}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 30px}.controls label{font-size:12px;color:#697a94}.controls select{min-height:40px;padding:0 12px;border:1px solid #d5deec;border-radius:10px;background:white;color:#172c4e;font:650 12px system-ui}.controls span{font-size:12px;margin-right:8px;color:#697a94}button{min-height:40px;padding:0 16px;border:1px solid #d5deec;border-radius:10px;color:#385172;background:white;font:650 12px system-ui;cursor:pointer}button[aria-pressed=true]{background:#172c4e;color:white;border-color:#172c4e}.previews{display:flex;align-items:start;gap:32px;flex-wrap:wrap}section{width:min(var(--phone-width),calc(100vw - 48px));flex:none}h2{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:12px;font-weight:650;color:#5b6d88}h2 span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#dce5f2;color:#385172;font-size:10px}iframe{display:block;width:100%;height:832px;border:0;outline:1px solid #d6dfec;border-radius:22px;background:white;box-shadow:0 16px 48px #293e5e12}.note{margin-top:24px;font-size:12px}.note a{color:#3467a9}@media(max-width:600px){body{padding:24px}h1{font-size:25px}.previews{gap:26px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Proposition locale · Tous les outils</div>
+    <h1>Un en-tête léger. Des outils bien rangés.</h1>
+    <p>L’outil courant reste au premier plan. Le bouton « Outils » ouvre une navigation organisée par usage, avec une description courte pour chaque application.</p>
+    <div class="controls"><label for="tool-preview">Application</label><select id="tool-preview"><option value="record">Record</option><option value="live">Live</option><option value="transcribe">Transcribe</option><option value="subtitles">Subtitles</option><option value="speak">Speak</option><option value="listen">Listen</option><option value="play">Play</option></select></div>
+    <div class="controls" aria-label="Largeur des aperçus"><span>Largeur d’écran</span><button type="button" data-width="320" aria-pressed="false">320 px</button><button type="button" data-width="384" aria-pressed="true">384 px</button><button type="button" data-width="412" aria-pressed="false">412 px</button></div>
+    <div class="previews">
+      <section><h2><span>1</span> En-tête compact</h2><iframe src="/?lang=fr" title="Record · menu fermé"></iframe></section>
+      <section><h2><span>2</span> Navigation par usage · bouton Outils</h2><iframe id="open-menu-preview" src="/?lang=fr" title="Record · menu ouvert"></iframe></section>
+    </div>
+    <p class="note">Les aperçus sont interactifs. <a href="/?lang=fr">Ouvrir Record</a></p>
+  </main>
+  <script>
+    if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) location.replace('/');
+    document.querySelectorAll('[data-width]').forEach(button => button.addEventListener('click', () => {
+      document.documentElement.style.setProperty('--phone-width', button.dataset.width+'px');
+      document.querySelectorAll('[data-width]').forEach(item => item.setAttribute('aria-pressed',String(item===button)));
+    }));
+    const routes={record:[4400,'/'],live:[4800,'/'],transcribe:[4500,'/'],subtitles:[4600,'/'],speak:[4200,'/lire'],listen:[4200,'/home-bibliotheque'],play:[4300,'/']};
+    document.querySelector('#tool-preview').addEventListener('change',event=>{
+      const [port,path]=routes[event.target.value];
+      const url=new URL(location.href);url.port=port;url.pathname=path;url.search='?lang=fr';
+      document.querySelectorAll('iframe').forEach((frame,index)=>{frame.title=event.target.selectedOptions[0].textContent+(index?' · menu Outils':' · en-tête mobile');frame.src=url.href;});
+    });
+    const preview = document.querySelector('#open-menu-preview');
+    preview.addEventListener('load', () => {
+      if (new URL(preview.src).origin !== location.origin) return;
+      const doc = preview.contentDocument;
+      const open = () => {
+        const button = doc.querySelector('kw-mobile-navigation .tools-button');
+        if (!button) return false;
+        button.click(); return true;
+      };
+      if (open()) return;
+      const observer = new MutationObserver(() => { if (open()) observer.disconnect(); });
+      observer.observe(doc.body,{childList:true,subtree:true});
+    });
+  </script>
+</body>
+</html>
